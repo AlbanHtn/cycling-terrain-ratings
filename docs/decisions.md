@@ -38,6 +38,11 @@ Two levels of races are kept:
 - the second tier, which is the .HC class up to 2019 and the ProSeries from 2020, when the UCI
   [replaced one with the other](https://www.uci.org/pressrelease/men-s-professional-road-cycling-changes-for-2020/1GHrwk0FlGUGF15vbimTQi).
 
+Second tier included (.HC until 2019, ProSeries from 2020). With top-tier races alone, many riders
+have too few results per terrain to rate, and ProTeams that rarely meet World Tour fields stay
+disconnected from the rating pool. Lower classes (.1, .2) are left out: their fields add little
+information about top-level races.
+
 Out of scope: team time trials, general classifications, women's racing and other disciplines.
 
 ## 2026-12-04: Season splits and the frozen test season
