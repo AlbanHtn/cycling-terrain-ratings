@@ -9,10 +9,17 @@ from cycling_ratings.splits import FrozenTestSeasonError, load_seasons, split_of
 REPO_ROOT = Path(__file__).resolve().parents[1]
 GATE = "load_test_season"
 GATE_CALLER = Path("scripts/evaluate_test.py")
+READER = "read_results"
+# The reader returns every season. The audit masks 2021 itself; the rest goes through read_history.
+READER_CALLERS = {
+    Path("src/cycling_ratings/ingest/scope.py"),
+    Path("src/cycling_ratings/ingest/report.py"),
+    Path("tests/test_scope.py"),
+}
 UNVERSIONED_ROOT_DIRS = {"_work", "data"}
 
 
-def gate_references(root: Path) -> list[str]:
+def references(root: Path, target: str, allowed: set[Path]) -> list[str]:
     found = []
     for directory, subdirectories, filenames in root.walk():
         subdirectories[:] = [
@@ -24,12 +31,12 @@ def gate_references(root: Path) -> list[str]:
         for filename in filenames:
             path = directory / filename
             relative = path.relative_to(root)
-            if path.suffix != ".py" or relative == GATE_CALLER:
+            if path.suffix != ".py" or relative in allowed:
                 continue
             for node in ast.walk(ast.parse(path.read_bytes())):
                 match node:
                     case ast.Name(id=name) | ast.Attribute(attr=name) | ast.alias(name=name):
-                        if name == GATE:
+                        if name == target:
                             found.append(f"{relative.as_posix()}:{node.lineno}")
     return sorted(found)
 
@@ -79,7 +86,11 @@ def test_loader_rejects_seasons_outside_the_scope(results):
 
 
 def test_only_the_evaluation_script_reaches_the_test_season():
-    assert gate_references(REPO_ROOT) == []
+    assert references(REPO_ROOT, GATE, {GATE_CALLER}) == []
+
+
+def test_only_the_audit_and_the_history_reader_see_every_season():
+    assert references(REPO_ROOT, READER, READER_CALLERS) == []
 
 
 def test_guard_reports_every_other_way_of_reaching_the_test_season(tmp_path):
@@ -96,7 +107,7 @@ def test_guard_reports_every_other_way_of_reaching_the_test_season(tmp_path):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(source)
 
-    assert gate_references(tmp_path) == [
+    assert references(tmp_path, GATE, {GATE_CALLER}) == [
         "app/page.py:3",
         "scripts/peek.py:1",
         "src/pkg/data/read.py:1",

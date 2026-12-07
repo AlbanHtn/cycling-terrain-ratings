@@ -1,11 +1,12 @@
 """Reading the results file and selecting the project's scope."""
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import polars as pl
 
-from cycling_ratings.splits import TEST_SEASON
+from cycling_ratings.splits import TEST_SEASON, load_seasons
 
 ROAD_DISCIPLINES = ("Individual Road Race", "Individual Time Trial")
 
@@ -31,6 +32,12 @@ def read_results(path: Path) -> pl.LazyFrame:
     """Every column as text, since missing values are written NA; only `year` is parsed."""
     frame = pl.scan_csv(path, separator=";", infer_schema=False)
     return frame.with_columns(pl.col("year").cast(pl.Int64, strict=False))
+
+
+def read_history(path: Path, seasons: Iterable[int]) -> pl.LazyFrame:
+    """The scope of past seasons, never 2021. `row` is the position in the file, which carries
+    the order of the stages."""
+    return in_scope(load_seasons(read_results(path).with_row_index("row"), seasons))
 
 
 def mask_test_season(frame: pl.LazyFrame) -> pl.LazyFrame:

@@ -9,9 +9,11 @@ from cycling_ratings.ingest.scope import (
     elite_men_road,
     in_scope,
     mask_test_season,
+    read_history,
     read_results,
     season_2021_coverage,
 )
+from cycling_ratings.splits import FrozenTestSeasonError
 
 
 def test_reader_keeps_every_column_as_text_except_the_year(tmp_path):
@@ -204,3 +206,31 @@ def test_coverage_of_2021_says_which_calendar_races_are_present(make_results):
     coverage = season_2021_coverage(season_2021(make_results), CALENDAR)
 
     assert coverage.races == {"latest": True, "early": True, "absent": False}
+
+
+HEADER = "sport;discipline;classification;jr_u23_elite_masters;gender;year;rank"
+ROAD = "road;Individual Road Race;{race_class};Elite;M;{year};{rank}"
+
+
+def history_file(tmp_path, *rows):
+    path = tmp_path / "results.csv"
+    lines = [ROAD.format(race_class=c, year=y, rank=r) for c, y, r in rows]
+    path.write_text("\n".join([HEADER, *lines]), encoding="utf-8")
+    return path
+
+
+def test_history_keeps_the_scope_of_the_requested_seasons_with_the_row_of_the_file(tmp_path):
+    path = history_file(
+        tmp_path, ("1.UWT", 2021, 1), ("1.UWT", 2019, 2), ("1.2", 2019, 3), ("2.HC", 2018, 4)
+    )
+
+    frame = read_history(path, [2018, 2019]).collect()
+
+    assert frame.select("row", "rank", "tier").rows() == [(1, "2", "first"), (3, "4", "second")]
+
+
+def test_history_refuses_the_test_season(tmp_path):
+    path = history_file(tmp_path, ("1.UWT", 2021, 1))
+
+    with pytest.raises(FrozenTestSeasonError):
+        read_history(path, range(2019, 2022))
