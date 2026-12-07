@@ -75,3 +75,80 @@ Limits of the guard:
   with `load_seasons`, which is tested.
 - The 2021 results are public and can be known in advance. All choices will therefore be recorded
   here and committed before the evaluation, and the report will cite that commit.
+
+## 2026-12-07: Results file and how it is fetched
+
+The results file is `results_2021_10_08.csv` (727,417,652 bytes), Mendeley Data version 2 of
+[DOI 10.17632/mkzht8948x](https://doi.org/10.17632/mkzht8948x.2), published 2023-09-18. Its
+title says 2010-2020, but the file holds rows for 2021.
+
+- `make data` downloads it through the Kaggle mirror `mexwell/uci-race-results` (version 1) with
+  `kagglehub`, which needs a Kaggle account and an API token.
+- The expected SHA-256 is the one Mendeley publishes for version 2. The Kaggle copy reproduces it,
+  so both are the same bytes. A file already in `data/raw/uci/` is only checked, never replaced;
+  a download whose checksum differs is not installed.
+- Without a Kaggle account, the file can be downloaded by hand from Mendeley and put in
+  `data/raw/uci/`.
+
+Dead end: downloading straight from Mendeley with a script. The host answers 403 (Cloudflare,
+error 1010, refusing the client by its signature), `robots.txt` included. The refusal was not
+worked around.
+
+Mendeley version 1 (2023-07-06) was not examined: nothing else was downloaded.
+
+## 2026-12-07: Scope filters and audit thresholds
+
+Rows in the scope have `sport` = road, `jr_u23_elite_masters` = Elite, `gender` = M and
+`discipline` = Individual Road Race or Individual Time Trial. Team time trials are left out by
+the discipline. The class is read from `classification`, before the first " - ":
+
+| Tier | Classes |
+|---|---|
+| first | `1.UWT`, `2.UWT`; in 2010 `CPE`, `AU1`, `1.CH`, `2.CH` (ProTour, World Calendar, historic) |
+| second | `1.HC`, `2.HC` up to 2019; `1.Pro`, `2.Pro` from 2020 |
+
+Everything else is excluded: `.1` and `.2` classes, national, continental and world
+championships, Olympic and regional games. `class_code` is not used: it repeats the class without
+separating the tiers.
+
+The audit decides its verdicts with the thresholds below. A1, A2 and A4 are blocking. The
+thresholds of A1, A2, A3, A4, A7 and A9 were fixed before the file was read. The numeric bound of
+A5 and the WATCH case of A4 (stage races that cannot be assessed) were added after a first look at
+the seasons 2010 to 2020; no standing of 2021 was read.
+
+| Point | GO | WATCH | NO-GO |
+|---|---|---|---|
+| A1 | a date column | | none |
+| A2 | a stage column, or 95% of stage-race editions name the stage | | otherwise |
+| A3 | both tiers every season 2010-2020 | | a tier missing |
+| A4 | 95% of finishes have ranks 1 to 20, stages included | one-day races reach 95%, stages not assessable | below 95% |
+| A5 | no rank that is not a position | at most 0.01% of rows | more |
+| A6 | | 2021 present, season cut at the extraction date | no row in the scope |
+| A7 | below 1% ambiguous rows | up to 5% | more |
+| A9 | file identical to the published one, 2021 present | | otherwise |
+
+The audit reads 2021 only through `season_2021_coverage`, which selects eight metadata columns
+(sport, discipline, classification, competition, category, year, class code, gender) and returns
+counts, the first in-scope competition of the file and which reference races have a row.
+Standings, rider names and results are never selected; a test changes them and checks that the
+output is the same.
+
+## 2026-12-07: What the audit found, and how the file is read
+
+`reports/data_audit.md` ends in NO-GO: A1 (no date column) and A2 (no stage identifier) fail.
+Nothing was decided about how to go on; that comes back to scoping. What the audit established
+about reading the file:
+
+- There is no date and no stage number. All the standings of a race share one `competition`,
+  `discipline` and `classification`: stages, general, points and mountain classifications are
+  not labelled. One-day races are one finish each (99.2% of editions).
+- The file lists the races of a season roughly from the latest to the earliest. The order matches
+  a fixed calendar of nine races in 7 of 10 seasons, so it cannot replace dates.
+- `age` is one value per rider, not the age at the race: 100% of riders seen in three seasons keep
+  it within a year, and none keeps the season minus the age. Riders are therefore keyed by
+  normalised name, country and age, with a spread of at most one year. This replaced a first key
+  built on the season minus the age, which flagged 93.7% of rows as ambiguous; with `age` read
+  as one value per rider, 0.2% are ambiguous.
+- Withdrawals (DNF, OTL, LAP, DSQ, DNS) keep a positive rank and are recognised by `result`.
+- 2021 holds 92,005 in-scope rows. Paris-Roubaix, Il Lombardia and the Tour Down Under have no
+  row in its scope.
