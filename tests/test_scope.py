@@ -1,0 +1,169 @@
+import polars as pl
+import pytest
+
+from cycling_ratings.ingest.scope import (
+    classes_by_year,
+    elite_men_road,
+    in_scope,
+    read_results,
+    season_2021_coverage,
+)
+
+
+def test_reader_keeps_every_column_as_text_except_the_year(tmp_path):
+    path = tmp_path / "results.csv"
+    path.write_text(
+        'sport;year;rank;fullname;points\nroad;2018;1;"A; B";NA\nroad;n/a;-2;C D;12,50\n',
+        encoding="utf-8",
+    )
+
+    frame = read_results(path).collect()
+
+    assert frame.schema == {
+        "sport": pl.String,
+        "year": pl.Int64,
+        "rank": pl.String,
+        "fullname": pl.String,
+        "points": pl.String,
+    }
+    assert frame["year"].to_list() == [2018, None]
+    assert frame["fullname"].to_list() == ["A; B", "C D"]
+    assert frame["points"].to_list() == ["NA", "12,50"]
+
+
+def test_only_elite_men_road_races_and_individual_time_trials_are_kept(make_results):
+    frame = make_results(
+        {"competition": "kept road race"},
+        {"competition": "kept time trial", "discipline": "Individual Time Trial"},
+        {"competition": "team time trial", "discipline": "Team Time Trial"},
+        {"competition": "women", "gender": "F"},
+        {"competition": "juniors", "jr_u23_elite_masters": "Junior"},
+        {"competition": "mountain bike", "sport": "mountain-bike"},
+    )
+
+    kept = elite_men_road(frame).collect()["competition"].to_list()
+
+    assert kept == ["kept road race", "kept time trial"]
+
+
+@pytest.mark.parametrize(
+    ("classification", "tier"),
+    [
+        ("1.UWT - 1 day - UCI WorldTour", "first"),
+        ("2.UWT - Stages - UCI WorldTour", "first"),
+        ("CPE - Autres épreuves par étapes Protour", "first"),
+        ("AU1 - Autres épreuves d'une journée Protour", "first"),
+        ("2.CH - Historic Class", "first"),
+        ("1.HC - 1 day - Hors Class", "second"),
+        ("2.HC - Stages - Hors Class", "second"),
+        ("1.Pro - 1 day - ProSeries", "second"),
+        ("2.Pro - Stages - ProSeries", "second"),
+    ],
+)
+def test_each_class_of_the_scope_belongs_to_a_tier(make_results, classification, tier):
+    frame = make_results({"classification": classification})
+
+    assert in_scope(frame).collect()["tier"].to_list() == [tier]
+
+
+@pytest.mark.parametrize(
+    "classification",
+    [
+        "1.1 - 1 day - Class 1",
+        "2.2 - Stages - Class 2",
+        "CN - National Championships",
+        "CM - UCI World Championships",
+        "JO - Olympic Games",
+    ],
+)
+def test_lower_classes_and_championships_are_outside_the_scope(make_results, classification):
+    assert in_scope(make_results({"classification": classification})).collect().height == 0
+
+
+def test_class_table_counts_rows_per_year_and_marks_the_excluded_classes(make_results):
+    frame = make_results(
+        {"year": 2018},
+        {"year": 2018},
+        {"year": 2018, "classification": "1.1 - 1 day - Class 1", "class_code": "11"},
+        {"year": 2019, "classification": "2.Pro - Stages - ProSeries", "class_code": "2"},
+        {"year": 2019, "gender": "F"},
+    )
+
+    table = classes_by_year(frame)
+
+    assert table.to_dicts() == [
+        {
+            "year": 2018,
+            "tier": "excluded",
+            "classification": "1.1 - 1 day - Class 1",
+            "class_code": "11",
+            "rows": 1,
+        },
+        {
+            "year": 2018,
+            "tier": "first",
+            "classification": "1.UWT - 1 day - UCI WorldTour",
+            "class_code": "1",
+            "rows": 2,
+        },
+        {
+            "year": 2019,
+            "tier": "second",
+            "classification": "2.Pro - Stages - ProSeries",
+            "class_code": "2",
+            "rows": 1,
+        },
+    ]
+
+
+def season_2021(make_results, **overrides):
+    return make_results(
+        {"year": 2020, "competition": "Last race of 2020"},
+        {"year": 2021, "competition": "Latest race", **overrides},
+        {"year": 2021, "competition": "Latest race", **overrides},
+        {"year": 2021, "competition": "Early race", **overrides},
+        {"year": 2021, "competition": "Women's race", "gender": "F"},
+        {"year": 2021, "competition": "Lower class", "classification": "1.2 - 1 day - Class 2"},
+    )
+
+
+def test_coverage_of_2021_counts_rows_and_names_the_latest_race_in_the_file(make_results):
+    coverage = season_2021_coverage(season_2021(make_results))
+
+    assert coverage.rows == 5
+    assert coverage.scope_rows == 3
+    assert coverage.scope_competitions == 2
+    assert coverage.last_competition == "Latest race"
+    assert coverage.classes.to_dicts() == [
+        {
+            "tier": "excluded",
+            "classification": "1.2 - 1 day - Class 2",
+            "class_code": "1",
+            "rows": 1,
+        },
+        {
+            "tier": "first",
+            "classification": "1.UWT - 1 day - UCI WorldTour",
+            "class_code": "1",
+            "rows": 3,
+        },
+    ]
+
+
+def test_coverage_of_2021_never_depends_on_standings_or_rider_names(make_results):
+    standings = {"rank": "SECRET", "fullname": "SECRET", "last_name": "SECRET", "result": "SECRET"}
+    plain = season_2021_coverage(season_2021(make_results))
+    marked = season_2021_coverage(season_2021(make_results, **standings))
+
+    assert (plain.rows, plain.scope_rows, plain.last_competition) == (
+        marked.rows,
+        marked.scope_rows,
+        marked.last_competition,
+    )
+    assert plain.classes.equals(marked.classes)
+
+
+def test_coverage_of_2021_runs_on_a_file_without_the_standings_columns(make_results):
+    frame = season_2021(make_results).drop("rank", "fullname", "last_name", "first_name", "result")
+
+    assert season_2021_coverage(frame).scope_rows == 3
