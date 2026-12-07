@@ -49,7 +49,7 @@ def stage_name_share(frame: pl.LazyFrame) -> float:
         .select(pl.col("competition").str.contains(STAGE_NAME_PATTERN).mean())
         .collect(engine="streaming")
     )
-    return editions.item()
+    return editions.item() or 0.0
 
 
 def calendar_order(frame: pl.LazyFrame, calendar: list[tuple[str, str]]) -> pl.DataFrame:
@@ -88,11 +88,13 @@ def finish_blocks(frame: pl.LazyFrame) -> pl.LazyFrame:
     """Standings of the scope, cut where the rank starts over.
 
     The file has no stage or classification label, so a finish is a run of consecutive rows
-    of one race whose ranks keep increasing.
+    of one race. A new one starts where the rank goes down, or at a second rank 1; riders
+    sharing any other rank stay together.
     """
     rank = pl.col("rank").cast(pl.Int64, strict=False)
     previous = rank.shift(1).over(FINISH_KEYS, order_by="row")
-    starts_over = previous.is_null() | (rank <= previous).fill_null(False)
+    goes_down = (rank < previous) | ((rank == 1) & (previous == 1))
+    starts_over = previous.is_null() | goes_down.fill_null(False)
     return (
         in_scope(frame.with_row_index("row"))
         .with_columns(
@@ -104,6 +106,7 @@ def finish_blocks(frame: pl.LazyFrame) -> pl.LazyFrame:
             pl.len().alias("n"),
             rank.filter(rank.is_between(1, 20)).n_unique().alias("top20"),
             (rank.min() == 1).alias("starts_at_1"),
+            pl.col("result").is_in(STATUS_CODES).sum().alias("statuses"),
             pl.col("row").min().alias("first_row"),
         )
         .sort("first_row")

@@ -193,3 +193,33 @@ def test_editions_are_summarised_by_how_many_finishes_the_file_shows(make_result
             "share_single_block": 0.0,
         },
     ]
+
+
+def test_a_file_without_stage_races_names_no_stage(make_results):
+    assert stage_name_share(make_results({})) == 0.0
+
+
+def test_riders_sharing_a_rank_stay_in_the_same_finish(make_results):
+    frame = make_results(*standings(make_results, [1, 2, 2, 3]), classification=ONE_DAY)
+
+    assert finish_blocks(frame).collect()["n"].to_list() == [4]
+
+
+def test_a_second_rank_1_starts_a_new_finish(make_results):
+    frame = make_results(*standings(make_results, [1, 1, 2, 3]), classification=STAGES)
+
+    assert finish_blocks(frame).collect()["n"].to_list() == [1, 3]
+
+
+def test_each_finish_counts_its_rows_with_a_status(make_results):
+    lapped = standings(make_results, [1, 2, 3], competition="All lapped", result="LAP")
+    mixed = standings(make_results, [1, 2], competition="Mixed")
+    mixed += standings(make_results, [3], competition="Mixed", result="DNF")
+    frame = make_results(*lapped, *mixed, classification=ONE_DAY)
+
+    finishes = finish_blocks(frame).collect()
+
+    assert finishes.select("competition", "n", "statuses").to_dicts() == [
+        {"competition": "All lapped", "n": 3, "statuses": 3},
+        {"competition": "Mixed", "n": 3, "statuses": 1},
+    ]
