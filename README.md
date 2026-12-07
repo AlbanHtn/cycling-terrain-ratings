@@ -30,4 +30,5 @@ Without an account, download `results_2021_10_08.csv` in a browser from
 The file holds the 2021 results, which stay unread until the final evaluation.
 
 `make audit` writes `reports/data_audit.md`, which checks what the file contains before anything is
-built on it. It counts the 2021 rows and reads nothing else of that season.
+built on it. For 2021 it counts rows and reads race names and classes, never ranks, results or
+riders.

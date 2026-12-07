@@ -118,20 +118,24 @@ the seasons 2010 to 2020; no standing of 2021 was read.
 
 | Point | GO | WATCH | NO-GO |
 |---|---|---|---|
-| A1 | a date column | | none |
+| A1 | a date column | | none (judged on the file alone) |
 | A2 | a stage column, or 95% of stage-race editions name the stage | | otherwise |
 | A3 | both tiers every season 2010-2020 | | a tier missing |
 | A4 | 95% of finishes have ranks 1 to 20, stages included | one-day races reach 95%, stages not assessable | below 95% |
 | A5 | no rank that is not a position | at most 0.01% of rows | more |
-| A6 | | 2021 present, season cut at the extraction date | no row in the scope |
+| A6 | | 2021 present, ending by the extraction date | no row in the scope |
 | A7 | below 1% ambiguous rows | up to 5% | more |
 | A9 | file identical to the published one, 2021 present | | otherwise |
 
-The audit reads 2021 only through `season_2021_coverage`, which selects eight metadata columns
-(sport, discipline, classification, competition, category, year, class code, gender) and returns
-counts, the first in-scope competition of the file and which reference races have a row.
-Standings, rider names and results are never selected; a test changes them and checks that the
-output is the same.
+For 2021 the audit keeps eight metadata columns (sport, discipline, classification, competition,
+category, year, class code, gender). `mask_test_season` empties every other column of those rows
+before any check runs, and `season_2021_coverage` returns counts, the first in-scope competition
+of the file and which reference races have a row. Tests fix the list of columns, change
+everything else in 2021 and check that the report is the same.
+
+While the audit was written, competition names and row counts per class of 2021 were also looked
+at by hand, to understand which reference races are absent. No rank, result or rider name of
+2021 was read.
 
 ## 2026-12-07: What the audit found, and how the file is read
 
@@ -139,9 +143,12 @@ output is the same.
 Nothing was decided about how to go on; that comes back to scoping. What the audit established
 about reading the file:
 
-- There is no date and no stage number. All the standings of a race share one `competition`,
-  `discipline` and `classification`: stages, general, points and mountain classifications are
-  not labelled. One-day races are one finish each (99.2% of editions).
+- There is no date and no stage number. `discipline` sets individual time trials apart, but
+  nothing numbers the stages or tells a stage from the general, points or mountain
+  classification. A finish is cut where the rank goes down or a second rank 1 appears. Every
+  one-day edition is then one finish.
+- A1 is a NO-GO on this file alone. A date rebuilt from another source for 95% of finishes would
+  also do; that was not assessed.
 - The file lists the races of a season roughly from the latest to the earliest. The order matches
   a fixed calendar of nine races in 7 of 10 seasons, so it cannot replace dates.
 - `age` is one value per rider, not the age at the race: 100% of riders seen in three seasons keep
@@ -149,6 +156,26 @@ about reading the file:
   normalised name, country and age, with a spread of at most one year. This replaced a first key
   built on the season minus the age, which flagged 93.7% of rows as ambiguous; with `age` read
   as one value per rider, 0.2% are ambiguous.
-- Withdrawals (DNF, OTL, LAP, DSQ, DNS) keep a positive rank and are recognised by `result`.
+- Rows with a status (DNF, OTL, LAP, DSQ, DNS) keep a positive rank. A status cannot be removed
+  blindly: every row of the 2018 GP du canton d'Argovie says LAP, winner included.
+- The file gives no start list: 282 of 1,018,619 in-scope rows carry a status, 2 of 370 one-day
+  races list one, and 2010 to 2014 and 2016 have none. Taking the listed riders as the field of
+  a forecast would use information from after the start. How the field is defined is open, and
+  has to be settled before any forecast is evaluated.
+- Since `age` is one value per rider, the age at a race would have to be derived as
+  `age - (2021 - year)`, never read from the column.
 - 2021 holds 92,005 in-scope rows. Paris-Roubaix, Il Lombardia and the Tour Down Under have no
-  row in its scope.
+  row in its scope; why was not established.
+
+## 2026-12-07: What a review of the audit corrected
+
+An independent reading of the audit found these faults, since fixed:
+
+- Finishes were also cut between riders sharing a rank, which split 4 one-day races. With the
+  new rule, set after seeing seasons 2010 to 2020, one-day races with a complete top 20 go from
+  97.1% to 98.1%. No verdict changes.
+- The first version said that all standings of a race share the same `discipline`, and that
+  withdrawals can be removed by `result`. Both were wrong.
+- The test meant to show that the report ignores 2021 results stayed green when a leak was
+  introduced on purpose into two of the checks. The mask and a stricter test replace it.
+- `make audit` now verifies the checksum before reading the file.
