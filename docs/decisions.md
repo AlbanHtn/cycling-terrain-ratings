@@ -179,3 +179,87 @@ An independent reading of the audit found these faults, since fixed:
 - The test meant to show that the report ignores 2021 results stayed green when a leak was
   introduced on purpose into two of the checks. The mask and a stricter test replace it.
 - `make audit` now verifies the checksum before reading the file.
+
+## 2026-12-07: After the NO-GO, dates and stages are rebuilt
+
+The whole scope is kept. No source is added.
+
+What was measured, with throwaway scripts that are not in the repository: the results file for
+2010 to 2020, and Wikipedia pages for 80 race editions up to 2019 drawn at random (20 one-day and
+20 stage races per tier), read with a rough parser. Take the figures as orders of magnitude.
+
+- The UCI `points` of the winner tell a stage result from the general classification. A first
+  rule (timed finish, at least 10 riders, the largest positive value that occurs twice or more in
+  the edition) finds 2,229 stages in 2010 to 2020. It finds none in 1 of 156 first-tier editions
+  and 55 of 205 second-tier ones.
+- Inside an edition the file lists the stages in order: 157 of 157 consecutive pairs agree with
+  Wikipedia.
+- Wikipedia stages (team time trials left out) matched to a stage found by that rule, through
+  their winner: 148 of 163 in the first tier, 32 of 55 in the second.
+- Stage types read: 140 of 163 stages in the first tier. In the second tier a stage table was
+  found on 9 of 16 pages, with 31 of 55 stages typed.
+- Dates: one-day pages give them for the 20 first-tier editions and 13 of the 20 in the second
+  tier. Nine races without a page of their own were looked up in the season pages (for example
+  2015 UCI Europe Tour): all were listed there with a date.
+
+Decided:
+
+- Stages are read from the file and checked against Wikipedia winners. The rule is written and
+  tested in phase 3 on seasons up to 2019, then applied unchanged to 2021.
+- Start and end dates of each edition, and stage types, come from Wikipedia.
+- A forecast for a stage uses the editions that ended before its own edition started, and the
+  earlier stages of its own edition. A forecast for a one-day race uses the editions that ended
+  before its date. Only edition dates are needed, at the price of not seeing races that run at the
+  same time.
+
+Phase 3 measures the points below on 2010 to 2019 before anything else is built. Missing one of
+the three sends the project back to scoping. A1 and A8 keep the levels planned before the audit,
+the A2 level is new, and all three were confirmed after the sample above was seen.
+
+| Point | Threshold |
+|---|---|
+| A1 | 95% of one-day races and identified stages belong to an edition with start and end dates |
+| A2 | 90% of the first-tier stages listed by Wikipedia are matched to a standing of the file; editions without a stage list are counted and reported |
+| A8 | 90% of first-tier stages have a type |
+
+The second tier is measured, with no threshold.
+
+Rejected:
+
+- One-day races only: 44 races in 2019, no stage race left to simulate, and these are the races
+  with no start list.
+- The order of the file in place of dates: it matches the calendar in 7 of 10 seasons.
+
+Dead ends met on the way:
+
+- Searching Wikipedia with the race name of the file fails for many names that are not English
+  (Milano-Sanremo). A table of page titles is needed.
+- A search can return pages of other seasons. It returned a page about a 2021 race, and general
+  race pages that list past winners. None of that content was read, and the downloaded pages were
+  deleted. Phase 3 asks for exact titles.
+
+## 2026-12-07: Who is in the field of a forecast
+
+The file has no start list. Two groups of finishes are defined and never pooled:
+
+| Group | Field | Use |
+|---|---|---|
+| Stages with an earlier stage in the file | Riders classified on the latest of those stages | Criteria C1 to C4 |
+| One-day races and the other stages | Riders classified in the finish | Reported apart, decides nothing |
+
+The first field is known before the start. On consecutive identified stages of 2010 to 2019, it
+holds 99.5% of the riders classified on the next stage in the first tier (98.7% in the second) and
+the winner in 99.2% of cases (98.5%). 3 to 5% of its riders are not classified on the day: they
+count as not winning and as outside the top 10. In 2019 the first rule above gives 221 finishes in
+the first group and 79 in the second.
+
+Probabilities of the second group are conditional on the rider finishing, and are labelled as such
+wherever they are shown. This puts the one-day classics there.
+
+- The reference and the uniform floor use the same field and the same information cut as the
+  model.
+- A finish whose winner is not in the field is left out of the metrics, and counted.
+- A replayed stage race starts from the riders classified on its first stage.
+
+Rejected: riders classified in the finish as the field of every forecast. It is simpler and gives
+more finishes to evaluate, but every figure would then use information from after the start.
