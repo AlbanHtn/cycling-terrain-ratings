@@ -13,7 +13,7 @@ from cycling_ratings.ingest.scope import (
     read_results,
     season_2021_coverage,
 )
-from cycling_ratings.ingest.uci import FILENAME, RAW_PATH, SHA256, sha256_of
+from cycling_ratings.ingest.uci import FILENAME, RAW_PATH, SHA256, verify
 from cycling_ratings.splits import load_seasons
 
 GO, NO_GO, WATCH = "GO", "NO-GO", "WATCH"
@@ -600,13 +600,15 @@ def build_report(
     return render(run_checks(frame, source, published))
 
 
-def main() -> None:
-    source = SourceFile(RAW_PATH.name, RAW_PATH.stat().st_size, sha256_of(RAW_PATH))
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_PATH.write_text(
-        build_report(read_results(RAW_PATH), source), encoding="utf-8", newline="\n"
-    )
-    print(f"{REPORT_PATH.as_posix()} written")
+def main(
+    raw_path: Path = RAW_PATH, report_path: Path = REPORT_PATH, expected: str = SHA256
+) -> None:
+    verify(raw_path, expected)
+    source = SourceFile(raw_path.name, raw_path.stat().st_size, expected)
+    report = build_report(read_results(raw_path), source)
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(report, encoding="utf-8", newline="\n")
+    print(f"{report_path.as_posix()} written")
 
 
 if __name__ == "__main__":

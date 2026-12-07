@@ -9,6 +9,7 @@ from cycling_ratings.ingest.report import (
     WATCH,
     SourceFile,
     build_report,
+    main,
     overall,
     verdict_a1,
     verdict_a2,
@@ -20,6 +21,7 @@ from cycling_ratings.ingest.report import (
     verdict_a9,
 )
 from cycling_ratings.ingest.scope import Season2021Coverage
+from cycling_ratings.ingest.uci import ChecksumError
 
 
 def test_rows_are_counted_per_year_including_unreadable_years():
@@ -178,3 +180,14 @@ def test_checks_that_see_the_whole_file_get_2021_without_its_standings(make_resu
     season = seen[0].filter(pl.col("year") == 2021)
     assert season.height == 100
     assert season["rank"].null_count() == season["fullname"].null_count() == 100
+
+
+def test_a_file_with_another_checksum_is_not_audited(tmp_path):
+    raw = tmp_path / "results.csv"
+    raw.write_text("year\n2018\n", encoding="utf-8")
+    report = tmp_path / "audit.md"
+
+    with pytest.raises(ChecksumError):
+        main(raw_path=raw, report_path=report, expected="0" * 64)
+
+    assert not report.exists()
