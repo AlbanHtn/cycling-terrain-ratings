@@ -1,6 +1,7 @@
 """Checks run on the results file before anything is built on it (vision section 3)."""
 
 import re
+from dataclasses import dataclass
 
 import polars as pl
 
@@ -151,4 +152,73 @@ def status_results(frame: pl.LazyFrame) -> pl.DataFrame:
         )
         .sort("result")
         .collect(engine="streaming")
+    )
+
+
+def normalise_name(column: str = "fullname") -> pl.Expr:
+    """Lower case, no accents or punctuation, words sorted so that the order does not matter."""
+    folded = (
+        pl.col(column)
+        .str.normalize("NFKD")
+        .str.replace_all(r"\p{M}", "")
+        .str.to_lowercase()
+        .str.replace_many({"ø": "o", "æ": "ae", "œ": "oe", "ß": "ss", "đ": "d", "ł": "l"})
+    )
+    words = folded.str.replace_all(r"[^\p{L} ]", " ").str.split(" ")
+    return words.list.eval(pl.element().filter(pl.element() != "")).list.sort().list.join(" ")
+
+
+@dataclass(frozen=True)
+class RiderMatching:
+    rows: int
+    usable_rows: int
+    names: int
+    names_in_several_countries: int
+    names_with_variants: int
+    riders: int
+    riders_with_birth_spread: int
+    ambiguous_rows: int
+
+    @property
+    def ambiguity_rate(self) -> float:
+        return self.ambiguous_rows / self.usable_rows
+
+
+def rider_matching(frame: pl.LazyFrame) -> RiderMatching:
+    """How far name, country and birth year (season minus age) identify a rider.
+
+    A birth year can be off by one with the way ages are rounded, so only a spread above
+    one year is counted as two people.
+    """
+    named = in_scope(frame).filter(pl.col("fullname") != "NA")
+    rows = named.select(pl.len()).collect(engine="streaming").item()
+    usable = (
+        named.filter(pl.col("country") != "NA")
+        .select(
+            "fullname",
+            normalise_name().alias("name"),
+            "country",
+            (pl.col("year") - pl.col("age").cast(pl.Int64, strict=False)).alias("birth_year"),
+        )
+        .filter(pl.col("birth_year").is_not_null())
+        .collect(engine="streaming")
+    )
+    by_name = usable.group_by("name").agg(
+        pl.col("country").n_unique().alias("countries"),
+        pl.col("fullname").n_unique().alias("spellings"),
+    )
+    by_rider = usable.group_by("name", "country").agg(
+        (pl.col("birth_year").max() - pl.col("birth_year").min()).alias("spread")
+    )
+    flagged = usable.join(by_name, on="name").join(by_rider, on=["name", "country"])
+    ambiguous = (pl.col("countries") > 1) | (pl.col("spread") > 1)
+    return RiderMatching(
+        rows=rows,
+        usable_rows=usable.height,
+        names=by_name.height,
+        names_in_several_countries=by_name.filter(pl.col("countries") > 1).height,
+        names_with_variants=by_name.filter(pl.col("spellings") > 1).height,
+        riders=by_rider.height,
+        riders_with_birth_spread=by_rider.filter(pl.col("spread") > 1).height,
+        ambiguous_rows=flagged.filter(ambiguous).height,
     )
