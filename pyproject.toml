@@ -5,6 +5,7 @@ description = "Rider ratings by terrain and race forecasts from open cycling dat
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "kagglehub>=1.0.3",
+    "mwparserfromhell>=0.7.2",
     "polars",
 ]
 
