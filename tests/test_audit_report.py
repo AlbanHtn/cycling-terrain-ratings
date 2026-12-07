@@ -1,0 +1,148 @@
+import polars as pl
+import pytest
+
+from cycling_ratings.ingest.audit import RiderMatching, rows_per_year, year_changes
+from cycling_ratings.ingest.report import (
+    GO,
+    NO_GO,
+    WATCH,
+    SourceFile,
+    build_report,
+    overall,
+    verdict_a1,
+    verdict_a2,
+    verdict_a3,
+    verdict_a4,
+    verdict_a5,
+    verdict_a6,
+    verdict_a7,
+    verdict_a9,
+)
+from cycling_ratings.ingest.scope import Season2021Coverage
+
+
+def test_rows_are_counted_per_year_including_unreadable_years():
+    frame = pl.LazyFrame({"year": [2019, 2018, 2019, None]}, schema={"year": pl.Int64})
+
+    assert rows_per_year(frame).to_dicts() == [
+        {"year": None, "rows": 1},
+        {"year": 2018, "rows": 1},
+        {"year": 2019, "rows": 2},
+    ]
+
+
+def test_years_that_are_not_contiguous_in_the_file_are_counted_as_changes():
+    frame = pl.LazyFrame({"year": [2021, 2021, 2020, 2020, 2019, 2020]})
+
+    assert year_changes(frame) == 3
+
+
+@pytest.mark.parametrize(("columns", "verdict"), [([], NO_GO), (["when"], GO)])
+def test_a1_needs_a_date_column(columns, verdict):
+    assert verdict_a1(columns) == verdict
+
+
+@pytest.mark.parametrize(
+    ("stage_columns", "name_share", "verdict"),
+    [([], 0.0, NO_GO), ([], 0.949, NO_GO), ([], 0.95, GO), (["stage"], 0.0, GO)],
+)
+def test_a2_needs_an_identifiable_stage(stage_columns, name_share, verdict):
+    assert verdict_a2(stage_columns, name_share) == verdict
+
+
+def tiers(years, missing=()):
+    rows = [
+        {"year": year, "tier": tier, "rows": 10}
+        for year in years
+        for tier in ("first", "second")
+        if (year, tier) not in missing
+    ]
+    return pl.DataFrame(rows, schema={"year": pl.Int64, "tier": pl.String, "rows": pl.Int64})
+
+
+def test_a3_needs_both_tiers_in_every_season_up_to_2020():
+    assert verdict_a3(tiers(range(2010, 2021))) == GO
+    assert verdict_a3(tiers(range(2010, 2021), missing={(2015, "second")})) == NO_GO
+    assert verdict_a3(tiers(range(2010, 2020))) == NO_GO
+
+
+@pytest.mark.parametrize(
+    ("share", "assessable", "verdict"),
+    [(0.94, True, NO_GO), (0.95, True, GO), (0.97, False, WATCH), (0.9, False, NO_GO)],
+)
+def test_a4_needs_95_percent_of_complete_top_20(share, assessable, verdict):
+    assert verdict_a4(share, assessable) == verdict
+
+
+@pytest.mark.parametrize(
+    ("anomalies", "rows", "verdict"), [(0, 1000, GO), (2, 100_000, WATCH), (50, 1000, NO_GO)]
+)
+def test_a5_tolerates_a_handful_of_unexplained_codes(anomalies, rows, verdict):
+    assert verdict_a5(anomalies, rows) == verdict
+
+
+def coverage(scope_rows):
+    return Season2021Coverage(10, scope_rows, 1, "Race", pl.DataFrame())
+
+
+def test_a6_is_watched_while_the_file_stops_in_october():
+    assert verdict_a6(coverage(0)) == NO_GO
+    assert verdict_a6(coverage(5)) == WATCH
+
+
+@pytest.mark.parametrize(
+    ("rate", "verdict"), [(0.0099, GO), (0.01, WATCH), (0.05, WATCH), (0.051, NO_GO)]
+)
+def test_a7_limits_the_share_of_ambiguous_rows(rate, verdict):
+    assert verdict_a7(rate) == verdict
+
+
+def test_a9_needs_the_published_file_and_the_2021_rows():
+    assert verdict_a9(True, 100) == GO
+    assert verdict_a9(False, 100) == NO_GO
+    assert verdict_a9(True, 0) == NO_GO
+
+
+def test_the_audit_is_blocked_by_a1_a2_or_a4_only():
+    verdicts = {"A1": GO, "A2": GO, "A3": NO_GO, "A4": WATCH, "A5": GO}
+    assert overall(verdicts) == GO
+    assert overall({**verdicts, "A4": NO_GO}) == NO_GO
+    assert overall({**verdicts, "A1": NO_GO}) == NO_GO
+
+
+def test_a_rider_matching_with_no_usable_row_has_no_ambiguity():
+    assert RiderMatching(0, 0, 0, 0, 0, 0, 0, 0).ambiguity_rate == 0.0
+
+
+SOURCE = SourceFile(name="results.csv", size=100, sha256="abc")
+
+
+def small_file(make_results, **secrets):
+    def race(year, competition, **extra):
+        ranks = [{"rank": str(rank), **extra} for rank in range(1, 26)]
+        return [{"year": year, "competition": competition, **row} for row in ranks]
+
+    return make_results(
+        *race(2018, "Race A"),
+        *race(2018, "Race B", classification="2.HC - Stages - Hors Class"),
+        *race(2019, "Race A"),
+        *race(2021, "Race Z", **secrets),
+    )
+
+
+def test_the_report_answers_every_point_and_ends_with_a_verdict(make_results):
+    report = build_report(small_file(make_results), SOURCE, published=SOURCE)
+
+    for point in ("A1", "A2", "A3", "A4", "A5", "A6", "A7", "A9"):
+        assert f"## {point}" in report
+    assert report.count("**Verdict:") == 8
+    assert "## Conclusion" in report
+
+
+def test_the_report_does_not_depend_on_2021_standings_or_riders(make_results):
+    secrets = {"fullname": "SECRET RIDER", "last_name": "SECRET", "result": "SECRET", "rank": "999"}
+    plain = build_report(small_file(make_results), SOURCE, published=SOURCE)
+    marked = build_report(small_file(make_results, **secrets), SOURCE, published=SOURCE)
+
+    assert plain == marked
+    assert "SECRET" not in marked

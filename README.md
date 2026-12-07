@@ -15,6 +15,7 @@ make setup
 make lint
 make test
 make data
+make audit
 ```
 
 `make data` downloads the results file (727 MB) into `data/raw/uci/` and checks its SHA-256. It goes
@@ -27,3 +28,6 @@ Without an account, download `results_2021_10_08.csv` in a browser from
 `make data`: the file is only checked, against the checksum Mendeley publishes.
 
 The file holds the 2021 results, which stay unread until the final evaluation.
+
+`make audit` writes `reports/data_audit.md`, which checks what the file contains before anything is
+built on it. It counts the 2021 rows and reads nothing else of that season.
