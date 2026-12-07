@@ -54,8 +54,8 @@ def stage_name_share(frame: pl.LazyFrame) -> float:
 
 def calendar_order(frame: pl.LazyFrame, calendar: list[tuple[str, str]]) -> pl.DataFrame:
     """Whether the races of `calendar`, listed from earliest to latest, appear in the file
-    from last to first within each year. Needs a row order, so `frame` must come straight
-    from the reader."""
+    from last to first within each year, among those the season has. Needs a row order, so
+    `frame` must come straight from the reader."""
     race = pl.coalesce(
         *[
             pl.when(pl.col("competition").str.contains(pattern)).then(pl.lit(label))
@@ -75,7 +75,7 @@ def calendar_order(frame: pl.LazyFrame, calendar: list[tuple[str, str]]) -> pl.D
     for (year,), group in first_rows.group_by("year", maintain_order=False):
         positions = dict(zip(group["race"], group["first_row"], strict=True))
         found = [positions[label] for label in labels if label in positions]
-        in_order = len(found) == len(labels) and all(
+        in_order = len(found) >= 2 and all(
             later < earlier for earlier, later in zip(found, found[1:], strict=False)
         )
         rows.append({"year": year, "found": len(found), "in_order": in_order})
@@ -176,31 +176,35 @@ class RiderMatching:
     names_in_several_countries: int
     names_with_variants: int
     riders: int
-    riders_with_birth_spread: int
+    riders_with_age_spread: int
     ambiguous_rows: int
 
     @property
     def ambiguity_rate(self) -> float:
-        return self.ambiguous_rows / self.usable_rows
+        return self.ambiguous_rows / self.usable_rows if self.usable_rows else 0.0
+
+
+def _known_age(frame: pl.LazyFrame) -> pl.LazyFrame:
+    return (
+        in_scope(frame)
+        .filter((pl.col("fullname") != "NA") & (pl.col("country") != "NA"))
+        .with_columns(pl.col("age").cast(pl.Int64, strict=False).alias("age_n"))
+        .filter(pl.col("age_n").is_not_null())
+    )
 
 
 def rider_matching(frame: pl.LazyFrame) -> RiderMatching:
-    """How far name, country and birth year (season minus age) identify a rider.
+    """How far name, country and age identify a rider.
 
-    A birth year can be off by one with the way ages are rounded, so only a spread above
-    one year is counted as two people.
+    The age in the file does not follow the season (see `age_reading`), so it stands for a
+    birth year. It can be off by one with the way ages are rounded: only a spread of more
+    than one year between two rows counts as two people.
     """
     named = in_scope(frame).filter(pl.col("fullname") != "NA")
     rows = named.select(pl.len()).collect(engine="streaming").item()
     usable = (
-        named.filter(pl.col("country") != "NA")
-        .select(
-            "fullname",
-            normalise_name().alias("name"),
-            "country",
-            (pl.col("year") - pl.col("age").cast(pl.Int64, strict=False)).alias("birth_year"),
-        )
-        .filter(pl.col("birth_year").is_not_null())
+        _known_age(frame)
+        .select("fullname", normalise_name().alias("name"), "country", pl.col("age_n").alias("age"))
         .collect(engine="streaming")
     )
     by_name = usable.group_by("name").agg(
@@ -208,7 +212,7 @@ def rider_matching(frame: pl.LazyFrame) -> RiderMatching:
         pl.col("fullname").n_unique().alias("spellings"),
     )
     by_rider = usable.group_by("name", "country").agg(
-        (pl.col("birth_year").max() - pl.col("birth_year").min()).alias("spread")
+        (pl.col("age").max() - pl.col("age").min()).alias("spread")
     )
     flagged = usable.join(by_name, on="name").join(by_rider, on=["name", "country"])
     ambiguous = (pl.col("countries") > 1) | (pl.col("spread") > 1)
@@ -219,6 +223,72 @@ def rider_matching(frame: pl.LazyFrame) -> RiderMatching:
         names_in_several_countries=by_name.filter(pl.col("countries") > 1).height,
         names_with_variants=by_name.filter(pl.col("spellings") > 1).height,
         riders=by_rider.height,
-        riders_with_birth_spread=by_rider.filter(pl.col("spread") > 1).height,
+        riders_with_age_spread=by_rider.filter(pl.col("spread") > 1).height,
         ambiguous_rows=flagged.filter(ambiguous).height,
+    )
+
+
+@dataclass(frozen=True)
+class AgeReading:
+    pairs: int
+    age_constant_share: float
+    year_minus_age_constant_share: float
+
+
+def age_reading(frame: pl.LazyFrame) -> AgeReading:
+    """Is `age` the age at the race, or one value per rider?
+
+    Among riders (name and country) seen in at least three seasons, the share whose `age`
+    stays within one year of itself, against the share whose season minus `age` does.
+    """
+    pairs = (
+        _known_age(frame)
+        .group_by("fullname", "country")
+        .agg(
+            (pl.col("age_n").max() - pl.col("age_n").min()).alias("age_spread"),
+            (
+                (pl.col("year") - pl.col("age_n")).max() - (pl.col("year") - pl.col("age_n")).min()
+            ).alias("birth_spread"),
+            pl.col("year").n_unique().alias("seasons"),
+        )
+        .filter(pl.col("seasons") >= 3)
+        .collect(engine="streaming")
+    )
+    return AgeReading(
+        pairs=pairs.height,
+        age_constant_share=(pairs["age_spread"] <= 1).mean() if pairs.height else 0.0,
+        year_minus_age_constant_share=(pairs["birth_spread"] <= 1).mean() if pairs.height else 0.0,
+    )
+
+
+def rows_per_year(frame: pl.LazyFrame) -> pl.DataFrame:
+    """Row counts only: the year is the one column read for every season."""
+    return (
+        frame.group_by("year").agg(pl.len().alias("rows")).sort("year").collect(engine="streaming")
+    )
+
+
+def year_changes(frame: pl.LazyFrame) -> int:
+    """How many times the year differs from the previous row. One block per year in the file
+    means every row sits among the rows of its own season."""
+    return (
+        frame.select((pl.col("year") != pl.col("year").shift(1)).sum())
+        .collect(engine="streaming")
+        .item()
+    )
+
+
+def blocks_per_edition(finishes: pl.LazyFrame) -> pl.DataFrame:
+    """For each kind of race, how many finishes the file shows per edition."""
+    per_edition = finishes.group_by("kind", "year", "competition").agg(pl.len().alias("blocks"))
+    return (
+        per_edition.group_by("kind")
+        .agg(
+            pl.len().alias("editions"),
+            pl.col("blocks").median().alias("median_blocks"),
+            pl.col("blocks").max().alias("max_blocks"),
+            (pl.col("blocks") == 1).mean().alias("share_single_block"),
+        )
+        .sort("kind")
+        .collect(engine="streaming")
     )

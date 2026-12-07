@@ -1,6 +1,7 @@
 import pytest
 
 from cycling_ratings.ingest.audit import (
+    blocks_per_edition,
     calendar_order,
     date_like_columns,
     finish_blocks,
@@ -56,7 +57,7 @@ def test_stage_names_are_counted_per_edition_of_a_stage_race(make_results):
 CALENDAR = [("early", r"^Early"), ("middle", r"^Middle"), ("late", r"^Late")]
 
 
-def test_years_listing_the_races_from_latest_to_earliest_are_in_order(make_results):
+def test_races_found_are_in_order_when_listed_from_latest_to_earliest(make_results):
     frame = make_results(
         {"year": 2018, "competition": "Late race"},
         {"year": 2018, "competition": "Middle race"},
@@ -73,7 +74,7 @@ def test_years_listing_the_races_from_latest_to_earliest_are_in_order(make_resul
     assert order.to_dicts() == [
         {"year": 2018, "found": 3, "in_order": True},
         {"year": 2019, "found": 3, "in_order": False},
-        {"year": 2020, "found": 2, "in_order": False},
+        {"year": 2020, "found": 2, "in_order": True},
     ]
 
 
@@ -163,4 +164,32 @@ def test_status_results_show_whether_abandons_keep_a_position(make_results):
     assert table.to_dicts() == [
         {"result": "DNF", "rows": 3, "positive_rank_share": pytest.approx(2 / 3)},
         {"result": "OTL", "rows": 1, "positive_rank_share": 1.0},
+    ]
+
+
+def test_editions_are_summarised_by_how_many_finishes_the_file_shows(make_results):
+    one_day = standings(make_results, range(1, 4))
+    tour = standings(make_results, [*range(1, 4), *range(1, 4), *range(1, 4)])
+    frame = make_results(
+        *[{**row, "competition": "Classic"} for row in one_day],
+        *[{**row, "competition": "Tour", "classification": STAGES} for row in tour],
+    )
+
+    table = blocks_per_edition(finish_blocks(frame))
+
+    assert table.to_dicts() == [
+        {
+            "kind": "one_day",
+            "editions": 1,
+            "median_blocks": 1.0,
+            "max_blocks": 1,
+            "share_single_block": 1.0,
+        },
+        {
+            "kind": "stages",
+            "editions": 1,
+            "median_blocks": 3.0,
+            "max_blocks": 3,
+            "share_single_block": 0.0,
+        },
     ]

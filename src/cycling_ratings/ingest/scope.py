@@ -1,6 +1,6 @@
 """Reading the results file and selecting the project's scope."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import polars as pl
@@ -82,17 +82,21 @@ class Season2021Coverage:
     scope_competitions: int
     last_competition: str | None
     classes: pl.DataFrame
+    races: dict[str, bool] = field(default_factory=dict)
 
 
-def season_2021_coverage(frame: pl.LazyFrame) -> Season2021Coverage:
+def season_2021_coverage(
+    frame: pl.LazyFrame, calendar: list[tuple[str, str]]
+) -> Season2021Coverage:
     """Counts only. Standings and rider names are never selected.
 
     The file lists the races of a season from the latest to the earliest, so the first
-    in-scope row of 2021 belongs to the latest race present.
+    in-scope row of 2021 belongs to the latest race present. `calendar` lists races by label
+    and name pattern; the result says which of them have a row in the scope.
     """
     season = frame.select(METADATA_COLUMNS).with_row_index("row").filter(pl.col("year") == 2021)
     scope = in_scope(season).sort("row")
-    rows, scope_rows, scope_competitions, last = (
+    counts = (
         pl.concat(
             [
                 season.select(pl.len().alias("rows")),
@@ -101,11 +105,25 @@ def season_2021_coverage(frame: pl.LazyFrame) -> Season2021Coverage:
                     pl.col("competition").n_unique().alias("scope_competitions"),
                     pl.col("competition").first().alias("last_competition"),
                 ),
+                scope.select(
+                    [
+                        pl.col("competition").str.contains(pattern).any().alias(f"race:{label}")
+                        for label, pattern in calendar
+                    ]
+                ),
             ],
             how="horizontal",
         )
         .collect(engine="streaming")
-        .row(0)
+        .row(0, named=True)
     )
+    races = {label: counts[f"race:{label}"] for label, _ in calendar}
     classes = _class_counts(season, []).collect(engine="streaming")
-    return Season2021Coverage(rows, scope_rows, scope_competitions, last, classes)
+    return Season2021Coverage(
+        counts["rows"],
+        counts["scope_rows"],
+        counts["scope_competitions"],
+        counts["last_competition"],
+        classes,
+        races,
+    )

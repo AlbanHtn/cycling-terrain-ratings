@@ -116,6 +116,9 @@ def test_class_table_counts_rows_per_year_and_marks_the_excluded_classes(make_re
     ]
 
 
+CALENDAR = [("latest", r"^Latest"), ("early", r"^Early"), ("absent", r"^Absent")]
+
+
 def season_2021(make_results, **overrides):
     return make_results(
         {"year": 2020, "competition": "Last race of 2020"},
@@ -128,7 +131,7 @@ def season_2021(make_results, **overrides):
 
 
 def test_coverage_of_2021_counts_rows_and_names_the_latest_race_in_the_file(make_results):
-    coverage = season_2021_coverage(season_2021(make_results))
+    coverage = season_2021_coverage(season_2021(make_results), CALENDAR)
 
     assert coverage.rows == 5
     assert coverage.scope_rows == 3
@@ -152,8 +155,8 @@ def test_coverage_of_2021_counts_rows_and_names_the_latest_race_in_the_file(make
 
 def test_coverage_of_2021_never_depends_on_standings_or_rider_names(make_results):
     standings = {"rank": "SECRET", "fullname": "SECRET", "last_name": "SECRET", "result": "SECRET"}
-    plain = season_2021_coverage(season_2021(make_results))
-    marked = season_2021_coverage(season_2021(make_results, **standings))
+    plain = season_2021_coverage(season_2021(make_results), CALENDAR)
+    marked = season_2021_coverage(season_2021(make_results, **standings), CALENDAR)
 
     assert (plain.rows, plain.scope_rows, plain.last_competition) == (
         marked.rows,
@@ -166,4 +169,10 @@ def test_coverage_of_2021_never_depends_on_standings_or_rider_names(make_results
 def test_coverage_of_2021_runs_on_a_file_without_the_standings_columns(make_results):
     frame = season_2021(make_results).drop("rank", "fullname", "last_name", "first_name", "result")
 
-    assert season_2021_coverage(frame).scope_rows == 3
+    assert season_2021_coverage(frame, CALENDAR).scope_rows == 3
+
+
+def test_coverage_of_2021_says_which_calendar_races_are_present(make_results):
+    coverage = season_2021_coverage(season_2021(make_results), CALENDAR)
+
+    assert coverage.races == {"latest": True, "early": True, "absent": False}
