@@ -6,12 +6,12 @@ Source: UCI race results, Jesse Korf, Mendeley Data, [DOI 10.17632/mkzht8948x.2]
 
 | point | verdict | reason |
 |---|---|---|
-| A1 | NO-GO (blocking) | 0 date column(s) |
+| A1 | NO-GO (blocking) | 0 date column(s); rebuilt dates not assessed |
 | A2 | NO-GO (blocking) | 0.0% of stage-race editions name the stage |
 | A3 | GO | tiers present in 11 of 11 seasons |
-| A4 | WATCH (blocking) | one-day top 20 complete for 97.1%; stages not assessable |
-| A5 | WATCH | 1 row(s) with a rank that is not a position in the scope |
-| A6 | WATCH | 92,005 rows in the scope; season cut at extraction |
+| A4 | WATCH (blocking) | one-day top 20 complete for 98.1%; stages not assessable |
+| A5 | WATCH | 1 rank(s) that are not a position; withdrawals listed in 2 of 370 one-day finishes |
+| A6 | WATCH | 92,005 rows in the scope; ends by 2021-10-08 |
 | A7 | GO | 0.2% ambiguous rows |
 | A9 | GO | same size and SHA-256 as Mendeley version 2 |
 
@@ -41,22 +41,22 @@ The file seems to list the races of a season from the latest to the earliest. Ni
 
 The order holds in 7 of 10 seasons from 2010 to 2019 (2020 is not expected to follow it: its calendar was rearranged). The order tells which race came first, not when it took place, and says nothing about the order of the stages inside a race.
 
-**Verdict: NO-GO.** No column holds a date, so 0% of finishes carry one. The file order follows the calendar in 7 of 10 seasons: it is close, not reliable, and cannot stand in for dates. Dates have to come from another source (point A8, postponed to the start of phase 3).
+**Verdict: NO-GO.** On this file alone: no column holds a date, so 0% of finishes carry one, and the file order follows the calendar in 7 of 10 seasons, too irregular to date races by itself. Whether dates can be rebuilt for 95% of finishes with another source was not assessed (point A8, postponed to the start of phase 3).
 
 ## A2. Stages inside a race
 
 Columns whose name refers to a stage: none. Share of stage-race editions whose competition name says which stage it is: 0.0%.
 
-All standings of a race carry the same `competition`, `discipline` and `classification`: the stages, the general classification and the points or mountain classifications are not labelled. Cutting the rows where the rank starts over gives the finishes the file shows per edition:
+`discipline` sets individual time trials apart from road stages: 179 of 361 stage-race editions have both. Nothing else separates the standings of a race: no column numbers the stages or tells a stage from the general, points or mountain classification. A new finish is counted where the rank goes down or a second rank 1 appears, so that riders sharing another rank stay together. Finishes per edition:
 
 | kind | editions | median finishes | max finishes | editions with one finish |
 |---|---|---|---|---|
-| one_day | 370 | 1.0 | 3 | 99.2% |
-| stages | 361 | 31.0 | 282 | 0.0% |
+| one_day | 370 | 1.0 | 1 | 100.0% |
+| stages | 361 | 30.0 | 166 | 0.0% |
 
 For example, the 2018 Tour de France has 21 stages and the file shows 119 separate standings under that name.
 
-**Verdict: NO-GO.** One-day races are one finish each. For stage races neither a stage number nor a stage name exists, and the standings of a race cannot be told apart by any column. Stages cannot be identified from this file alone.
+**Verdict: NO-GO.** For stage races neither a stage number nor a stage name exists, so stages cannot be identified from this file alone.
 
 ## A3. Race classes per season
 
@@ -117,14 +117,14 @@ A finish has a complete top 20 when ranks 1 to 20 are all present. One-day races
 | 2014 | 29 | 29 | 100.0% |
 | 2015 | 35 | 35 | 100.0% |
 | 2016 | 39 | 39 | 100.0% |
-| 2017 | 41 | 40 | 97.6% |
-| 2018 | 46 | 45 | 97.8% |
-| 2019 | 46 | 43 | 93.5% |
+| 2017 | 40 | 40 | 100.0% |
+| 2018 | 45 | 45 | 100.0% |
+| 2019 | 44 | 43 | 97.7% |
 | 2020 | 26 | 26 | 100.0% |
 
-Over the period: 363 of 374 one-day finishes (97.1%). Finishes with fewer than 20 rows: 4.
+Over the period: 363 of 370 one-day finishes (98.1%). Finishes with fewer than 20 rows: 1.
 
-Stage races: the file shows 16,029 standings, of which 5,863 have a complete top 20. This figure mixes stages, general and secondary classifications, so it says nothing about stages themselves (see A2).
+Stage races: the file shows 14,676 standings, of which 5,871 have a complete top 20. This figure mixes stages, general and secondary classifications, so it says nothing about stages themselves (see A2).
 
 **Verdict: WATCH.** One-day races meet the 95% threshold. The stage races cannot be assessed until their stages can be identified.
 
@@ -146,9 +146,11 @@ Status codes written in `result`, in the scope, and the share of those rows that
 | LAP | 93 | 100.0% |
 | OTL | 85 | 100.0% |
 
-Withdrawals are not coded in `rank`. They are written in `result` (DNF, OTL, LAP, DSQ, DNS) and keep a position, so they have to be removed from the standings by `result`, not by `rank`. The meaning of the other codes is inferred from `result`, not documented.
+Withdrawals are not coded in `rank`: rows with a status in `result` keep a position. The meaning of the codes is inferred, not documented, and a status cannot be removed blindly. Finishes in which every row carries one, winner included: 2018 GP du canton d'Argovie (92 rows).
 
-**Verdict: WATCH.** Few rows are affected; the meaning is inferred, not documented.
+The standings list almost only the riders who were classified. In the scope, 282 of 1,018,619 rows carry a status, and 2 of 370 one-day finishes list at least one (median finish: 108 rows). Seasons without any: 2010, 2011, 2012, 2013, 2014, 2016. The file therefore gives no start list. The riders of a race are known only once it is over, so taking them as the field of a forecast would use information from after the start.
+
+**Verdict: WATCH.** At most 0.01% of rows have a rank that is not a position. The verdict covers the rank codes only, not the missing withdrawals.
 
 ## A6. Coverage of 2021
 
@@ -158,9 +160,9 @@ Counts and race names only: no standing and no rider name was read for 2021.
 |---|---|---|---|
 | 311,675 | 92,005 | 63 | Grand Prix de Denain - Porte du Hainaut |
 
-If the file keeps listing the races from the latest to the earliest, the first in-scope competition of 2021 is the latest one present; that order is not reliable (see A1). The file was extracted on 2021-10-08, before the end of the season. The nine reference races of A1 in the scope of 2021: present: Paris-Nice, Milano-Sanremo, Tour of Flanders, Giro d'Italia, Tour de France, Vuelta a Espana; absent: Tour Down Under, Paris-Roubaix, Il Lombardia. The 2021 classes are in the table of A3.
+If the file keeps listing the races from the latest to the earliest, the first in-scope competition of 2021 is the latest one present; that order is not reliable (see A1). The file was extracted on 2021-10-08, so its 2021 season ends on that date at the latest; the date of the latest race present cannot be read from it. The nine reference races of A1 in the scope of 2021: present: Paris-Nice, Milano-Sanremo, Tour of Flanders, Giro d'Italia, Tour de France, Vuelta a Espana; absent: Tour Down Under, Paris-Roubaix, Il Lombardia. Why a race is absent was not established. The 2021 classes are in the table of A3.
 
-**Verdict: WATCH.** 2021 is present and in scope, but the season stops at the extraction date and the reference races listed as absent are missing. The test season covers what exists.
+**Verdict: WATCH.** 2021 is present and in scope, but may be incomplete: it ends by the extraction date, and 3 of the 9 reference races have no row. The test season covers what exists.
 
 ## A7. Matching riders
 
@@ -180,7 +182,7 @@ The file has no rider identifier. Available columns for a key: `fullname`, `last
 | rows that cannot be attributed with certainty | 1,717 |
 | share of usable rows | 0.2% |
 
-Two riders of the same name, country and age are not detected.
+Not measured: two riders of the same name, country and age, who share a key, and one rider whose spellings the normalisation does not merge, or whose country changes, who gets several keys.
 
 **Verdict: GO.** 0.2% of usable rows are ambiguous (GO below 1%, WATCH up to 5%).
 

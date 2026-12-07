@@ -239,10 +239,13 @@ def section_a1(checks: Checks, verdict: str) -> str:
             "of the stages inside a race.",
             verdict_line(
                 verdict,
-                "No column holds a date, so 0% of finishes carry one. The file order follows "
-                f"the calendar in {ordered} of {in_order.height} seasons: it is close, not "
-                "reliable, and cannot stand in for dates. Dates have to come from another "
-                "source (point A8, postponed to the start of phase 3).",
+                "A column holds dates."
+                if verdict == GO
+                else "On this file alone: no column holds a date, so 0% of finishes carry one, "
+                f"and the file order follows the calendar in {ordered} of {in_order.height} "
+                "seasons, too irregular to date races by itself. Whether dates can be rebuilt "
+                "for 95% of finishes with another source was not assessed (point A8, postponed "
+                "to the start of phase 3).",
             ),
         ]
     )
@@ -254,16 +257,24 @@ def section_a2(checks: Checks, verdict: str) -> str:
     reference = checks.finishes.filter(
         (pl.col("year") == year) & (pl.col("competition") == name)
     ).height
+    disciplines = (
+        checks.finishes.filter(pl.col("kind") == "stages")
+        .group_by("year", "competition")
+        .agg(pl.col("discipline").n_unique().alias("disciplines"))
+    )
+    with_both = disciplines.filter(pl.col("disciplines") > 1).height
     return "\n\n".join(
         [
             "## A2. Stages inside a race",
             f"Columns whose name refers to a stage: {', '.join(checks.stage_columns) or 'none'}. "
             f"Share of stage-race editions whose competition name says which stage it is: "
             f"{pct(checks.stage_name_share)}.",
-            "All standings of a race carry the same `competition`, `discipline` and "
-            "`classification`: the stages, the general classification and the points or "
-            "mountain classifications are not labelled. Cutting the rows where the rank "
-            "starts over gives the finishes the file shows per edition:",
+            "`discipline` sets individual time trials apart from road stages: "
+            f"{count(with_both)} of {count(disciplines.height)} stage-race editions have both. "
+            "Nothing else separates the standings of a race: no column numbers the stages or "
+            "tells a stage from the general, points or mountain classification. A new finish "
+            "is counted where the rank goes down or a second rank 1 appears, so that riders "
+            "sharing another rank stay together. Finishes per edition:",
             table(
                 ["kind", "editions", "median finishes", "max finishes", "editions with one finish"],
                 [
@@ -281,9 +292,10 @@ def section_a2(checks: Checks, verdict: str) -> str:
             "separate standings under that name.",
             verdict_line(
                 verdict,
-                "One-day races are one finish each. For stage races neither a stage number nor "
-                "a stage name exists, and the standings of a race cannot be told apart by any "
-                "column. Stages cannot be identified from this file alone.",
+                "Stages can be identified."
+                if verdict == GO
+                else "For stage races neither a stage number nor a stage name exists, so stages "
+                "cannot be identified from this file alone.",
             ),
         ]
     )
@@ -354,8 +366,12 @@ def section_a4(checks: Checks, verdict: str) -> str:
             "and secondary classifications, so it says nothing about stages themselves (see A2).",
             verdict_line(
                 verdict,
-                "One-day races meet the 95% threshold. The stage races cannot be assessed until "
-                "their stages can be identified.",
+                (
+                    "One-day races are below the 95% threshold."
+                    if verdict == NO_GO
+                    else "One-day races meet the 95% threshold."
+                )
+                + " The stage races cannot be assessed until their stages can be identified.",
             ),
         ]
     )
@@ -365,7 +381,23 @@ def anomaly_rows(anomalies: pl.DataFrame, kind: str) -> int:
     return anomalies.filter(pl.col("kind") == kind)["rows"].sum()
 
 
+def withdrawals_in_one_day(finishes: pl.DataFrame) -> tuple[int, int]:
+    one_day = finishes.filter(pl.col("kind") == "one_day")
+    return one_day.filter(pl.col("statuses") > 0).height, one_day.height
+
+
 def section_a5(checks: Checks, verdict: str) -> str:
+    finishes = checks.finishes
+    with_status, one_day_finishes = withdrawals_in_one_day(finishes)
+    median_rows = finishes.filter(pl.col("kind") == "one_day")["n"].median()
+    seasons_with = set(finishes.filter(pl.col("statuses") > 0)["year"].to_list())
+    seasons_without = [str(year) for year in SEASONS if year not in seasons_with]
+    all_status = [
+        f"{row['year']} {row['competition']} ({count(row['n'])} rows)"
+        for row in finishes.filter(pl.col("statuses") == pl.col("n"))
+        .sort("year", "competition")
+        .to_dicts()
+    ]
     file = checks.file_anomalies
     negative_results = sorted(
         file.filter(pl.col("kind") == "negative")["result"].unique().to_list()
@@ -401,13 +433,25 @@ def section_a5(checks: Checks, verdict: str) -> str:
                     for row in checks.status.to_dicts()
                 ],
             ),
-            "Withdrawals are not coded in `rank`. They are written in `result` (DNF, OTL, LAP, "
-            "DSQ, DNS) and keep a position, so they have to be removed from the standings by "
-            "`result`, not by `rank`. The meaning of the other codes is inferred from `result`, "
-            "not documented.",
+            "Withdrawals are not coded in `rank`: rows with a status in `result` keep a "
+            "position. The meaning of the codes is inferred, not documented, and a status "
+            "cannot be removed blindly. Finishes in which every row carries one, winner "
+            f"included: {', '.join(all_status) or 'none'}.",
+            "The standings list almost only the riders who were classified. In the scope, "
+            f"{count(finishes['statuses'].sum())} of {count(finishes['n'].sum())} rows carry a "
+            f"status, and {count(with_status)} of {count(one_day_finishes)} one-day finishes "
+            f"list at least one (median finish: {count(int(median_rows or 0))} rows). Seasons "
+            f"without any: {', '.join(seasons_without) or 'none'}. The file therefore gives no "
+            "start list. The riders of a race are known only once it is over, so taking them "
+            "as the field of a forecast would use information from after the start.",
             verdict_line(
                 verdict,
-                "Few rows are affected; the meaning is inferred, not documented.",
+                {
+                    GO: "Every rank is a position.",
+                    WATCH: "At most 0.01% of rows have a rank that is not a position.",
+                    NO_GO: "More than 0.01% of rows have a rank that is not a position.",
+                }[verdict]
+                + " The verdict covers the rank codes only, not the missing withdrawals.",
             ),
         ]
     )
@@ -439,15 +483,18 @@ def section_a6(checks: Checks, verdict: str) -> str:
             ),
             "If the file keeps listing the races from the latest to the earliest, the first "
             "in-scope competition of 2021 is the latest one present; that order is not "
-            "reliable (see A1). The file was extracted on 2021-10-08, before the end of the "
-            "season. The nine reference races of A1 in the scope of 2021: "
+            "reliable (see A1). The file was extracted on 2021-10-08, so its 2021 season ends "
+            "on that date at the latest; the date of the latest race present cannot be read "
+            "from it. The nine reference races of A1 in the scope of 2021: "
             f"present: {', '.join(present) or 'none'}; absent: {', '.join(missing) or 'none'}. "
-            "The 2021 classes are in the table of A3.",
+            "Why a race is absent was not established. The 2021 classes are in the table of A3.",
             verdict_line(
                 verdict,
-                "2021 is present and in scope, but the season stops at the extraction date and "
-                "the reference races listed as absent are missing. The test season covers what "
-                "exists.",
+                "2021 is present and in scope, but may be incomplete: it ends by the extraction "
+                f"date, and {len(missing)} of the {len(CALENDAR)} reference races have no row. "
+                "The test season covers what exists."
+                if verdict == WATCH
+                else "No 2021 row is in the scope.",
             ),
         ]
     )
@@ -488,7 +535,9 @@ def section_a7(checks: Checks, verdict: str) -> str:
                     ["share of usable rows", pct(riders.ambiguity_rate)],
                 ],
             ),
-            "Two riders of the same name, country and age are not detected.",
+            "Not measured: two riders of the same name, country and age, who share a key, and "
+            "one rider whose spellings the normalisation does not merge, or whose country "
+            "changes, who gets several keys.",
             verdict_line(
                 verdict,
                 f"{pct(riders.ambiguity_rate)} of usable rows are ambiguous "
@@ -525,7 +574,10 @@ def section_a9(checks: Checks, verdict: str) -> str:
                 verdict,
                 "Use version 2 of the Mendeley dataset (DOI 10.17632/mkzht8948x.2), obtained "
                 "through the Kaggle mirror and pinned by its SHA-256: the mirror gives the same "
-                "bytes.",
+                "bytes."
+                if verdict == GO
+                else "The file differs from version 2 of the Mendeley dataset, or holds no row "
+                "for 2021.",
             ),
         ]
     )
@@ -536,15 +588,17 @@ def render(checks: Checks) -> str:
     conclusion = overall(verdicts)
     finishes, complete = one_day_share(checks.finishes)
     anomalies = checks.anomalies["rows"].sum() if checks.anomalies.height else 0
+    with_status, one_day_finishes = withdrawals_in_one_day(checks.finishes)
     notes = {
-        "A1": f"{len(checks.date_columns)} date column(s)",
+        "A1": f"{len(checks.date_columns)} date column(s); rebuilt dates not assessed",
         "A2": f"{pct(checks.stage_name_share)} of stage-race editions name the stage",
         "A3": f"tiers present in {scope_rows_by_year(checks.classes)['year'].n_unique()} "
         f"of {len(SEASONS)} seasons",
         "A4": f"one-day top 20 complete for {pct(complete / finishes) if finishes else 'n/a'}; "
         "stages not assessable",
-        "A5": f"{anomalies} row(s) with a rank that is not a position in the scope",
-        "A6": f"{count(checks.coverage.scope_rows)} rows in the scope; season cut at extraction",
+        "A5": f"{anomalies} rank(s) that are not a position; withdrawals listed in "
+        f"{with_status} of {one_day_finishes} one-day finishes",
+        "A6": f"{count(checks.coverage.scope_rows)} rows in the scope; ends by 2021-10-08",
         "A7": f"{pct(checks.riders.ambiguity_rate)} ambiguous rows",
         "A9": "same size and SHA-256 as Mendeley version 2"
         if checks.source == checks.published

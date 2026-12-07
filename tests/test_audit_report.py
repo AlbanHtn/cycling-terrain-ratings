@@ -182,6 +182,30 @@ def test_checks_that_see_the_whole_file_get_2021_without_its_standings(make_resu
     assert season["rank"].null_count() == season["fullname"].null_count() == 100
 
 
+def test_the_reason_given_for_a4_follows_its_verdict(make_results):
+    short = make_results(*race(2018, "Short race", ranks=range(1, 11)))
+
+    report = build_report(short, SOURCE, published=SOURCE)
+
+    assert "below the 95% threshold" in report
+    assert "meet the 95% threshold" not in report
+
+
+def test_the_report_says_how_often_the_file_lists_a_withdrawal(make_results):
+    frame = make_results(
+        *race(2018, "Race A"),
+        *race(2019, "Race A", ranks=range(1, 25)),
+        *race(2019, "Race A", ranks=[25], result="DNF"),
+    )
+
+    report = build_report(frame, SOURCE, published=SOURCE)
+
+    assert "1 of 2 one-day finishes" in report
+    assert (
+        "Seasons without any: 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2020" in report
+    )
+
+
 def test_a_file_with_another_checksum_is_not_audited(tmp_path):
     raw = tmp_path / "results.csv"
     raw.write_text("year\n2018\n", encoding="utf-8")
