@@ -263,3 +263,39 @@ wherever they are shown. This puts the one-day classics there.
 
 Rejected: riders classified in the finish as the field of every forecast. It is simpler and gives
 more finishes to evaluate, but every figure would then use information from after the start.
+
+## 2026-12-07: How Wikipedia is read
+
+- The MediaWiki API of English Wikipedia, with the User-Agent
+  `cycling-ratings/0.1 (https://github.com/AlbanHtn/cycling-terrain-ratings)`, one request at a
+  time, one second apart, with `maxlag=5` and a growing wait when the server asks
+  ([API etiquette](https://www.mediawiki.org/wiki/API:Etiquette),
+  [User-Agent policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy),
+  read on 2026-12-07).
+- `robots.txt` closes `/w/` to crawlers. The collector is not a crawler: it follows the API rules
+  above and asks only for the titles it needs.
+- Pages are asked by exact title, never searched. A title must start with a season from 2010 to
+  2019, and a redirect is followed only within the same season, which is checked before any
+  content is asked. No page of a later season and no race page listing past winners is downloaded.
+- Each page is cached with its SHA-256. The revision read for each title is committed, so that a
+  new run asks for the same text.
+
+## 2026-12-07: How A1, A2 and A8 are measured
+
+Written before the first measurement. Seasons 2010 to 2019.
+
+- A1: one-day editions and identified stages whose edition has a start and an end date, over all
+  one-day editions and identified stages. Dates come from the page of the edition or from a season
+  page.
+- Listed stages: the stages of the table on the page of an edition, prologues and half stages
+  included, team time trials and stages without a winner left out.
+- A2: first-tier listed stages matched to an identified stage of the same edition, over first-tier
+  listed stages. A match is by the name of the winner, one to one and in the order of the race. A
+  standing that the stage rule does not identify does not count. Editions without a stage list are
+  counted apart.
+- Two names match when their words, lower case and without accents, are the same, or when the
+  shorter one has at least two words and all of them are in the longer one.
+- A8: first-tier listed stages whose type is read as flat, hilly, mountain or individual time
+  trial, over first-tier listed stages. A type known only from the results file does not count.
+- The stage rule is tuned on the seasons it is measured on. The report therefore gives A2 for the
+  first rule, written during scoping, and for the final one.
