@@ -5,6 +5,8 @@ from pathlib import Path
 
 import polars as pl
 
+from cycling_ratings.splits import TEST_SEASON
+
 ROAD_DISCIPLINES = ("Individual Road Race", "Individual Time Trial")
 
 # Classes are read from the part of `classification` before the first " - ".
@@ -29,6 +31,15 @@ def read_results(path: Path) -> pl.LazyFrame:
     """Every column as text, since missing values are written NA; only `year` is parsed."""
     frame = pl.scan_csv(path, separator=";", infer_schema=False)
     return frame.with_columns(pl.col("year").cast(pl.Int64, strict=False))
+
+
+def mask_test_season(frame: pl.LazyFrame) -> pl.LazyFrame:
+    """Empties every column but the metadata in the rows of the test season, and in rows whose
+    season cannot be read."""
+    hidden = [name for name in frame.collect_schema().names() if name not in METADATA_COLUMNS]
+    return frame.with_columns(
+        pl.when(pl.col("year") != TEST_SEASON).then(pl.col(name)).alias(name) for name in hidden
+    )
 
 
 def classification_class() -> pl.Expr:

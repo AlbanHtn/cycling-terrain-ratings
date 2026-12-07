@@ -32,3 +32,20 @@ def make_results():
         )
 
     return build
+
+
+@pytest.fixture
+def beyond_metadata():
+    """A value for every column the audit may not read for 2021, chosen to show in a report."""
+    return {
+        "location": "2021-07-14",
+        "rank": "-1",
+        "fullname": "SECRET RIDER",
+        "last_name": "SECRET",
+        "first_name": "SECRET",
+        "country": "SECRET",
+        "team": "SECRET",
+        "age": "99",
+        "result": "LAP",
+        "points": "SECRET",
+    }

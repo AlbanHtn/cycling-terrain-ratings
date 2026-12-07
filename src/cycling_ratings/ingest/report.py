@@ -9,6 +9,7 @@ from cycling_ratings.ingest import audit
 from cycling_ratings.ingest.scope import (
     Season2021Coverage,
     classes_by_year,
+    mask_test_season,
     read_results,
     season_2021_coverage,
 )
@@ -148,6 +149,7 @@ class Checks:
 
 
 def run_checks(frame: pl.LazyFrame, source: SourceFile, published: SourceFile) -> Checks:
+    frame = mask_test_season(frame)
     history = load_seasons(frame, SEASONS)
     scope = audit.in_scope(history)
     return Checks(

@@ -1,6 +1,7 @@
 import polars as pl
 import pytest
 
+from cycling_ratings.ingest import audit
 from cycling_ratings.ingest.audit import RiderMatching, rows_per_year, year_changes
 from cycling_ratings.ingest.report import (
     GO,
@@ -117,16 +118,19 @@ def test_a_rider_matching_with_no_usable_row_has_no_ambiguity():
 SOURCE = SourceFile(name="results.csv", size=100, sha256="abc")
 
 
-def small_file(make_results, **secrets):
-    def race(year, competition, **extra):
-        ranks = [{"rank": str(rank), **extra} for rank in range(1, 26)]
-        return [{"year": year, "competition": competition, **row} for row in ranks]
+def race(year, competition, ranks=range(1, 26), **extra):
+    return [
+        {"year": year, "competition": competition, "rank": str(rank), **extra} for rank in ranks
+    ]
 
+
+def small_file(make_results, *season_2021_rows):
+    """2021 outnumbers the other rows, so that anything computed over it shows."""
     return make_results(
         *race(2018, "Race A"),
         *race(2018, "Race B", classification="2.HC - Stages - Hors Class"),
         *race(2019, "Race A"),
-        *race(2021, "Race Z", **secrets),
+        *(season_2021_rows or race(2021, "Race Z", ranks=range(1, 101))),
     )
 
 
@@ -139,10 +143,38 @@ def test_the_report_answers_every_point_and_ends_with_a_verdict(make_results):
     assert "## Conclusion" in report
 
 
-def test_the_report_does_not_depend_on_2021_standings_or_riders(make_results):
-    secrets = {"fullname": "SECRET RIDER", "last_name": "SECRET", "result": "SECRET", "rank": "999"}
+def test_the_report_depends_on_nothing_but_the_metadata_of_2021(make_results, beyond_metadata):
+    ranks = ["-1", "0", "DNF", "225714", "7", "7"]
+    results = ["DNF", "DNS", "DSQ", "OTL", "LAP", "2021-07-14"]
+    marked_rows = [
+        {
+            **beyond_metadata,
+            "year": 2021,
+            "competition": "Race Z",
+            "rank": ranks[index % len(ranks)],
+            "result": results[index % len(results)],
+        }
+        for index in range(100)
+    ]
+
     plain = build_report(small_file(make_results), SOURCE, published=SOURCE)
-    marked = build_report(small_file(make_results, **secrets), SOURCE, published=SOURCE)
+    marked = build_report(small_file(make_results, *marked_rows), SOURCE, published=SOURCE)
 
     assert plain == marked
     assert "SECRET" not in marked
+
+
+def test_checks_that_see_the_whole_file_get_2021_without_its_standings(make_results, monkeypatch):
+    seen = []
+    count_rows = audit.rows_per_year
+
+    def spy(frame):
+        seen.append(frame.collect())
+        return count_rows(frame)
+
+    monkeypatch.setattr(audit, "rows_per_year", spy)
+    build_report(small_file(make_results), SOURCE, published=SOURCE)
+
+    season = seen[0].filter(pl.col("year") == 2021)
+    assert season.height == 100
+    assert season["rank"].null_count() == season["fullname"].null_count() == 100

@@ -1,10 +1,14 @@
+from dataclasses import replace
+
 import polars as pl
 import pytest
 
 from cycling_ratings.ingest.scope import (
+    METADATA_COLUMNS,
     classes_by_year,
     elite_men_road,
     in_scope,
+    mask_test_season,
     read_results,
     season_2021_coverage,
 )
@@ -153,17 +157,41 @@ def test_coverage_of_2021_counts_rows_and_names_the_latest_race_in_the_file(make
     ]
 
 
-def test_coverage_of_2021_never_depends_on_standings_or_rider_names(make_results):
-    standings = {"rank": "SECRET", "fullname": "SECRET", "last_name": "SECRET", "result": "SECRET"}
-    plain = season_2021_coverage(season_2021(make_results), CALENDAR)
-    marked = season_2021_coverage(season_2021(make_results, **standings), CALENDAR)
-
-    assert (plain.rows, plain.scope_rows, plain.last_competition) == (
-        marked.rows,
-        marked.scope_rows,
-        marked.last_competition,
+def test_coverage_of_2021_may_read_these_columns_and_no_other():
+    assert METADATA_COLUMNS == (
+        "sport",
+        "discipline",
+        "classification",
+        "competition",
+        "jr_u23_elite_masters",
+        "year",
+        "class_code",
+        "gender",
     )
+
+
+def test_coverage_of_2021_depends_on_nothing_but_the_metadata(make_results, beyond_metadata):
+    plain = season_2021_coverage(season_2021(make_results), CALENDAR)
+    marked = season_2021_coverage(season_2021(make_results, **beyond_metadata), CALENDAR)
+
     assert plain.classes.equals(marked.classes)
+    assert replace(plain, classes=None) == replace(marked, classes=None)
+
+
+def test_masking_empties_everything_but_the_metadata_of_2021(make_results, beyond_metadata):
+    frame = make_results(
+        {"year": 2020, **beyond_metadata},
+        {"year": 2021, **beyond_metadata},
+    )
+
+    masked = mask_test_season(frame).collect()
+    before = frame.collect()
+
+    assert masked.columns == before.columns
+    assert masked.row(0) == before.row(0)
+    for name in before.columns:
+        expected = before[name][1] if name in METADATA_COLUMNS else None
+        assert masked[name][1] == expected, name
 
 
 def test_coverage_of_2021_runs_on_a_file_without_the_standings_columns(make_results):
