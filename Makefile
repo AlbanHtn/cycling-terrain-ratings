@@ -1,4 +1,4 @@
-.PHONY: setup lint test
+.PHONY: setup lint test data
 
 setup:
 	uv sync
@@ -9,3 +9,6 @@ lint:
 
 test:
 	uv run pytest
+
+data:
+	uv run python -m cycling_ratings.ingest.uci

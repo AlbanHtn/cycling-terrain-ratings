@@ -14,4 +14,16 @@ Requires [uv](https://docs.astral.sh/uv/) and `make`.
 make setup
 make lint
 make test
+make data
 ```
+
+`make data` downloads the results file (727 MB) into `data/raw/uci/` and checks its SHA-256. It goes
+through the Kaggle mirror
+[`mexwell/uci-race-results`](https://www.kaggle.com/datasets/mexwell/uci-race-results) and needs a
+Kaggle account, with an API token saved in `~/.kaggle/access_token`.
+
+Without an account, download `results_2021_10_08.csv` in a browser from
+[Mendeley Data](https://doi.org/10.17632/mkzht8948x.2), put it in `data/raw/uci/` and run
+`make data`: the file is only checked, against the checksum Mendeley publishes.
+
+The file holds the 2021 results, which stay unread until the final evaluation.
