@@ -1,0 +1,30 @@
+import polars as pl
+import pytest
+
+from cycling_ratings.ingest.editions import (
+    UnknownRaceError,
+    edition_titles,
+    season_titles,
+)
+from cycling_ratings.ingest.wikipedia import SEASONS, season_of
+
+TABLE = {"Milano - Sanremo": ["Milan–San Remo", "Milano–Sanremo"]}
+
+
+def editions(*rows):
+    return pl.DataFrame(rows, schema=["year", "competition"], orient="row")
+
+
+def test_an_edition_is_looked_up_under_its_season_and_each_name_of_the_race():
+    titles = edition_titles(editions((2013, "Milano - Sanremo")), TABLE)
+
+    assert titles == {(2013, "Milano - Sanremo"): ["2013 Milan–San Remo", "2013 Milano–Sanremo"]}
+
+
+def test_a_race_without_a_name_in_the_table_is_reported():
+    with pytest.raises(UnknownRaceError, match="Paris - Nice"):
+        edition_titles(editions((2013, "Paris - Nice")), TABLE)
+
+
+def test_season_pages_stay_within_the_past_seasons():
+    assert {season_of(title) for title in season_titles()} <= set(SEASONS)

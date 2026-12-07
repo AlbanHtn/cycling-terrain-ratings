@@ -12,6 +12,7 @@ test:
 
 data:
 	uv run python -m cycling_ratings.ingest.uci
+	uv run python -m cycling_ratings.ingest.editions
 
 audit:
 	uv run python -m cycling_ratings.ingest.report

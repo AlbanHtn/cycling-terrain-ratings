@@ -1,0 +1,102 @@
+"""The race editions of the results file and the Wikipedia pages that describe them."""
+
+import csv
+from pathlib import Path
+
+import polars as pl
+
+from cycling_ratings.ingest.scope import read_history
+from cycling_ratings.ingest.uci import RAW_PATH, SHA256, verify
+from cycling_ratings.ingest.wikipedia import SEASONS, Client, Page, collect, http_send
+
+TITLES_PATH = Path(__file__).with_name("race_titles.csv")
+PINS_PATH = Path(__file__).with_name("wikipedia_revisions.csv")
+
+
+class UnknownRaceError(Exception):
+    """A race of the results file that has no page name."""
+
+
+def read_titles(path: Path = TITLES_PATH) -> dict[str, list[str]]:
+    table = {}
+    with path.open(encoding="utf-8", newline="") as stream:
+        for row in csv.DictReader(stream):
+            table.setdefault(row["competition"], []).append(row["page"])
+    return table
+
+
+def edition_titles(
+    editions: pl.DataFrame, table: dict[str, list[str]]
+) -> dict[tuple[int, str], list[str]]:
+    unknown = sorted(set(editions["competition"]) - set(table))
+    if unknown:
+        raise UnknownRaceError(", ".join(unknown))
+    return {
+        (year, competition): [f"{year} {name}" for name in table[competition]]
+        for year, competition in editions.select("year", "competition")
+        .unique()
+        .sort("year", "competition")
+        .iter_rows()
+    }
+
+
+def season_titles() -> list[str]:
+    """The calendars of the circuits the races of the scope belong to. The Asia and America
+    circuits ran over two calendar years for a while, hence both forms."""
+    titles = ["2010 UCI ProTour", "2010 UCI World Ranking"]
+    titles += [f"{year} UCI World Tour" for year in SEASONS if year > 2010]
+    for year in SEASONS:
+        titles += [f"{year} UCI Europe Tour", f"{year} UCI Oceania Tour"]
+        for circuit in ("Asia", "America"):
+            titles += [
+                f"{year} UCI {circuit} Tour",
+                f"{year - 1}–{year % 100:02d} UCI {circuit} Tour",
+            ]
+    return titles
+
+
+def read_pins(path: Path = PINS_PATH) -> dict[str, int | None]:
+    if not path.exists():
+        return {}
+    with path.open(encoding="utf-8", newline="") as stream:
+        return {
+            row["title"]: int(row["revid"]) if row["revid"] else None
+            for row in csv.DictReader(stream)
+        }
+
+
+def write_pins(pages: dict[str, Page | None], path: Path = PINS_PATH) -> None:
+    with path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(["title", "revid"])
+        writer.writerows(
+            [title, page.revid if page else ""] for title, page in sorted(pages.items())
+        )
+
+
+def history_editions(raw_path: Path = RAW_PATH) -> pl.DataFrame:
+    return (
+        read_history(raw_path, SEASONS)
+        .select("year", "competition")
+        .unique()
+        .sort("year", "competition")
+        .collect(engine="streaming")
+    )
+
+
+def collect_pages(titles: list[str]) -> dict[str, Page | None]:
+    return collect(titles, Client(http_send), pins=read_pins())
+
+
+def main() -> None:
+    verify(RAW_PATH, SHA256)
+    by_edition = edition_titles(history_editions(), read_titles())
+    titles = season_titles() + [title for names in by_edition.values() for title in names]
+    pages = collect_pages(titles)
+    write_pins(pages)
+    found = sum(any(pages[title] for title in names) for names in by_edition.values())
+    print(f"Wikipedia: {found} of {len(by_edition)} editions have a page")
+
+
+if __name__ == "__main__":
+    main()
