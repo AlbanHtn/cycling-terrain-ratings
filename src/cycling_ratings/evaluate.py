@@ -180,20 +180,75 @@ def fit_top10_scale(
     return best
 
 
+def _logits(probabilities: np.ndarray) -> np.ndarray:
+    kept = np.clip(probabilities, 0.5 / DRAWS, 1 - 0.5 / DRAWS)
+    return np.log(kept / (1 - kept))
+
+
+class NoSlopeError(RuntimeError):
+    """The logistic regression of the calibration has no finite solution."""
+
+
+def _logistic(
+    x: np.ndarray, outcomes: np.ndarray, counts: np.ndarray, start: np.ndarray
+) -> np.ndarray:
+    """Intercept and slope of a logistic regression, each row taken `counts` times."""
+
+    # no finite solution when the outcomes are ordered by x; float rounding would hide it
+    hits, misses = x[(counts > 0) & (outcomes == 1)], x[(counts > 0) & (outcomes == 0)]
+    if not hits.size or not misses.size or hits.min() >= misses.max() or hits.max() <= misses.min():
+        raise NoSlopeError("the calibration slope has no finite value")
+
+    def loss(weights: np.ndarray) -> float:
+        linear = weights[0] + weights[1] * x
+        return counts @ (np.logaddexp(0, linear) - outcomes * linear)
+
+    # Newton first; it can go back and forth on few rows, and is then held to a falling loss
+    for held in (False, True):
+        weights = np.array(start, dtype=float)
+        for _ in range(100):
+            fitted = 1 / (1 + np.exp(-(weights[0] + weights[1] * x)))
+            residual = counts * (fitted - outcomes)
+            spread = counts * fitted * (1 - fitted)
+            cross = spread @ x
+            gradient = np.array([residual.sum(), residual @ x])
+            curvature = np.array([[spread.sum(), cross], [cross, spread @ (x * x)]])
+            step = np.clip(np.linalg.solve(curvature, gradient), -1.0, 1.0)
+            while held and np.abs(step).max() >= 1e-8 and loss(weights - step) > loss(weights):
+                step = step / 2
+            weights -= step
+            if np.abs(step).max() < 1e-8:
+                return weights
+    raise NoSlopeError("the calibration slope did not converge")
+
+
 def calibration_slope(probabilities: np.ndarray, outcomes: np.ndarray) -> float:
     """Slope of a logistic regression of the outcomes on the logit of the probabilities."""
-    kept = np.clip(probabilities, 0.5 / DRAWS, 1 - 0.5 / DRAWS)
-    design = np.column_stack([np.ones(kept.size), np.log(kept / (1 - kept))])
-    weights = np.array([0.0, 1.0])
-    for _ in range(100):
-        fitted = 1 / (1 + np.exp(-design @ weights))
-        gradient = design.T @ (fitted - outcomes)
-        curvature = (design * (fitted * (1 - fitted))[:, None]).T @ design
-        step = np.clip(np.linalg.solve(curvature, gradient), -1.0, 1.0)
-        weights -= step
-        if np.abs(step).max() < 1e-8:
-            return float(weights[1])
-    raise RuntimeError("the calibration slope did not converge")
+    ones = np.ones(probabilities.size)
+    return float(_logistic(_logits(probabilities), outcomes, ones, np.array([0.0, 1.0]))[1])
+
+
+def calibration_slope_interval(
+    probabilities: np.ndarray, outcomes: np.ndarray, editions: np.ndarray
+) -> tuple[float, float] | None:
+    """The 95% interval of the slope, resampling whole editions.
+
+    None when a resample has no finite slope, which takes very few riders.
+    """
+    _, edition = np.unique(editions, return_inverse=True)
+    number = edition.max() + 1
+    x = _logits(probabilities)
+    whole = _logistic(x, outcomes, np.ones(x.size), np.array([0.0, 1.0]))
+    drawn = np.random.default_rng(0).integers(0, number, (RESAMPLES, number))
+    try:
+        slopes = [
+            _logistic(x, outcomes, np.bincount(one, minlength=number)[edition], whole)[1]
+            for one in drawn
+        ]
+    except NoSlopeError:
+        return None
+    low, high = np.quantile(slopes, [0.025, 0.975])
+    return float(low), float(high)
 
 
 def bootstrap_difference(

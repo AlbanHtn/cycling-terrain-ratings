@@ -7,6 +7,7 @@ from cycling_ratings.evaluate import (
     average_ranks,
     bootstrap_difference,
     calibration_slope,
+    calibration_slope_interval,
     fit_scale,
     fit_top10_scale,
     score,
@@ -160,3 +161,44 @@ def test_the_scale_is_found_when_newton_alone_would_go_back_and_forth():
     scale = fit_scale(scores, [0, 1])
 
     assert scale == pytest.approx(np.log(99) / 40)
+
+
+def calibration_data(slopes, riders=400, seed=0):
+    """One edition per slope, whose outcomes follow the logit of the probabilities by that much."""
+    rng = np.random.default_rng(seed)
+    probabilities, outcomes, editions = [], [], []
+    for number, slope in enumerate(slopes):
+        said = rng.uniform(0.05, 0.95, riders)
+        true = 1 / (1 + np.exp(-slope * np.log(said / (1 - said))))
+        probabilities.append(said)
+        outcomes.append((rng.random(riders) < true).astype(int))
+        editions += [f"edition-{number}"] * riders
+    return np.concatenate(probabilities), np.concatenate(outcomes), np.array(editions)
+
+
+def test_the_interval_of_a_slope_resamples_whole_editions():
+    probabilities, outcomes, editions = calibration_data([1.0])
+
+    low, high = calibration_slope_interval(probabilities, outcomes, editions)
+
+    # one edition drawn each time: every resample is the data
+    assert low == high == pytest.approx(calibration_slope(probabilities, outcomes))
+
+
+def test_editions_that_disagree_widen_the_interval_of_a_slope():
+    data = calibration_data([1.0] * 6)
+
+    alike = calibration_slope_interval(*data)
+    unlike = calibration_slope_interval(*calibration_data([0.4, 1.6] * 3))
+
+    assert alike[0] < calibration_slope(*data[:2]) < alike[1]
+    assert unlike[1] - unlike[0] > 2 * (alike[1] - alike[0])
+
+
+def test_a_slope_has_no_interval_when_a_resample_has_no_finite_slope():
+    probabilities, outcomes, editions = calibration_data([1.0, 1.0], riders=50)
+    # in the second edition, exactly the riders above one half make it
+    second = editions == "edition-1"
+    outcomes = np.where(second, probabilities > 0.5, outcomes).astype(int)
+
+    assert calibration_slope_interval(probabilities, outcomes, editions) is None

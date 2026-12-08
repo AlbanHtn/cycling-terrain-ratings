@@ -12,6 +12,7 @@ import polars as pl
 from cycling_ratings.evaluate import (
     bootstrap_difference,
     calibration_slope,
+    calibration_slope_interval,
     fit_scale,
     fit_top10_scale,
     fitting_sample,
@@ -64,8 +65,8 @@ class Evaluation:
     numbers: dict[str, tuple[float, float]]
     # one row per model and scored finish
     scores: pl.DataFrame
-    # (model, group): probability of the top 10 and outcome of every rider of every field
-    top10: dict[tuple[str, str], tuple[np.ndarray, np.ndarray]]
+    # (model, group): probability of the top 10, outcome and edition of every rider of every field
+    top10: dict[tuple[str, str], tuple[np.ndarray, np.ndarray, np.ndarray]]
     # (group, reason): finishes
     left_out: dict[tuple[str, str], int]
 
@@ -154,15 +155,18 @@ def evaluate(
                     "spearman": result.spearman,
                 }
             )
-            top10.setdefault((name, target.group), []).append((result.top10, result.outcomes))
+            editions = np.full(len(target.field), target.edition_id)
+            top10.setdefault((name, target.group), []).append(
+                (result.top10, result.outcomes, editions)
+            )
     return Evaluation(
         seasons=seasons,
         fitted_on=fitted_on,
         numbers=numbers,
         scores=pl.DataFrame(rows, schema=SCORES),
         top10={
-            key: tuple(np.concatenate(arrays) for arrays in zip(*pairs, strict=True))
-            for key, pairs in top10.items()
+            key: tuple(np.concatenate(arrays) for arrays in zip(*found, strict=True))
+            for key, found in top10.items()
         },
         left_out=dict(left_out),
     )
@@ -202,11 +206,18 @@ def _group(evaluation: Evaluation, group: str) -> list[str]:
     rows = []
     for model in _names(evaluation):
         own = scores.filter(pl.col("model") == model)
-        probabilities, outcomes = evaluation.top10[model, group]
+        probabilities, outcomes, editions = evaluation.top10[model, group]
         # a floor in fields of one size has a single probability, and so no slope
         slope = (
             f"{calibration_slope(probabilities, outcomes):.2f}" if np.ptp(probabilities) else "-"
         )
+        # the floor says nothing about a rider: its slope is given without an interval
+        if model != FLOOR:
+            interval = calibration_slope_interval(probabilities, outcomes, editions)
+            if interval is None:
+                slope += " (no interval)"
+            else:
+                slope += f" ({interval[0]:.2f} to {interval[1]:.2f})"
         rows.append(
             [
                 model,
@@ -288,7 +299,7 @@ def _by_class(evaluation: Evaluation) -> str:
 def _calibration(evaluation: Evaluation, model: str) -> str:
     rows = []
     for group, title in GROUPS.items():
-        probabilities, outcomes = evaluation.top10[model, group]
+        probabilities, outcomes, _ = evaluation.top10[model, group]
         bins = np.digitize(probabilities, BINS[1:-1])
         for index in range(len(BINS) - 1):
             inside = bins == index

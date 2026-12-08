@@ -122,6 +122,23 @@ def test_the_report_gives_every_model_for_both_groups(evaluation):
     assert "no class" in report
 
 
+def test_the_slope_of_every_fitted_model_comes_with_its_interval(evaluation):
+    report = render(evaluation, replayed=5)
+
+    slopes = {
+        model: [
+            line.split("|")[7].strip()
+            for line in report.splitlines()
+            if line.startswith(f"| {model} |")
+        ]
+        for model in ("reference", "elo", "elo_terrain", "floor")
+    }
+    # the later stages come first; the other group of these tables is very small
+    assert all(" to " in slopes[model][0] for model in ("reference", "elo", "elo_terrain"))
+    assert all("(" in slopes[model][1] for model in ("reference", "elo", "elo_terrain"))
+    assert not any("(" in slope for slope in slopes["floor"])
+
+
 def test_the_report_sets_the_elo_by_terrain_against_the_global_one(evaluation):
     report = render(evaluation, replayed=5)
 

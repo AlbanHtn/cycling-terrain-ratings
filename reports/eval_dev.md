@@ -15,9 +15,9 @@ The reference is a points ranking over 12 months. Its theta is 0.939 for the win
 
 | Model | Finishes | Log loss of the winner | Brier, top 10 | Spearman, top 20 | Without Spearman | Calibration slope | Mean probability | Share observed |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| reference | 1265 | 4.0944 | 0.0575 | 0.319 | 0 | 1.17 | 0.0660 | 0.0647 |
-| elo | 1265 | 4.0528 | 0.0580 | 0.299 | 0 | 1.07 | 0.0660 | 0.0647 |
-| elo_terrain | 1265 | 3.8200 | 0.0525 | 0.359 | 0 | 1.00 | 0.0660 | 0.0647 |
+| reference | 1265 | 4.0944 | 0.0575 | 0.319 | 0 | 1.17 (1.15 to 1.20) | 0.0660 | 0.0647 |
+| elo | 1265 | 4.0528 | 0.0580 | 0.299 | 0 | 1.07 (1.04 to 1.11) | 0.0660 | 0.0647 |
+| elo_terrain | 1265 | 3.8200 | 0.0525 | 0.359 | 0 | 1.00 (0.97 to 1.03) | 0.0660 | 0.0647 |
 | floor | 1265 | 5.0044 | 0.0623 | - | 1265 | 0.98 | 0.0660 | 0.0647 |
 
 - elo minus reference: log loss -0.0416 (95% interval -0.0872 to +0.0037), Brier +0.0005 (95% interval +0.0002 to +0.0008).
@@ -29,9 +29,9 @@ The reference is a points ranking over 12 months. Its theta is 0.939 for the win
 
 | Model | Finishes | Log loss of the winner | Brier, top 10 | Spearman, top 20 | Without Spearman | Calibration slope | Mean probability | Share observed |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| reference | 437 | 3.7334 | 0.0699 | 0.357 | 0 | 1.27 | 0.0781 | 0.0778 |
-| elo | 437 | 3.6802 | 0.0705 | 0.326 | 0 | 1.24 | 0.0781 | 0.0778 |
-| elo_terrain | 437 | 3.5131 | 0.0663 | 0.372 | 0 | 1.00 | 0.0781 | 0.0778 |
+| reference | 437 | 3.7334 | 0.0699 | 0.357 | 0 | 1.27 (1.23 to 1.32) | 0.0781 | 0.0778 |
+| elo | 437 | 3.6802 | 0.0705 | 0.326 | 0 | 1.24 (1.19 to 1.28) | 0.0781 | 0.0778 |
+| elo_terrain | 437 | 3.5131 | 0.0663 | 0.372 | 0 | 1.00 (0.96 to 1.04) | 0.0781 | 0.0778 |
 | floor | 437 | 4.8021 | 0.0784 | - | 437 | 1.01 | 0.0781 | 0.0778 |
 
 - elo minus reference: log loss -0.0532 (95% interval -0.1191 to +0.0146), Brier +0.0006 (95% interval +0.0001 to +0.0011).
