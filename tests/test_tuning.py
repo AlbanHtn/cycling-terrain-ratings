@@ -9,6 +9,7 @@ from cycling_ratings.synthetic import (
     RECOVERY_SEEDS,
     RECOVERY_THRESHOLD,
     RIDERS,
+    TERRAIN_SD,
     draw_peloton,
 )
 from cycling_ratings.tuning import (
@@ -16,11 +17,15 @@ from cycling_ratings.tuning import (
     PELOTON_GRID,
     PELOTON_SETTING,
     REAL_AXES,
+    TERRAIN_AXES,
+    TERRAIN_GRID,
+    TERRAIN_PELOTON_SETTING,
     baselines,
     choose_on_peloton,
     elo_ratings,
     lowest_recoveries,
     render,
+    render_terrain,
     score_on_races,
     search,
     settings_of,
@@ -140,3 +145,86 @@ def test_the_report_says_what_the_peloton_gives_with_the_setting_used_on_races()
 
     assert "0.9100, 0.8900, 0.8800" in report
     assert "2 of 3 under 0.9" in report
+
+
+def test_the_terrain_peloton_grid_has_the_steps_of_the_global_one_for_each_rho():
+    steps = [setting.step for setting in PELOTON_GRID]
+
+    assert len(TERRAIN_GRID) == 44
+    assert [(s.rho, s.step) for s in TERRAIN_GRID] == [
+        (rho, step) for rho in (0, 0.25, 1, 4) for step in steps
+    ]
+    assert all(setting.places is setting.half_life is None for setting in TERRAIN_GRID)
+
+
+def test_a_rider_of_a_terrain_peloton_gets_one_rating_per_class():
+    peloton = draw_peloton(np.random.default_rng(0))
+
+    rated = elo_ratings(peloton, Setting(step=4, rho=1))
+
+    assert not rated["flat"].equals(rated["hilly"])
+
+
+def test_deviations_by_class_recover_more_than_one_rating_for_all_classes():
+    seeds = range(1)
+
+    with_deviations = lowest_recoveries(Setting(step=1, rho=1), seeds, TERRAIN_SD)
+    without = lowest_recoveries(Setting(step=1), seeds, TERRAIN_SD)
+
+    assert with_deviations[0] > without[0]
+
+
+def test_the_elo_by_terrain_recovers_the_strengths_of_the_pelotons_that_judge_it():
+    found = lowest_recoveries(TERRAIN_PELOTON_SETTING, RECOVERY_SEEDS, TERRAIN_SD)
+
+    assert min(found) >= RECOVERY_THRESHOLD
+
+
+def test_the_terrain_grid_has_500_settings_and_holds_the_global_search():
+    assert TERRAIN_AXES == {
+        "places": (1, 3, 10, 20, None),
+        "step": (0.5, 2, 8, 32, 128),
+        "half_life": (180, 365, 730, 1460, None),
+        "rho": (0, 0.25, 1, 4),
+    }
+    settings = settings_of(TERRAIN_AXES)
+    assert len(set(settings)) == 500
+    assert sum(setting.rho == 0 for setting in settings) == 125
+
+
+def test_a_best_rho_at_the_top_adds_the_next_and_nothing_lies_below_0():
+    wider = widen(TERRAIN_AXES, Setting(step=8, places=10, half_life=365, rho=4))
+
+    assert wider == TERRAIN_AXES | {"rho": (0, 0.25, 1, 4, 16)}
+    assert widen(TERRAIN_AXES, Setting(step=8, places=1, half_life=None, rho=0)) is None
+
+
+def test_between_exact_ties_the_smallest_rho_is_taken():
+    axes = TERRAIN_AXES | {"rho": (4, 1, 0, 0.25)}
+
+    best, _ = search(axes, lambda setting: (abs(np.log2(setting.step) - 3), 1.0))
+
+    assert best.rho == 0
+
+
+def test_the_terrain_report_compares_each_rho_with_the_baselines():
+    best = Setting(step=2, places=3, half_life=730, rho=1)
+    plain = Setting(step=2, places=3, half_life=730)
+    scores = {plain: (4.2, 1.8), best: (4.0, 1.5), Setting(step=8, places=3, rho=1): (4.1, 1.0)}
+
+    report = render_terrain(
+        {Setting(step=0.5, rho=1): [0.95]},
+        [0.95, 0.93],
+        [0.91, 0.89],
+        best,
+        scores,
+        reference=4.3,
+        floor=5.0,
+    )
+
+    assert "4.3000" in report and "5.0000" in report
+    assert "1 of 2 under 0.9" in report
+    by_rho = report[report.index("## Best setting for each rho") : report.index("## The 20 best")]
+    assert "| 0 | 3 | 2 | 730 | 4.2000 |" in by_rho
+    assert "| 1 | 3 | 2 | 730 | 4.0000 |" in by_rho
+    assert "4.1000" not in by_rho

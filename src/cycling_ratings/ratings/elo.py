@@ -28,6 +28,7 @@ class Setting:
 
 # for real races, chosen on 2012 to 2018 by `make ratings`
 SETTING = Setting(step=2, places=3, half_life=730)
+TERRAIN_SETTING = Setting(step=2, places=10, half_life=1460, rho=1)
 
 # in the state of a rider, after the rating, the step and the day of the last finish
 _DEVIATIONS = slice(3, 3 + len(CLASSES))

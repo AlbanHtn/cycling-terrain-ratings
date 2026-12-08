@@ -1,6 +1,7 @@
-"""`make ratings`: chooses the settings of the Elo.
+"""`make ratings`: chooses the settings of the global Elo and of the Elo by terrain.
 
-The grids and the rules are in docs/decisions.md, "The grids of the global Elo".
+The grids and the rules are in docs/decisions.md, "The grids of the global Elo" and "The grids of
+the Elo by terrain".
 """
 
 from collections.abc import Callable, Sequence
@@ -15,12 +16,13 @@ import polars as pl
 from cycling_ratings.eval_report import EVALUATED, rankings_of, read_tables, wanted_finishes
 from cycling_ratings.evaluate import fit_scale, fitting_sample, winner_probabilities
 from cycling_ratings.forecasts import Finish, Model, Tables, forecasts
-from cycling_ratings.ratings.elo import SETTING, Elo, Setting
+from cycling_ratings.ratings.elo import SETTING, TERRAIN_SETTING, Elo, Setting
 from cycling_ratings.ratings.points import PointsRanking
 from cycling_ratings.staging.__main__ import TABLES_PATH
 from cycling_ratings.synthetic import (
     RECOVERY_SEEDS,
     RECOVERY_THRESHOLD,
+    TERRAIN_SD,
     Peloton,
     draw_peloton,
     recovery,
@@ -28,25 +30,38 @@ from cycling_ratings.synthetic import (
 from cycling_ratings.terrain import CLASSES
 
 REPORT_PATH = Path("reports/elo_settings.md")
+TERRAIN_REPORT_PATH = Path("reports/elo_terrain_settings.md")
 
 # every product of the v0 and m first written down: 0.25 to 256
 PELOTON_GRID = [Setting(2.0**power) for power in range(-2, 9)]
 PELOTON_CHOICE_SEEDS = range(100, 105)
 # chosen on those seeds by `make ratings`
 PELOTON_SETTING = Setting(step=0.5)
+RHOS = (0, 0.25, 1, 4)
+TERRAIN_GRID = [Setting(setting.step, rho=rho) for rho in RHOS for setting in PELOTON_GRID]
+# chosen on the same seeds by `make ratings`
+TERRAIN_PELOTON_SETTING = Setting(step=0.5, rho=4)
 # the lists of the settings tried on real races
 REAL_AXES = {
     "places": (3, 10, 20, None),
     "step": (0.5, 2, 8, 32, 128),
     "half_life": (180, 365, 730, None),
 }
+# those the search of the global Elo ended on, and rho
+TERRAIN_AXES = {
+    "places": (1, 3, 10, 20, None),
+    "step": (0.5, 2, 8, 32, 128),
+    "half_life": (180, 365, 730, 1460, None),
+    "rho": RHOS,
+}
 ROUNDS = 10
+BEST_SHOWN = 20
 # the date only matters to the decay, which the peloton leaves off
 PELOTON_DAY = date(2000, 1, 1)
 
 
 def elo_ratings(peloton: Peloton, setting: Setting) -> pl.DataFrame:
-    """The ratings after all the finishes of a peloton, the same on every class."""
+    """The ratings on each class after all the finishes of a peloton."""
     rankings = {
         finish_id: tuple(zip(riders, ranks, strict=True))
         for finish_id, riders, ranks in peloton.results.group_by("finish_id")
@@ -54,18 +69,24 @@ def elo_ratings(peloton: Peloton, setting: Setting) -> pl.DataFrame:
         .iter_rows()
     }
     model = Elo(setting)
-    for finish_id in peloton.finishes["finish_id"]:
-        model.update(Finish(finish_id, PELOTON_DAY, "first", "one_day", None, rankings[finish_id]))
+    for finish_id, terrain in peloton.finishes.iter_rows():
+        model.update(
+            Finish(finish_id, PELOTON_DAY, "first", "one_day", terrain, rankings[finish_id])
+        )
     riders = peloton.strengths["rider_id"].to_list()
-    rating = model.log_strengths(riders, None, PELOTON_DAY)
-    return pl.DataFrame({"rider_id": riders} | {terrain: rating for terrain in CLASSES})
+    return pl.DataFrame(
+        {"rider_id": riders}
+        | {terrain: model.log_strengths(riders, terrain, PELOTON_DAY) for terrain in CLASSES}
+    )
 
 
-def lowest_recoveries(setting: Setting, seeds: Sequence[int]) -> list[float]:
-    """For each peloton without terrain, the lowest Spearman correlation over the classes."""
+def lowest_recoveries(
+    setting: Setting, seeds: Sequence[int], terrain_sd: float = 0.0
+) -> list[float]:
+    """For each peloton, the lowest Spearman correlation over the classes."""
     found = []
     for seed in seeds:
-        peloton = draw_peloton(np.random.default_rng(seed), terrain_sd=0.0)
+        peloton = draw_peloton(np.random.default_rng(seed), terrain_sd=terrain_sd)
         found.append(min(recovery(peloton, elo_ratings(peloton, setting)).values()))
     return found
 
@@ -79,15 +100,17 @@ def choose_on_peloton(
 
 def settings_of(axes: dict) -> list[Setting]:
     return [
-        Setting(step=step, places=places, half_life=half_life)
-        for places, step, half_life in product(axes["places"], axes["step"], axes["half_life"])
+        Setting(step=step, places=places, half_life=half_life, rho=rho)
+        for rho, places, step, half_life in product(
+            axes.get("rho", (0,)), axes["places"], axes["step"], axes["half_life"]
+        )
     ]
 
 
 def widen(axes: dict, best: Setting) -> dict | None:
     """The lists with one more value wherever the best setting is at an end; None if nowhere.
 
-    Every place, one place and no half-life are ends that nothing lies beyond.
+    Every place, one place, no half-life and a rho of 0 are ends that nothing lies beyond.
     """
     wider = dict(axes)
     if best.step == min(axes["step"]):
@@ -101,6 +124,8 @@ def widen(axes: dict, best: Setting) -> dict | None:
         wider["half_life"] = (best.half_life // 2, *axes["half_life"])
     elif best.half_life == max(days):
         wider["half_life"] = (*days, best.half_life * 2, None)
+    if "rho" in axes and best.rho == max(axes["rho"]):
+        wider["rho"] = (*axes["rho"], best.rho * 4)
     return None if wider == axes else wider
 
 
@@ -113,7 +138,7 @@ def search(
         for setting in settings_of(axes):
             if setting not in scores:
                 scores[setting] = score(setting)
-        best = min(scores, key=lambda setting: scores[setting][0])
+        best = min(scores, key=lambda setting: (scores[setting][0], setting.rho))
         wider = widen(axes, best)
         if wider is None:
             return best, scores
@@ -211,32 +236,100 @@ def render(
     return "\n\n".join(parts) + "\n"
 
 
-def main() -> None:
-    chosen, peloton = choose_on_peloton(
-        PELOTON_GRID, partial(lowest_recoveries, seeds=PELOTON_CHOICE_SEEDS)
-    )
-    verdict = lowest_recoveries(chosen, RECOVERY_SEEDS)
-    if chosen != PELOTON_SETTING or min(verdict) < RECOVERY_THRESHOLD:
-        raise RuntimeError(f"the synthetic peloton no longer gives what was recorded: {chosen}")
+def render_terrain(
+    peloton: dict[Setting, list[float]],
+    verdict: list[float],
+    used: list[float],
+    best: Setting,
+    scores: dict[Setting, tuple[float, float]],
+    reference: float,
+    floor: float,
+) -> str:
+    chosen = max(peloton, key=lambda setting: min(peloton[setting]))
+    lowest = [min(values) for values in peloton.values()]
+    header = ["Rho", "Places read", "Step", "Half-life, days", "Log loss", "Beta"]
 
+    def row(setting: Setting) -> list[str]:
+        loss, beta = scores[setting]
+        return [f"{setting.rho:g}", *_cells(setting), f"{loss:.4f}", f"{beta:.3f}"]
+
+    ranked = sorted(scores, key=lambda setting: (scores[setting][0], setting.rho))
+    by_rho = {}
+    for setting in ranked:
+        by_rho.setdefault(setting.rho, setting)
+    places, step, half_life = _cells(best)
+    parts = [
+        "# Settings of the Elo by terrain",
+        "Sources: UCI race results (Jesse Korf, CC BY 4.0) and English Wikipedia (CC BY-SA 4.0). "
+        'The rules are in `docs/decisions.md`, "The Elo by terrain" and "The grids of the Elo by '
+        'terrain". Written by `make ratings`.',
+        "## Synthetic peloton",
+        f"{len(peloton)} settings on pelotons with deviations by class, seeds "
+        f"{PELOTON_CHOICE_SEEDS.start} to {PELOTON_CHOICE_SEEDS.stop - 1}: their lowest Spearman "
+        f"correlation goes from {min(lowest):.4f} to {max(lowest):.4f}. Chosen: step = "
+        f"{chosen.step:g}, rho = {chosen.rho:g}.",
+        f"With it, on seeds {RECOVERY_SEEDS.start} to {RECOVERY_SEEDS.stop - 1}, the lowest "
+        f"correlation of each peloton is {', '.join(f'{value:.4f}' for value in verdict)} "
+        f"({RECOVERY_THRESHOLD} asked).",
+        "That check hands the model the whole finishing order, and so does not cover the setting "
+        "chosen on real races below. With that setting the same pelotons give "
+        f"{', '.join(f'{value:.4f}' for value in used)}: "
+        f"{sum(value < RECOVERY_THRESHOLD for value in used)} of {len(used)} under "
+        f"{RECOVERY_THRESHOLD}.",
+        "## Real races, 2012 to 2018",
+        f"{len(scores)} settings, on the stages with an earlier stage. The best one has a rho of "
+        f"{best.rho:g}, reads {places} places, with a step of {step} and a half-life of "
+        f"{half_life} days: log loss of the winner {scores[best][0]:.4f}, beta "
+        f"{scores[best][1]:.3f}. On the same finishes the reference has {reference:.4f} and the "
+        f"floor {floor:.4f}. A rho of 0 is the global Elo. These figures are in sample, and each "
+        "line is the best of many settings: they do not say which model forecasts better.",
+        "## Best setting for each rho",
+        _table(header, [row(by_rho[rho]) for rho in sorted(by_rho)]),
+        f"## The {BEST_SHOWN} best settings",
+        _table(header, [row(setting) for setting in ranked[:BEST_SHOWN]]),
+    ]
+    return "\n\n".join(parts) + "\n"
+
+
+def _checked_on_peloton(
+    grid: Sequence[Setting], recorded: Setting, terrain_sd: float
+) -> tuple[dict[Setting, list[float]], list[float]]:
+    """Stops before real races if the synthetic peloton is failed."""
+    score = partial(lowest_recoveries, seeds=PELOTON_CHOICE_SEEDS, terrain_sd=terrain_sd)
+    chosen, peloton = choose_on_peloton(grid, score)
+    verdict = lowest_recoveries(chosen, RECOVERY_SEEDS, terrain_sd)
+    if chosen != recorded or min(verdict) < RECOVERY_THRESHOLD:
+        raise RuntimeError(f"the synthetic peloton no longer gives what was recorded: {chosen}")
+    return peloton, verdict
+
+
+def main() -> None:
     tables = read_tables(TABLES_PATH, EVALUATED.stop - 1)
     fitting = wanted_finishes(tables, EVALUATED)
     rankings = rankings_of(tables, fitting)
-    best, scores = search(
-        REAL_AXES, partial(score_on_races, tables, fitting=fitting, rankings=rankings)
-    )
-    report = render(
-        peloton,
-        verdict,
-        lowest_recoveries(best, RECOVERY_SEEDS),
-        best,
-        scores,
-        *baselines(tables, fitting, rankings),
-    )
-    REPORT_PATH.write_text(report, encoding="utf-8", newline="\n")
-    print(f"{REPORT_PATH.as_posix()} written, best setting {best}")
-    if best != SETTING:
-        raise RuntimeError(f"make eval uses {SETTING}, to be changed in ratings/elo.py")
+    score = partial(score_on_races, tables, fitting=fitting, rankings=rankings)
+    others = baselines(tables, fitting, rankings)
+
+    for path, report_of, grid, recorded, terrain_sd, axes, used_setting in (
+        (REPORT_PATH, render, PELOTON_GRID, PELOTON_SETTING, 0.0, REAL_AXES, SETTING),
+        (
+            TERRAIN_REPORT_PATH,
+            render_terrain,
+            TERRAIN_GRID,
+            TERRAIN_PELOTON_SETTING,
+            TERRAIN_SD,
+            TERRAIN_AXES,
+            TERRAIN_SETTING,
+        ),
+    ):
+        peloton, verdict = _checked_on_peloton(grid, recorded, terrain_sd)
+        best, scores = search(axes, score)
+        used = lowest_recoveries(best, RECOVERY_SEEDS, terrain_sd)
+        report = report_of(peloton, verdict, used, best, scores, *others)
+        path.write_text(report, encoding="utf-8", newline="\n")
+        print(f"{path.as_posix()} written, best setting {best}")
+        if best != used_setting:
+            raise RuntimeError(f"make eval uses {used_setting}, to be changed in ratings/elo.py")
 
 
 if __name__ == "__main__":
