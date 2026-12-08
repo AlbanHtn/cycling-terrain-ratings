@@ -1,5 +1,9 @@
 import numpy as np
+import pytest
+from test_eval_report import RIDERS as FIELD
+from test_eval_report import make_tables
 
+from cycling_ratings.eval_report import rankings_of, wanted_finishes
 from cycling_ratings.ratings.elo import Setting
 from cycling_ratings.synthetic import (
     RECOVERY_SEEDS,
@@ -11,9 +15,16 @@ from cycling_ratings.tuning import (
     PELOTON_CHOICE_SEEDS,
     PELOTON_GRID,
     PELOTON_SETTING,
+    REAL_AXES,
+    baselines,
     choose_on_peloton,
     elo_ratings,
     lowest_recoveries,
+    render,
+    score_on_races,
+    search,
+    settings_of,
+    widen,
 )
 
 
@@ -50,3 +61,64 @@ def test_the_choice_has_the_highest_of_the_lowest_and_the_first_of_a_tie():
 
 def test_the_elo_recovers_the_strengths_of_the_pelotons_that_judge_it():
     assert min(lowest_recoveries(PELOTON_SETTING, RECOVERY_SEEDS)) >= RECOVERY_THRESHOLD
+
+
+def test_the_grid_of_real_races_has_every_product_of_the_one_written_down():
+    assert REAL_AXES == {
+        "places": (3, 10, 20, None),
+        "step": tuple(sorted({v0 * m for v0 in (0.25, 1, 4) for m in (2, 8, 32)})),
+        "half_life": (180, 365, 730, None),
+    }
+    assert len(set(settings_of(REAL_AXES))) == 80
+
+
+def test_a_best_setting_inside_the_lists_or_at_a_natural_end_widens_nothing():
+    assert widen(REAL_AXES, Setting(step=8, places=None, half_life=None)) is None
+    assert widen(REAL_AXES, Setting(step=8, places=20, half_life=730)) is None
+
+
+def test_a_best_setting_at_the_end_of_a_list_adds_the_next_value():
+    low = widen(REAL_AXES, Setting(step=0.5, places=3, half_life=180))
+    high = widen(REAL_AXES, Setting(step=128, places=10, half_life=365))
+
+    assert low == {
+        "places": (1, 3, 10, 20, None),
+        "step": (0.125, 0.5, 2, 8, 32, 128),
+        "half_life": (90, 180, 365, 730, None),
+    }
+    assert high["step"] == (0.5, 2, 8, 32, 128, 512)
+    assert widen(low, Setting(step=8, places=1, half_life=365)) is None
+
+
+def test_the_search_goes_on_until_the_best_setting_is_inside():
+    # the best of all has a step of 512, beyond the end of the first list
+    def score(setting):
+        return (abs(np.log2(setting.step) - 9), 1.0)
+
+    best, scores = search(REAL_AXES, score)
+
+    assert best.step == 512
+    assert {setting.step for setting in scores} == {0.5, 2, 8, 32, 128, 512, 2048}
+
+
+def test_a_setting_is_scored_on_the_later_stages_with_its_own_beta():
+    tables = make_tables()
+    fitting = wanted_finishes(tables, range(2012, 2013))
+    rankings = rankings_of(tables, fitting)
+
+    loss, beta = score_on_races(tables, Setting(step=4), fitting, rankings)
+    reference, floor = baselines(tables, fitting, rankings)
+
+    assert beta > 0
+    assert loss < floor == pytest.approx(np.log(len(FIELD)))
+    assert reference < floor
+
+
+def test_the_report_gives_the_reference_and_the_floor_next_to_the_settings():
+    best = Setting(step=8, places=None, half_life=365)
+    scores = {best: (4.0, 1.2), Setting(step=32, places=10): (4.5, 0.7)}
+
+    report = render({best: [0.99]}, [0.99], best, scores, reference=4.1, floor=5.0)
+
+    assert "4.1000" in report and "5.0000" in report
+    assert report.index("| every | 8 | 365 | 4.0000 |") < report.index("| 10 | 32 | none |")

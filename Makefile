@@ -1,4 +1,4 @@
-.PHONY: setup lint test data audit staging eval
+.PHONY: setup lint test data audit staging ratings eval
 
 setup:
 	uv sync
@@ -21,6 +21,9 @@ audit:
 staging:
 	uv run python -m cycling_ratings.staging
 	uv run python -m cycling_ratings.signature
+
+ratings:
+	uv run python -m cycling_ratings.tuning
 
 eval:
 	uv run python -m cycling_ratings.eval_report
