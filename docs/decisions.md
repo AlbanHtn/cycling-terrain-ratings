@@ -815,3 +815,13 @@ can only make the reference harder to beat.
 
 Whether the models get a second number of their own is to be settled before the first one is
 scored.
+
+## 2026-12-08: What the second theta changes
+
+`reports/eval_dev.md`: theta of the top 10 is 0.634, against 0.939 for the winner. On the stages
+with an earlier stage the Brier score of the reference goes from 0.0596 to 0.0575, and its time
+trials are now better than the floor.
+
+One number still does not give the right shape. The calibration slope goes from 0.76 to 1.17, so
+most probabilities are now too timid, while the highest stay too bold: where the reference says 0.5
+to 0.7, 42% make it.
