@@ -52,8 +52,9 @@ none. Stages take the type their Wikipedia page announces; those types are publi
 class of a catalogue written by hand, `src/cycling_ratings/one_day_races.csv`.
 
 Those types are read from pages written after the races.
-`uv run python -m cycling_ratings.ingest.revision_check` compares a sample of them with the pages as
-they were before the start, into `reports/stage_type_revisions.md`.
+`uv run python -m cycling_ratings.ingest.revision_check` compares them with the pages as they were
+before the start: a sample of 2015 to 2019 (`reports/stage_type_revisions.md`) and the stages of 2019
+(`reports/stage_type_revisions_2019.md`), where many had changed.
 
 `make staging` ends with `reports/terrain_signature.md`: whether each class has winners of its own,
 on the seasons 2010 to 2018. The measure is first run on a synthetic peloton, and stops there if it
@@ -67,4 +68,6 @@ strengths are known, then on the seasons 2012 to 2018. It does so for one rating
 `make eval` scores, on the seasons 2012 to 2018, a points ranking over the last 12 months (the
 reference every model has to beat), both Elos and a uniform floor, into `reports/eval_dev.md`. It
 first checks that no forecast changes when everything unknown at its date is removed from the
-tables.
+tables, and stops if a setting, a fitted number or a terrain class is no longer the one fixed before
+2019. `uv run python -m cycling_ratings.terrain_checks` shows what the gain of the terrain classes
+rests on, in `reports/terrain_checks.md`.
