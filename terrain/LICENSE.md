@@ -14,3 +14,8 @@ winner and stages without a type are left out. `edition_id` identifies the race,
 `listed_index` is the position of the stage in the list read from the page, counted from 0.
 
 The table is written by `make staging`.
+
+`stage_types_before_start_2019.csv` is under the same licence. For each classed stage of 2019 that
+has an earlier stage, it gives the type announced by the revision of its page written before the
+race (`old_revision`), next to the type read today. It is written by
+`uv run python -m cycling_ratings.ingest.revision_check`.

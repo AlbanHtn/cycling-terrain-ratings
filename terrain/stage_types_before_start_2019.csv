@@ -1,0 +1,211 @@
+finish_id,terrain,before,old_revision,outcome,confirmed
+2019-amgen-tour-of-california-02,hilly,hilly,896609191,same,true
+2019-amgen-tour-of-california-03,hilly,hilly,896609191,same,true
+2019-amgen-tour-of-california-04,flat,flat,896609191,same,true
+2019-amgen-tour-of-california-05,flat,flat,896609191,same,true
+2019-amgen-tour-of-california-06,mountain,mountain,896609191,same,true
+2019-amgen-tour-of-california-07,hilly,hilly,896609191,same,true
+2019-arctic-race-of-norway-02,flat,flat,910852030,same,true
+2019-arctic-race-of-norway-03,mountain,mountain,910852030,same,true
+2019-arctic-race-of-norway-04,flat,flat,910852030,same,true
+2019-baloise-belgium-tour-02,hilly,flat,894724355,changed,false
+2019-baloise-belgium-tour-03,itt,itt,894724355,same,true
+2019-baloise-belgium-tour-04,hilly,hilly,894724355,same,true
+2019-baloise-belgium-tour-05,flat,flat,894724355,same,true
+2019-binck-bank-tour-02,flat,flat,908905494,same,true
+2019-binck-bank-tour-03,flat,flat,908905494,same,true
+2019-binck-bank-tour-04,hilly,hilly,908905494,same,true
+2019-binck-bank-tour-05,flat,flat,908905494,same,true
+2019-binck-bank-tour-06,itt,itt,908905494,same,true
+2019-binck-bank-tour-07,hilly,hilly,908905494,same,true
+2019-criterium-du-dauphine-02,hilly,hilly,900989866,same,true
+2019-criterium-du-dauphine-03,hilly,hilly,900989866,same,true
+2019-criterium-du-dauphine-04,itt,itt,900989866,same,true
+2019-criterium-du-dauphine-05,hilly,hilly,900989866,same,true
+2019-criterium-du-dauphine-06,hilly,hilly,900989866,same,true
+2019-criterium-du-dauphine-07,mountain,mountain,900989866,same,true
+2019-criterium-du-dauphine-08,hilly,hilly,900989866,same,true
+2019-deutschland-tour-02,hilly,hilly,912709230,same,true
+2019-deutschland-tour-03,hilly,hilly,912709230,same,true
+2019-deutschland-tour-04,hilly,hilly,912709230,same,true
+2019-giro-d-italia-02,hilly,flat,896503537,changed,false
+2019-giro-d-italia-03,flat,flat,896503537,same,true
+2019-giro-d-italia-04,flat,flat,896503537,same,true
+2019-giro-d-italia-05,flat,flat,896503537,same,true
+2019-giro-d-italia-06,hilly,hilly,896503537,same,true
+2019-giro-d-italia-07,hilly,hilly,896503537,same,true
+2019-giro-d-italia-08,hilly,flat,896503537,changed,false
+2019-giro-d-italia-09,itt,itt,896503537,same,true
+2019-giro-d-italia-10,flat,flat,896503537,same,true
+2019-giro-d-italia-11,flat,flat,896503537,same,true
+2019-giro-d-italia-12,hilly,hilly,896503537,same,true
+2019-giro-d-italia-13,mountain,mountain,896503537,same,true
+2019-giro-d-italia-14,mountain,mountain,896503537,same,true
+2019-giro-d-italia-15,hilly,hilly,896503537,same,true
+2019-giro-d-italia-16,mountain,mountain,896503537,same,true
+2019-giro-d-italia-17,hilly,mountain,896503537,changed,false
+2019-giro-d-italia-18,flat,flat,896503537,same,true
+2019-giro-d-italia-19,mountain,mountain,896503537,same,true
+2019-giro-d-italia-20,mountain,mountain,896503537,same,true
+2019-giro-d-italia-21,itt,itt,896503537,same,true
+2019-gree-tour-of-guangxi-02,flat,flat,921353223,same,true
+2019-gree-tour-of-guangxi-03,flat,flat,921353223,same,true
+2019-gree-tour-of-guangxi-04,hilly,hilly,921353223,same,true
+2019-gree-tour-of-guangxi-05,hilly,hilly,921353223,same,true
+2019-gree-tour-of-guangxi-06,hilly,hilly,921353223,same,true
+2019-itzulia-basque-country-02,hilly,,891390832,no type,false
+2019-itzulia-basque-country-03,hilly,,891390832,no type,false
+2019-itzulia-basque-country-04,hilly,,891390832,no type,false
+2019-itzulia-basque-country-05,mountain,,891390832,no type,false
+2019-itzulia-basque-country-06,mountain,,891390832,no type,false
+2019-jours-de-dunkerque-grand-prix-des-hauts-de-france-02,hilly,,,no revision,false
+2019-jours-de-dunkerque-grand-prix-des-hauts-de-france-03,hilly,,,no revision,false
+2019-jours-de-dunkerque-grand-prix-des-hauts-de-france-04,hilly,,,no revision,false
+2019-jours-de-dunkerque-grand-prix-des-hauts-de-france-05,hilly,,,no revision,false
+2019-jours-de-dunkerque-grand-prix-des-hauts-de-france-06,flat,,,no revision,false
+2019-la-vuelta-ciclista-a-espana-02,flat,hilly,912015420,changed,false
+2019-la-vuelta-ciclista-a-espana-03,flat,flat,912015420,same,true
+2019-la-vuelta-ciclista-a-espana-04,hilly,mountain,912015420,changed,false
+2019-la-vuelta-ciclista-a-espana-05,hilly,mountain,912015420,changed,false
+2019-la-vuelta-ciclista-a-espana-06,mountain,mountain,912015420,same,true
+2019-la-vuelta-ciclista-a-espana-07,hilly,flat,912015420,changed,false
+2019-la-vuelta-ciclista-a-espana-08,mountain,mountain,912015420,same,true
+2019-la-vuelta-ciclista-a-espana-09,itt,itt,912015420,same,true
+2019-la-vuelta-ciclista-a-espana-10,hilly,hilly,912015420,same,true
+2019-la-vuelta-ciclista-a-espana-11,hilly,hilly,912015420,same,true
+2019-la-vuelta-ciclista-a-espana-12,mountain,mountain,912015420,same,true
+2019-la-vuelta-ciclista-a-espana-13,flat,flat,912015420,same,true
+2019-la-vuelta-ciclista-a-espana-14,mountain,mountain,912015420,same,true
+2019-la-vuelta-ciclista-a-espana-15,mountain,mountain,912015420,same,true
+2019-la-vuelta-ciclista-a-espana-16,flat,flat,912015420,same,true
+2019-la-vuelta-ciclista-a-espana-17,mountain,mountain,912015420,same,true
+2019-la-vuelta-ciclista-a-espana-18,flat,flat,912015420,same,true
+2019-la-vuelta-ciclista-a-espana-19,mountain,mountain,912015420,same,true
+2019-la-vuelta-ciclista-a-espana-20,flat,flat,912015420,same,true
+2019-ovo-energy-tour-of-britain-02,hilly,,913034336,no type,false
+2019-ovo-energy-tour-of-britain-03,flat,,913034336,no type,false
+2019-ovo-energy-tour-of-britain-04,mountain,,913034336,no type,false
+2019-ovo-energy-tour-of-britain-05,flat,,913034336,no type,false
+2019-ovo-energy-tour-of-britain-06,itt,,913034336,no type,false
+2019-ovo-energy-tour-of-britain-07,hilly,,913034336,no type,false
+2019-ovo-energy-tour-of-britain-08,hilly,,913034336,no type,false
+2019-paris-nice-02,flat,,886821708,no type,false
+2019-paris-nice-03,flat,,886821708,no type,false
+2019-paris-nice-04,hilly,,886821708,no type,false
+2019-paris-nice-05,itt,,886821708,no type,false
+2019-paris-nice-06,hilly,,886821708,no type,false
+2019-paris-nice-07,mountain,,886821708,no type,false
+2019-paris-nice-08,hilly,,886821708,no type,false
+2019-postnord-danmark-rundt-tour-of-denmark-02,itt,,,no revision,false
+2019-postnord-danmark-rundt-tour-of-denmark-03,hilly,,,no revision,false
+2019-postnord-danmark-rundt-tour-of-denmark-04,flat,,,no revision,false
+2019-postnord-danmark-rundt-tour-of-denmark-05,flat,,,no revision,false
+2019-presidential-cycling-tour-of-turkey-02,flat,flat,892606279,same,true
+2019-presidential-cycling-tour-of-turkey-03,flat,hilly,892606279,changed,false
+2019-presidential-cycling-tour-of-turkey-04,flat,hilly,892606279,changed,false
+2019-presidential-cycling-tour-of-turkey-05,mountain,mountain,892606279,same,true
+2019-presidential-cycling-tour-of-turkey-06,flat,flat,892606279,same,true
+2019-santos-tour-down-under-02,flat,flat,878342395,same,true
+2019-santos-tour-down-under-03,hilly,hilly,878342395,same,true
+2019-santos-tour-down-under-04,hilly,hilly,878342395,same,true
+2019-santos-tour-down-under-05,flat,flat,878342395,same,true
+2019-santos-tour-down-under-06,hilly,hilly,878342395,same,true
+2019-skoda-tour-de-luxembourg-02,flat,,,no revision,false
+2019-skoda-tour-de-luxembourg-03,flat,,,no revision,false
+2019-skoda-tour-de-luxembourg-04,hilly,,,no revision,false
+2019-skoda-tour-de-luxembourg-05,hilly,,,no revision,false
+2019-the-larry-h-miller-tour-of-utah-02,hilly,hilly,910129031,same,true
+2019-the-larry-h-miller-tour-of-utah-03,mountain,mountain,910129031,same,true
+2019-the-larry-h-miller-tour-of-utah-04,hilly,hilly,910129031,same,true
+2019-the-larry-h-miller-tour-of-utah-05,hilly,hilly,910129031,same,true
+2019-the-larry-h-miller-tour-of-utah-06,hilly,hilly,910129031,same,true
+2019-the-larry-h-miller-tour-of-utah-07,mountain,mountain,910129031,same,true
+2019-tirreno-adriatico-02,flat,flat,887445288,same,true
+2019-tirreno-adriatico-03,hilly,hilly,887445288,same,true
+2019-tirreno-adriatico-04,hilly,hilly,887445288,same,true
+2019-tirreno-adriatico-05,flat,flat,887445288,same,true
+2019-tirreno-adriatico-06,itt,itt,887445288,same,true
+2019-tour-de-france-02,hilly,flat,904981536,changed,false
+2019-tour-de-france-03,flat,flat,904981536,same,true
+2019-tour-de-france-04,hilly,hilly,904981536,same,true
+2019-tour-de-france-05,mountain,hilly,904981536,changed,false
+2019-tour-de-france-06,flat,flat,904981536,same,true
+2019-tour-de-france-07,hilly,hilly,904981536,same,true
+2019-tour-de-france-08,hilly,hilly,904981536,same,true
+2019-tour-de-france-09,flat,hilly,904981536,changed,false
+2019-tour-de-france-10,flat,flat,904981536,same,true
+2019-tour-de-france-11,mountain,mountain,904981536,same,true
+2019-tour-de-france-12,itt,itt,904981536,same,true
+2019-tour-de-france-13,mountain,mountain,904981536,same,true
+2019-tour-de-france-14,mountain,hilly,904981536,changed,false
+2019-tour-de-france-15,flat,hilly,904981536,changed,false
+2019-tour-de-france-16,hilly,hilly,904981536,same,true
+2019-tour-de-france-17,mountain,mountain,904981536,same,true
+2019-tour-de-france-18,mountain,mountain,904981536,same,true
+2019-tour-de-france-19,flat,flat,904981536,same,true
+2019-tour-de-pologne-02,flat,flat,908903406,same,true
+2019-tour-de-pologne-03,flat,flat,908903406,same,true
+2019-tour-de-pologne-04,hilly,hilly,908903406,same,true
+2019-tour-de-pologne-05,mountain,mountain,908903406,same,true
+2019-tour-de-pologne-06,mountain,mountain,908903406,same,true
+2019-tour-de-romandie-02,hilly,hilly,894507275,same,true
+2019-tour-de-romandie-03,hilly,hilly,894507275,same,true
+2019-tour-de-romandie-04,mountain,mountain,894507275,same,true
+2019-tour-de-romandie-05,mountain,mountain,894507275,same,true
+2019-tour-de-romandie-06,itt,itt,894507275,same,true
+2019-tour-de-suisse-02,hilly,hilly,899624784,same,true
+2019-tour-de-suisse-03,flat,flat,899624784,same,true
+2019-tour-de-suisse-04,hilly,hilly,899624784,same,true
+2019-tour-de-suisse-05,hilly,hilly,899624784,same,true
+2019-tour-de-suisse-06,hilly,mountain,899624784,changed,false
+2019-tour-de-suisse-07,mountain,mountain,899624784,same,true
+2019-tour-de-suisse-08,itt,itt,899624784,same,true
+2019-tour-de-suisse-09,mountain,hilly,899624784,changed,false
+2019-tour-de-yorkshire-02,hilly,hilly,895082754,same,true
+2019-tour-de-yorkshire-03,hilly,hilly,895082754,same,true
+2019-tour-de-yorkshire-04,hilly,hilly,895082754,same,true
+2019-tour-of-norway-02,flat,,,no revision,false
+2019-tour-of-norway-03,hilly,,,no revision,false
+2019-tour-of-norway-04,hilly,,,no revision,false
+2019-tour-of-norway-05,flat,,,no revision,false
+2019-tour-of-norway-06,hilly,,,no revision,false
+2019-tour-of-oman-02,hilly,,,no revision,false
+2019-tour-of-oman-03,hilly,,,no revision,false
+2019-tour-of-oman-04,hilly,,,no revision,false
+2019-tour-of-oman-05,hilly,,,no revision,false
+2019-tour-of-oman-06,flat,,,no revision,false
+2019-tour-of-slovenia-02,hilly,hilly,902371886,same,true
+2019-tour-of-slovenia-03,hilly,mountain,902371886,changed,false
+2019-tour-of-slovenia-04,mountain,mountain,902371886,same,true
+2019-tour-of-slovenia-05,hilly,hilly,902371886,same,true
+2019-tour-of-the-alps-02,mountain,,,no revision,false
+2019-tour-of-the-alps-03,mountain,,,no revision,false
+2019-tour-of-the-alps-04,mountain,,,no revision,false
+2019-tour-of-the-alps-05,mountain,,,no revision,false
+2019-uae-tour-02,hilly,,884078664,no type,false
+2019-uae-tour-03,hilly,,884078664,no type,false
+2019-uae-tour-04,flat,,884078664,no type,false
+2019-uae-tour-05,mountain,,884078664,no type,false
+2019-uae-tour-06,flat,,884078664,no type,false
+2019-volta-ao-algarve-em-bicicleta-02,mountain,,,no revision,false
+2019-volta-ao-algarve-em-bicicleta-03,itt,,,no revision,false
+2019-volta-ao-algarve-em-bicicleta-04,flat,,,no revision,false
+2019-volta-ao-algarve-em-bicicleta-05,hilly,,,no revision,false
+2019-volta-ciclista-a-catalunya-02,flat,,886821455,no type,false
+2019-volta-ciclista-a-catalunya-03,mountain,,886821455,no type,false
+2019-volta-ciclista-a-catalunya-04,mountain,,886821455,no type,false
+2019-volta-ciclista-a-catalunya-05,flat,,886821455,no type,false
+2019-volta-ciclista-a-catalunya-06,hilly,,886821455,no type,false
+2019-volta-ciclista-a-catalunya-07,hilly,,886821455,no type,false
+2019-voo-tour-de-wallonie-02,hilly,,,no revision,false
+2019-voo-tour-de-wallonie-03,hilly,,,no revision,false
+2019-voo-tour-de-wallonie-04,hilly,,,no revision,false
+2019-voo-tour-de-wallonie-05,hilly,,,no revision,false
+2019-vuelta-a-andalucia-ruta-ciclista-del-sol-02,hilly,,,no revision,false
+2019-vuelta-a-andalucia-ruta-ciclista-del-sol-03,itt,,,no revision,false
+2019-vuelta-a-andalucia-ruta-ciclista-del-sol-04,mountain,,,no revision,false
+2019-vuelta-a-andalucia-ruta-ciclista-del-sol-05,hilly,,,no revision,false
+2019-vuelta-a-burgos-02,flat,,,no revision,false
+2019-vuelta-a-burgos-03,mountain,,,no revision,false
+2019-vuelta-a-burgos-04,hilly,,,no revision,false
+2019-vuelta-a-burgos-05,mountain,,,no revision,false

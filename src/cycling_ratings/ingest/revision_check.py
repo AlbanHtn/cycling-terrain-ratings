@@ -1,6 +1,7 @@
 """Whether the stage types read today are those announced before the races.
 
-The rules are in docs/decisions.md, "How the revisions are compared".
+The rules are in docs/decisions.md, "How the revisions are compared" and "What is fixed before
+2019 is computed".
 """
 
 from collections.abc import Sequence
@@ -15,18 +16,26 @@ from cycling_ratings.splits import load_seasons
 from cycling_ratings.staging.__main__ import STAGE_TYPES_PATH, TABLES_PATH
 
 REPORT_PATH = Path("reports/stage_type_revisions.md")
+REPORT_2019_PATH = Path("reports/stage_type_revisions_2019.md")
+# derived from Wikipedia, hence next to the stage types and under the same licence
+CONFIRMED_PATH = Path("terrain/stage_types_before_start_2019.csv")
 SEASONS = range(2015, 2020)
 SIZE = 50
 MIN_COMPARED = 30
 MAX_CHANGED = 0.05
 
 
-def sample_stages(types: pl.DataFrame, races: pl.DataFrame) -> pl.DataFrame:
-    """Typed first-tier stages drawn with seed 0, with the first day of their edition."""
+def sampled_from(types: pl.DataFrame, races: pl.DataFrame) -> pl.DataFrame:
+    """The typed first-tier stages, with the first day of their edition."""
     first_tier = races.filter((pl.col("tier") == "first") & pl.col("year").is_in(list(SEASONS)))
-    frame = types.join(
+    return types.join(
         first_tier.select("edition_id", "start_date"), on="edition_id", how="inner"
     ).sort("edition_id", "listed_index")
+
+
+def sample_stages(types: pl.DataFrame, races: pl.DataFrame) -> pl.DataFrame:
+    """Stages drawn with seed 0 among the typed first-tier ones."""
+    frame = sampled_from(types, races)
     drawn = np.random.default_rng(0).choice(frame.height, min(SIZE, frame.height), replace=False)
     return frame[np.sort(drawn).tolist()]
 
@@ -56,6 +65,36 @@ def compare(sample: pl.DataFrame, before: dict) -> pl.DataFrame:
     return pl.DataFrame(rows, schema_overrides={"before": pl.String, "old_revision": pl.Int64})
 
 
+def judging_stages(
+    finishes: pl.DataFrame, races: pl.DataFrame, types: pl.DataFrame
+) -> pl.DataFrame:
+    """The classed stages of 2019 that have an earlier stage: those C2 is read on."""
+    editions = races.filter((pl.col("year") == 2019) & pl.col("start_date").is_not_null())
+    return (
+        finishes.filter((pl.col("stage_order") >= 2) & pl.col("terrain").is_not_null())
+        .select("finish_id", "edition_id", "listed_index", "terrain", "terrain_source")
+        .join(editions.select("edition_id", "tier", "start_date"), on="edition_id")
+        .join(
+            types.select("edition_id", "listed_index", "stage_label", "page", "revision"),
+            on=["edition_id", "listed_index"],
+            how="left",
+        )
+        .sort("finish_id")
+    )
+
+
+def confirm(stages: pl.DataFrame, before: dict) -> pl.DataFrame:
+    """Each stage with what its old revision announces, and whether its type is confirmed."""
+    listed = pl.col("terrain_source") == "stage list"
+    compared = compare(stages.filter(listed), before)
+    from_file = stages.filter(~listed).with_columns(outcome=pl.lit("from the file"))
+    return (
+        pl.concat([compared, from_file], how="diagonal_relaxed")
+        .with_columns(confirmed=pl.col("outcome").is_in(["same", "from the file"]))
+        .sort("finish_id")
+    )
+
+
 def verdict(outcomes: Sequence[str]) -> str:
     changed = outcomes.count("changed")
     compared = changed + outcomes.count("same")
@@ -69,7 +108,7 @@ def _table(header: list[str], rows: list[list[str]]) -> str:
     return "\n".join("| " + " | ".join(line) + " |" for line in lines)
 
 
-def render(compared: pl.DataFrame, agreeing: int) -> str:
+def render(compared: pl.DataFrame, agreeing: int, drawn_from: tuple[int, int]) -> str:
     outcomes = compared["outcome"].to_list()
     changed = outcomes.count("changed")
     both = changed + outcomes.count("same")
@@ -95,7 +134,8 @@ def render(compared: pl.DataFrame, agreeing: int) -> str:
         f"Verdict: {verdict(outcomes)} (at most {MAX_CHANGED:.0%} of changes, at least "
         f"{MIN_COMPARED} stages compared).",
         "Check of the reader used on old revisions: on the revisions read today, it gives the "
-        f"type of the table for {agreeing} of the {compared.height} stages.",
+        f"type of the table for {agreeing} of the {compared.height} stages, and for "
+        f"{drawn_from[0]} of the {drawn_from[1]} stages the sample is drawn from.",
     ]
     for outcome, title in (
         ("changed", "Changed"),
@@ -105,6 +145,49 @@ def render(compared: pl.DataFrame, agreeing: int) -> str:
     ):
         if rows[outcome]:
             parts += [f"## {title}", _table(header, rows[outcome])]
+    return "\n\n".join(parts) + "\n"
+
+
+def render_2019(found: pl.DataFrame) -> str:
+    counts = []
+    for tier in ("first", "second"):
+        outcomes = found.filter(pl.col("tier") == tier)["outcome"].to_list()
+        counted = [
+            len(outcomes),
+            outcomes.count("same") + outcomes.count("from the file"),
+            outcomes.count("from the file"),
+            outcomes.count("changed"),
+            outcomes.count("no type"),
+            outcomes.count("no revision"),
+        ]
+        counts.append([tier, *map(str, counted)])
+    changed = [
+        [row["finish_id"], row["terrain"], row["before"], str(row["old_revision"])]
+        for row in found.filter(pl.col("outcome") == "changed").iter_rows(named=True)
+    ]
+    parts = [
+        "# Stage types of 2019 before and after the races",
+        "Source: English Wikipedia, revisions of race pages (CC BY-SA 4.0). The rules are in "
+        '`docs/decisions.md`, "What is fixed before 2019 is computed". Written by '
+        "`uv run python -m cycling_ratings.ingest.revision_check`.",
+        "The classed stages of 2019 that have an earlier stage, on which C2 is read. Only types "
+        f"are read. Stage by stage in `{CONFIRMED_PATH.as_posix()}`.",
+        _table(
+            [
+                "Tier",
+                "Stages",
+                "Confirmed",
+                "of which from the file",
+                "Changed",
+                "No type before",
+                "No revision before",
+            ],
+            counts,
+        ),
+    ]
+    if changed:
+        header = ["Finish", "Type today", "Type before", "Old revision"]
+        parts += ["## Changed", _table(header, changed)]
     return "\n\n".join(parts) + "\n"
 
 
@@ -118,19 +201,35 @@ def agreement_today(sample: pl.DataFrame, cache: Path = CACHE) -> int:
     return agreeing
 
 
-def read_sample() -> pl.DataFrame:
+def read_types_and_races() -> tuple[pl.DataFrame, pl.DataFrame]:
     types = pl.read_csv(STAGE_TYPES_PATH, schema_overrides={"stage_label": pl.String})
     races = load_seasons(pl.scan_parquet(TABLES_PATH / "races.parquet"), SEASONS).collect()
-    return sample_stages(types, races)
+    return types, races
+
+
+def _before(stages: pl.DataFrame) -> dict:
+    wanted = list(dict.fromkeys(stages.select("page", "start_date").iter_rows()))
+    return collect_before(wanted, Client(http_send))
 
 
 def main() -> None:
-    sample = read_sample()
-    wanted = list(dict.fromkeys(sample.select("page", "start_date").iter_rows()))
-    compared = compare(sample, collect_before(wanted, Client(http_send)))
-    report = render(compared, agreement_today(sample))
+    types, races = read_types_and_races()
+    sample = sample_stages(types, races)
+    frame = sampled_from(types, races)
+    compared = compare(sample, _before(sample))
+    drawn_from = (agreement_today(frame), frame.height)
+    report = render(compared, agreement_today(sample), drawn_from)
     REPORT_PATH.write_text(report, encoding="utf-8", newline="\n")
     print(f"{REPORT_PATH.as_posix()} written: {verdict(compared['outcome'].to_list())}")
+
+    finishes = pl.read_parquet(TABLES_PATH / "finishes.parquet")
+    stages = judging_stages(finishes, races, types)
+    found = confirm(stages, _before(stages.filter(pl.col("terrain_source") == "stage list")))
+    found.select(
+        "finish_id", "terrain", "before", "old_revision", "outcome", "confirmed"
+    ).write_csv(CONFIRMED_PATH, line_terminator="\n")
+    REPORT_2019_PATH.write_text(render_2019(found), encoding="utf-8", newline="\n")
+    print(f"{REPORT_2019_PATH.as_posix()} and {CONFIRMED_PATH.as_posix()} written")
 
 
 if __name__ == "__main__":

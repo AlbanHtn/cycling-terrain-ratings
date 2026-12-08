@@ -4,7 +4,7 @@ Source: English Wikipedia, revisions of race pages (CC BY-SA 4.0). The rules are
 
 50 typed first-tier stages of 2015 to 2019: 42 stages compared, 2 changed (4.8%), 7 without a type in the old revision, 1 without an old revision. Verdict: kept (at most 5% of changes, at least 30 stages compared).
 
-Check of the reader used on old revisions: on the revisions read today, it gives the type of the table for 50 of the 50 stages.
+Check of the reader used on old revisions: on the revisions read today, it gives the type of the table for 50 of the 50 stages, and for 713 of the 713 stages the sample is drawn from.
 
 ## Changed
 

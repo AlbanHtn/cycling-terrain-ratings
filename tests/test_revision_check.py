@@ -6,7 +6,10 @@ import pytest
 from cycling_ratings.ingest.revision_check import (
     agreement_today,
     compare,
+    confirm,
+    judging_stages,
     render,
+    render_2019,
     sample_stages,
     verdict,
 )
@@ -187,11 +190,12 @@ def test_the_report_counts_the_stages_and_names_those_that_changed():
     old = table(COURSE, "| 1 || a || b || || Flat ||", "| 2 || a || b || || Mountain ||")
     compared = compare(sample, {("page of a", date(2015, 7, 1)): Page("page of a", 9, old)})
 
-    report = render(compared, agreeing=2)
+    report = render(compared, agreeing=2, drawn_from=(40, 41))
 
     assert "2 stages compared, 1 changed (50.0%)" in report
     assert "| a | 2 | flat | mountain | 9 | 1 |" in report
     assert "CC BY-SA" in report
+    assert "40 of the 41 stages the sample is drawn from" in report
 
 
 def test_the_reader_is_checked_on_the_revisions_the_table_was_read_from(tmp_path):
@@ -201,3 +205,51 @@ def test_the_reader_is_checked_on_the_revisions_the_table_was_read_from(tmp_path
     (tmp_path / "pages" / "1.wiki").write_text(page, encoding="utf-8")
 
     assert agreement_today(sample, tmp_path) == 1
+
+
+def finishes(*rows):
+    names = ("finish_id", "edition_id", "stage_order", "listed_index", "terrain", "terrain_source")
+    return pl.DataFrame([dict(zip(names, row, strict=True)) for row in rows])
+
+
+def stages_of_2019():
+    editions = races(a=(2019, "first"), b=(2019, "second"), c=(2018, "first"))
+    ran = finishes(
+        ("a-01", "a", 1, 0, "flat", "stage list"),
+        ("a-02", "a", 2, 1, "flat", "stage list"),
+        ("a-03", "a", 3, 2, "flat", "stage list"),
+        ("b-02", "b", 2, None, "itt", "discipline"),
+        ("b-03", "b", 3, None, None, "none"),
+        ("c-02", "c", 2, 1, "flat", "stage list"),
+    )
+    return judging_stages(ran, editions, types(["a", "c"], stages=3))
+
+
+def test_the_stages_that_judge_are_the_classed_later_stages_of_2019():
+    stages = stages_of_2019()
+
+    assert stages["finish_id"].to_list() == ["a-02", "a-03", "b-02"]
+    assert stages["tier"].to_list() == ["first", "first", "second"]
+    assert stages["page"].to_list() == ["page of a", "page of a", None]
+
+
+def test_a_type_is_confirmed_by_the_old_revision_or_comes_from_the_file():
+    old = table(COURSE, "| 2 || a || b || || Flat ||", "| 3 || a || b || || Hilly ||")
+
+    found = confirm(stages_of_2019(), {("page of a", date(2019, 7, 1)): Page("page of a", 9, old)})
+
+    assert found["finish_id"].to_list() == ["a-02", "a-03", "b-02"]
+    assert found["outcome"].to_list() == ["same", "changed", "from the file"]
+    assert found["confirmed"].to_list() == [True, False, True]
+
+
+def test_the_report_of_2019_counts_each_tier():
+    old = table(COURSE, "| 2 || a || b || || Flat ||", "| 3 || a || b || || Hilly ||")
+    found = confirm(stages_of_2019(), {("page of a", date(2019, 7, 1)): Page("page of a", 9, old)})
+
+    report = render_2019(found)
+
+    assert "| first | 2 | 1 | 0 | 1 | 0 | 0 |" in report
+    assert "| second | 1 | 1 | 1 | 0 | 0 | 0 |" in report
+    assert "| a-03 | flat | hilly | 9 |" in report
+    assert "CC BY-SA" in report
