@@ -7,7 +7,14 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 
-from cycling_ratings.evaluate import bootstrap_difference, calibration_slope, fit_scale, score
+from cycling_ratings.evaluate import (
+    bootstrap_difference,
+    calibration_slope,
+    fit_scale,
+    fit_top10_scale,
+    score,
+    top10_outcomes,
+)
 from cycling_ratings.forecasts import Forecast, Tables, forecasts, replay_differences
 from cycling_ratings.ratings.points import PointsRanking, Uniform
 from cycling_ratings.splits import SPLIT_SEASONS, load_seasons
@@ -40,7 +47,10 @@ SCORES = {
 @dataclass(frozen=True)
 class Evaluation:
     seasons: range
+    # the seasons both thetas are chosen on
+    fitted_on: range
     theta: float
+    theta_top10: float
     # one row per model and scored finish
     scores: pl.DataFrame
     # (model, group): probability of the top 10 and outcome of every rider of every field
@@ -65,20 +75,25 @@ def wanted_finishes(tables: Tables, seasons: range) -> list[str]:
     return sorted(tables.finishes.join(races, on="edition_id", how="semi")["finish_id"])
 
 
-def _fit_theta(found: dict[str, Forecast], rankings: dict[str, list]) -> float:
-    scores, winners = [], []
-    for finish_id, forecast in found.items():
+def _fit_thetas(found: list[Forecast], rankings: dict[str, list]) -> tuple[float, float]:
+    """Theta for the winner and theta for the top 10, from the same finishes."""
+    scores, winners, outcomes, finish_ids = [], [], [], []
+    for forecast in found:
+        finish_id = forecast.target.finish_id
         first = [rider for rider, rank in rankings[finish_id] if rank == 1]
         field = forecast.target.field
         if forecast.target.group == "later_stage" and len(first) == 1 and first[0] in field:
             scores.append(forecast.log_strengths)
             winners.append(field.index(first[0]))
-    return fit_scale(scores, winners)
+            outcomes.append(top10_outcomes(field, rankings[finish_id]))
+            finish_ids.append(finish_id)
+    return fit_scale(scores, winners), fit_top10_scale(scores, outcomes, finish_ids)
 
 
-def evaluate(tables: Tables, seasons: range) -> Evaluation:
+def evaluate(tables: Tables, seasons: range, fitted_on: range = EVALUATED) -> Evaluation:
     wanted = wanted_finishes(tables, seasons)
-    rankings = {finish_id: [] for finish_id in wanted}
+    fitting = wanted_finishes(tables, fitted_on)
+    rankings = {finish_id: [] for finish_id in (*wanted, *fitting)}
     for finish_id, rider, rank in tables.results.select(
         "finish_id", "rider_id", "rank"
     ).iter_rows():
@@ -86,12 +101,13 @@ def evaluate(tables: Tables, seasons: range) -> Evaluation:
             rankings[finish_id].append((rider, rank))
 
     # with theta at 1 the strengths are the scores that theta multiplies
-    unscaled = forecasts(tables, PointsRanking, wanted)
-    theta = _fit_theta(unscaled, rankings)
+    unscaled = forecasts(tables, PointsRanking, rankings)
+    theta, theta_top10 = _fit_thetas([unscaled[finish] for finish in fitting], rankings)
     models = {
         "reference": {
             finish_id: Forecast(found.target, theta * found.log_strengths)
             for finish_id, found in unscaled.items()
+            if finish_id in set(wanted)
         },
         "floor": forecasts(tables, Uniform, wanted),
     }
@@ -100,7 +116,10 @@ def evaluate(tables: Tables, seasons: range) -> Evaluation:
     for model, found in models.items():
         for finish_id, forecast in found.items():
             target = forecast.target
-            result = score(forecast, rankings[finish_id])
+            own = None
+            if model == "reference":
+                own = theta_top10 * unscaled[finish_id].log_strengths
+            result = score(forecast, rankings[finish_id], own)
             if result.left_out:
                 if model == MODELS[0]:
                     left_out[target.group, result.left_out] += 1
@@ -120,7 +139,9 @@ def evaluate(tables: Tables, seasons: range) -> Evaluation:
             top10.setdefault((model, target.group), []).append((result.top10, result.outcomes))
     return Evaluation(
         seasons=seasons,
+        fitted_on=fitted_on,
         theta=theta,
+        theta_top10=theta_top10,
         scores=pl.DataFrame(rows, schema=SCORES),
         top10={
             key: tuple(np.concatenate(arrays) for arrays in zip(*pairs, strict=True))
@@ -250,6 +271,14 @@ def _calibration(evaluation: Evaluation) -> str:
 
 def render(evaluation: Evaluation, replayed: int) -> str:
     seasons = f"{evaluation.seasons.start} to {evaluation.seasons.stop - 1}"
+    fitted_on = evaluation.fitted_on
+    chosen = (
+        f"The reference is a points ranking over 12 months. Its theta is {evaluation.theta:.3f} "
+        f"for the winner and {evaluation.theta_top10:.3f} for the top 10, both chosen on the "
+        f"stages with an earlier stage of {fitted_on.start} to {fitted_on.stop - 1}."
+    )
+    if set(evaluation.seasons) <= set(fitted_on):
+        chosen += " The figures of the reference are therefore in sample for these two numbers."
     counts = []
     for group, title in GROUPS.items():
         scored = evaluation.scores.filter(
@@ -263,10 +292,7 @@ def render(evaluation: Evaluation, replayed: int) -> str:
         "Sources: UCI race results (Jesse Korf, CC BY 4.0) and English Wikipedia (CC BY-SA 4.0). "
         'The rules are in `docs/decisions.md`, "How forecasts are evaluated". Written by '
         "`make eval`.",
-        f"The reference is a points ranking over 12 months with theta = {evaluation.theta:.3f}. "
-        "Theta was chosen on the stages with an earlier stage of these seasons, so the figures of "
-        "the reference are in sample for that one number. Lower is better for the log loss and "
-        "the Brier score.",
+        chosen + " Lower is better for the log loss and the Brier score.",
         "## Finishes",
         _table(["Group", "Scored", "Winner outside the field", "Two winners"], counts),
         *_group(evaluation, "later_stage"),

@@ -13,6 +13,10 @@ DRAWS = 10_000
 TOP = 10
 SPEARMAN_PLACES = 20
 RESAMPLES = 10_000
+# the search for the scale of the top 10
+FIT_DRAWS = 1_000
+TOP10_BOUNDS = (0.1, 1.5)
+TOP10_TOLERANCE = 0.01
 
 
 @dataclass(frozen=True)
@@ -32,13 +36,15 @@ def winner_probabilities(log_strengths: np.ndarray) -> np.ndarray:
     return weights / weights.sum()
 
 
-def top10_probabilities(log_strengths: np.ndarray, finish_id: str) -> np.ndarray:
+def top10_probabilities(
+    log_strengths: np.ndarray, finish_id: str, draws: int = DRAWS
+) -> np.ndarray:
     riders = len(log_strengths)
     if np.ptp(log_strengths) == 0:
         return np.full(riders, min(TOP, riders) / riders)
     seed = int.from_bytes(hashlib.sha256(finish_id.encode()).digest()[:8])
-    orders = draw_orders(log_strengths, DRAWS, np.random.default_rng(seed))
-    return np.bincount(orders[:, :TOP].ravel(), minlength=riders) / DRAWS
+    orders = draw_orders(log_strengths, draws, np.random.default_rng(seed))
+    return np.bincount(orders[:, :TOP].ravel(), minlength=riders) / draws
 
 
 def average_ranks(values: np.ndarray) -> np.ndarray:
@@ -55,19 +61,36 @@ def _spearman(strengths: np.ndarray, places: np.ndarray) -> float | None:
     return float(np.corrcoef(average_ranks(strengths), average_ranks(-places))[0, 1])
 
 
-def score(forecast: Forecast, ranking: Sequence[tuple[str, int]]) -> Score:
-    """`ranking` is the result of the finish: (rider_id, rank)."""
+def _places(field: Sequence[str], ranking: Sequence[tuple[str, int]]) -> np.ndarray:
+    ranks = dict(ranking)
+    # a rider of the field without a rank was not classified
+    return np.array([ranks.get(rider, np.inf) for rider in field])
+
+
+def top10_outcomes(field: Sequence[str], ranking: Sequence[tuple[str, int]]) -> np.ndarray:
+    return (_places(field, ranking) <= TOP).astype(int)
+
+
+def score(
+    forecast: Forecast,
+    ranking: Sequence[tuple[str, int]],
+    top10_strengths: np.ndarray | None = None,
+) -> Score:
+    """`ranking` is the result of the finish: (rider_id, rank).
+
+    `top10_strengths` replaces the strengths of the forecast for the top 10 alone.
+    """
     field, strengths = forecast.target.field, forecast.log_strengths
     winners = [rider for rider, rank in ranking if rank == 1]
     if len(winners) > 1:
         return Score(left_out="two winners")
     if not winners or winners[0] not in field:
         return Score(left_out="winner outside the field")
-    ranks = dict(ranking)
-    # a rider of the field without a rank was not classified
-    places = np.array([ranks.get(rider, np.inf) for rider in field])
-    outcomes = (places <= TOP).astype(int)
-    top10 = top10_probabilities(strengths, forecast.target.finish_id)
+    places = _places(field, ranking)
+    outcomes = top10_outcomes(field, ranking)
+    top10 = top10_probabilities(
+        strengths if top10_strengths is None else top10_strengths, forecast.target.finish_id
+    )
     placed = places <= SPEARMAN_PLACES
     return Score(
         log_loss=float(-np.log(winner_probabilities(strengths)[field.index(winners[0])])),
@@ -96,6 +119,39 @@ def fit_scale(scores: Sequence[np.ndarray], winners: Sequence[int]) -> float:
         if abs(step) < 1e-8:
             return scale
     raise RuntimeError("the scale did not converge")
+
+
+def fit_top10_scale(
+    scores: Sequence[np.ndarray], outcomes: Sequence[np.ndarray], finish_ids: Sequence[str]
+) -> float:
+    """The factor of the scores with the lowest Brier score of the top 10."""
+
+    def brier(scale: float) -> float:
+        return np.mean(
+            [
+                np.mean((top10_probabilities(scale * values, finish, FIT_DRAWS) - made) ** 2)
+                for values, made, finish in zip(scores, outcomes, finish_ids, strict=True)
+            ]
+        )
+
+    # golden-section search
+    ratio = (5**0.5 - 1) / 2
+    low, high = TOP10_BOUNDS
+    left, right = high - ratio * (high - low), low + ratio * (high - low)
+    at_left, at_right = brier(left), brier(right)
+    while high - low > TOP10_TOLERANCE:
+        if at_left < at_right:
+            high, right, at_right = right, left, at_left
+            left = high - ratio * (high - low)
+            at_left = brier(left)
+        else:
+            low, left, at_left = left, right, at_right
+            right = low + ratio * (high - low)
+            at_right = brier(right)
+    best = (low + high) / 2
+    if min(best - TOP10_BOUNDS[0], TOP10_BOUNDS[1] - best) < TOP10_TOLERANCE:
+        raise RuntimeError(f"the scale of the top 10 is at the edge of the search: {best:.2f}")
+    return best
 
 
 def calibration_slope(probabilities: np.ndarray, outcomes: np.ndarray) -> float:

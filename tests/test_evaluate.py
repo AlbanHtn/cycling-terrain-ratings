@@ -8,6 +8,7 @@ from cycling_ratings.evaluate import (
     bootstrap_difference,
     calibration_slope,
     fit_scale,
+    fit_top10_scale,
     score,
     top10_probabilities,
     winner_probabilities,
@@ -119,3 +120,34 @@ def test_the_interval_of_a_difference_resamples_whole_editions():
 
     assert mean == 0.0
     assert (low, high) == (-1.0, 1.0)
+
+
+def test_the_top_10_can_be_given_strengths_of_its_own():
+    strengths = -np.arange(30.0)
+
+    plain = score(forecast(strengths), ranking(*RIDERS))
+    flat = score(forecast(strengths), ranking(*RIDERS), top10_strengths=np.zeros(30))
+
+    assert flat.log_loss == plain.log_loss
+    assert flat.top10 == pytest.approx(np.full(30, 10 / 30))
+    assert flat.spearman == plain.spearman
+
+
+def test_the_scale_that_produced_the_top_10_is_found_again():
+    rng = np.random.default_rng(0)
+    scores = [rng.normal(size=30) for _ in range(600)]
+    outcomes = []
+    for values in scores:
+        order = np.argsort(-(0.8 * values + rng.gumbel(size=30)))
+        outcomes.append(np.isin(np.arange(30), order[:10]).astype(int))
+    finish_ids = [f"finish-{number}" for number in range(600)]
+
+    assert fit_top10_scale(scores, outcomes, finish_ids) == pytest.approx(0.8, abs=0.1)
+
+
+def test_a_best_scale_at_the_edge_of_the_search_is_refused():
+    scores = [np.arange(30.0)] * 20
+    outcomes = [(np.arange(30) >= 20).astype(int)] * 20
+
+    with pytest.raises(RuntimeError):
+        fit_top10_scale(scores, outcomes, [f"finish-{number}" for number in range(20)])

@@ -66,6 +66,17 @@ def test_theta_favours_the_riders_with_more_points(evaluation):
     assert evaluation.theta > 0
 
 
+def test_both_thetas_come_from_the_development_seasons_whatever_is_scored(evaluation):
+    tables = make_tables(seasons=(2011, 2012, 2019))
+
+    later = evaluate(tables, range(2019, 2020))
+
+    assert (later.theta, later.theta_top10) == (evaluation.theta, evaluation.theta_top10)
+    assert all(finish.startswith("2019") for finish in later.scores["finish_id"])
+    assert "in sample" not in render(later, replayed=5)
+    assert "in sample" in render(evaluation, replayed=5)
+
+
 def test_the_report_gives_both_models_for_both_groups(evaluation):
     report = render(evaluation, replayed=5)
 
