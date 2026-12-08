@@ -1,0 +1,1353 @@
+finish_id,terrain,before,old_revision,outcome
+2010-criterium-du-dauphine-01,hilly,,366168231,no type
+2010-criterium-du-dauphine-02,hilly,,366168231,no type
+2010-criterium-du-dauphine-03,itt,,366168231,no type
+2010-criterium-du-dauphine-04,mountain,,366168231,no type
+2010-criterium-du-dauphine-05,mountain,,366168231,no type
+2010-criterium-du-dauphine-06,mountain,,366168231,no type
+2010-criterium-du-dauphine-07,hilly,,366168231,no type
+2010-giro-d-italia-01,itt,itt,360806195,same
+2010-giro-d-italia-02,flat,flat,360806195,same
+2010-giro-d-italia-03,flat,flat,360806195,same
+2010-giro-d-italia-04,flat,flat,360806195,same
+2010-giro-d-italia-05,hilly,hilly,360806195,same
+2010-giro-d-italia-06,hilly,hilly,360806195,same
+2010-giro-d-italia-07,mountain,mountain,360806195,same
+2010-giro-d-italia-08,flat,flat,360806195,same
+2010-giro-d-italia-09,flat,flat,360806195,same
+2010-giro-d-italia-10,hilly,hilly,360806195,same
+2010-giro-d-italia-11,flat,flat,360806195,same
+2010-giro-d-italia-12,hilly,hilly,360806195,same
+2010-giro-d-italia-13,mountain,mountain,360806195,same
+2010-giro-d-italia-14,mountain,mountain,360806195,same
+2010-giro-d-italia-15,itt,itt,360806195,same
+2010-giro-d-italia-16,hilly,hilly,360806195,same
+2010-giro-d-italia-17,flat,flat,360806195,same
+2010-giro-d-italia-18,mountain,mountain,360806195,same
+2010-giro-d-italia-19,mountain,mountain,360806195,same
+2010-giro-d-italia-20,itt,itt,360806195,same
+2010-paris-nice-01,itt,,348184216,no type
+2010-paris-nice-02,flat,,348184216,no type
+2010-paris-nice-03,hilly,,348184216,no type
+2010-paris-nice-04,hilly,,348184216,no type
+2010-paris-nice-05,hilly,,348184216,no type
+2010-paris-nice-06,hilly,,348184216,no type
+2010-paris-nice-07,hilly,,348184216,no type
+2010-paris-nice-08,mountain,,348184216,no type
+2010-tour-de-france-01,itt,itt,371368531,same
+2010-tour-de-france-02,flat,flat,371368531,same
+2010-tour-de-france-03,flat,hilly,371368531,changed
+2010-tour-de-france-04,flat,flat,371368531,same
+2010-tour-de-france-05,flat,flat,371368531,same
+2010-tour-de-france-06,flat,flat,371368531,same
+2010-tour-de-france-07,flat,flat,371368531,same
+2010-tour-de-france-08,hilly,hilly,371368531,same
+2010-tour-de-france-09,mountain,mountain,371368531,same
+2010-tour-de-france-10,mountain,mountain,371368531,same
+2010-tour-de-france-11,hilly,hilly,371368531,same
+2010-tour-de-france-12,flat,flat,371368531,same
+2010-tour-de-france-13,hilly,hilly,371368531,same
+2010-tour-de-france-14,flat,flat,371368531,same
+2010-tour-de-france-15,mountain,mountain,371368531,same
+2010-tour-de-france-16,mountain,mountain,371368531,same
+2010-tour-de-france-17,mountain,mountain,371368531,same
+2010-tour-de-france-18,mountain,mountain,371368531,same
+2010-tour-de-france-19,flat,flat,371368531,same
+2010-tour-de-france-20,itt,itt,371368531,same
+2010-tour-de-france-21,flat,flat,371368531,same
+2010-tour-de-pologne-01,flat,,376496369,no type
+2010-tour-de-pologne-02,flat,,376496369,no type
+2010-tour-de-pologne-03,flat,,376496369,no type
+2010-tour-de-pologne-04,hilly,,376496369,no type
+2010-tour-de-pologne-05,mountain,,376496369,no type
+2010-tour-de-pologne-06,mountain,,376496369,no type
+2010-tour-de-pologne-07,hilly,,376496369,no type
+2010-vuelta-a-espana-01,flat,flat,381396646,same
+2010-vuelta-a-espana-02,mountain,mountain,381396646,same
+2010-vuelta-a-espana-03,hilly,hilly,381396646,same
+2010-vuelta-a-espana-04,flat,flat,381396646,same
+2010-vuelta-a-espana-05,flat,flat,381396646,same
+2010-vuelta-a-espana-06,flat,flat,381396646,same
+2010-vuelta-a-espana-07,mountain,mountain,381396646,same
+2010-vuelta-a-espana-08,hilly,hilly,381396646,same
+2010-vuelta-a-espana-09,hilly,hilly,381396646,same
+2010-vuelta-a-espana-10,mountain,mountain,381396646,same
+2010-vuelta-a-espana-11,flat,flat,381396646,same
+2010-vuelta-a-espana-12,flat,flat,381396646,same
+2010-vuelta-a-espana-13,mountain,mountain,381396646,same
+2010-vuelta-a-espana-14,mountain,mountain,381396646,same
+2010-vuelta-a-espana-15,itt,itt,381396646,same
+2010-vuelta-a-espana-16,flat,flat,381396646,same
+2010-vuelta-a-espana-17,flat,flat,381396646,same
+2010-vuelta-a-espana-18,flat,flat,381396646,same
+2011-criterium-du-dauphine-01,itt,,432416543,no type
+2011-criterium-du-dauphine-02,hilly,,432416543,no type
+2011-criterium-du-dauphine-03,flat,,432416543,no type
+2011-criterium-du-dauphine-04,itt,,432416543,no type
+2011-criterium-du-dauphine-05,flat,,432416543,no type
+2011-criterium-du-dauphine-06,mountain,,432416543,no type
+2011-criterium-du-dauphine-07,mountain,,432416543,no type
+2011-giro-d-italia-01,flat,flat,427715916,same
+2011-giro-d-italia-02,hilly,hilly,427715916,same
+2011-giro-d-italia-03,hilly,hilly,427715916,same
+2011-giro-d-italia-04,mountain,mountain,427715916,same
+2011-giro-d-italia-05,flat,flat,427715916,same
+2011-giro-d-italia-06,hilly,hilly,427715916,same
+2011-giro-d-italia-07,flat,flat,427715916,same
+2011-giro-d-italia-08,mountain,mountain,427715916,same
+2011-giro-d-italia-09,mountain,mountain,427715916,same
+2011-giro-d-italia-10,itt,itt,427715916,same
+2011-giro-d-italia-11,mountain,mountain,427715916,same
+2011-giro-d-italia-12,hilly,hilly,427715916,same
+2011-giro-d-italia-13,mountain,mountain,427715916,same
+2011-giro-d-italia-14,mountain,mountain,427715916,same
+2011-giro-d-italia-15,itt,itt,427715916,same
+2011-paris-nice-01,flat,,417218557,no type
+2011-paris-nice-02,flat,,417218557,no type
+2011-paris-nice-03,hilly,,417218557,no type
+2011-paris-nice-04,hilly,,417218557,no type
+2011-paris-nice-05,itt,,417218557,no type
+2011-paris-nice-06,hilly,,417218557,no type
+2011-tour-de-france-01,flat,flat,437126778,same
+2011-tour-de-france-02,flat,flat,437126778,same
+2011-tour-de-france-03,flat,flat,437126778,same
+2011-tour-de-france-04,flat,flat,437126778,same
+2011-tour-de-france-05,flat,flat,437126778,same
+2011-tour-de-france-06,flat,flat,437126778,same
+2011-tour-de-france-07,hilly,hilly,437126778,same
+2011-tour-de-france-08,hilly,hilly,437126778,same
+2011-tour-de-france-09,flat,flat,437126778,same
+2011-tour-de-france-10,flat,flat,437126778,same
+2011-tour-de-france-11,mountain,mountain,437126778,same
+2011-tour-de-france-12,mountain,mountain,437126778,same
+2011-tour-de-france-13,mountain,mountain,437126778,same
+2011-tour-de-france-14,flat,flat,437126778,same
+2011-tour-de-france-15,hilly,hilly,437126778,same
+2011-tour-de-france-16,mountain,mountain,437126778,same
+2011-tour-de-france-17,mountain,mountain,437126778,same
+2011-tour-de-france-18,itt,itt,437126778,same
+2011-tour-de-france-19,flat,flat,437126778,same
+2011-tour-de-pologne-01,hilly,,442217374,no type
+2011-tour-de-pologne-02,mountain,,442217374,no type
+2011-tour-de-suisse-01,itt,,433627951,no type
+2011-tour-de-suisse-09,itt,,433627951,no type
+2011-tour-of-beijing-01,itt,itt,453994545,same
+2011-tour-of-beijing-02,flat,flat,453994545,same
+2011-tour-of-beijing-03,mountain,mountain,453994545,same
+2011-tour-of-beijing-04,mountain,mountain,453994545,same
+2011-tour-of-beijing-05,flat,flat,453994545,same
+2011-vuelta-a-espana-01,flat,flat,445717340,same
+2011-vuelta-a-espana-02,flat,flat,445717340,same
+2011-vuelta-a-espana-03,mountain,mountain,445717340,same
+2011-vuelta-a-espana-04,hilly,hilly,445717340,same
+2011-vuelta-a-espana-05,hilly,hilly,445717340,same
+2011-vuelta-a-espana-06,hilly,hilly,445717340,same
+2011-vuelta-a-espana-07,mountain,mountain,445717340,same
+2011-vuelta-a-espana-08,itt,itt,445717340,same
+2011-vuelta-a-espana-09,flat,flat,445717340,same
+2011-vuelta-a-espana-10,mountain,mountain,445717340,same
+2011-vuelta-a-espana-11,flat,flat,445717340,same
+2011-vuelta-a-espana-12,mountain,mountain,445717340,same
+2011-vuelta-a-espana-13,hilly,mountain,445717340,changed
+2011-vuelta-a-espana-14,hilly,hilly,445717340,same
+2011-vuelta-a-espana-15,hilly,mountain,445717340,changed
+2011-vuelta-a-espana-16,flat,flat,445717340,same
+2012-criterium-du-dauphine-01,hilly,,495353414,no type
+2012-criterium-du-dauphine-02,mountain,,495353414,no type
+2012-criterium-du-dauphine-03,hilly,,495353414,no type
+2012-criterium-du-dauphine-04,itt,,495353414,no type
+2012-criterium-du-dauphine-05,mountain,,495353414,no type
+2012-criterium-du-dauphine-06,mountain,,495353414,no type
+2012-criterium-du-dauphine-07,mountain,,495353414,no type
+2012-eneco-tour-01,flat,flat,503798768,same
+2012-eneco-tour-02,flat,flat,503798768,same
+2012-eneco-tour-03,flat,flat,503798768,same
+2012-eneco-tour-04,flat,flat,503798768,same
+2012-eneco-tour-05,itt,itt,503798768,same
+2012-eneco-tour-06,hilly,flat,503798768,changed
+2012-giro-d-italia-01,itt,itt,490682824,same
+2012-giro-d-italia-02,flat,flat,490682824,same
+2012-giro-d-italia-03,flat,flat,490682824,same
+2012-giro-d-italia-04,flat,flat,490682824,same
+2012-giro-d-italia-05,hilly,hilly,490682824,same
+2012-giro-d-italia-06,hilly,hilly,490682824,same
+2012-giro-d-italia-07,hilly,hilly,490682824,same
+2012-giro-d-italia-08,flat,flat,490682824,same
+2012-giro-d-italia-09,hilly,hilly,490682824,same
+2012-giro-d-italia-10,hilly,flat,490682824,changed
+2012-giro-d-italia-11,hilly,hilly,490682824,same
+2012-giro-d-italia-12,flat,flat,490682824,same
+2012-giro-d-italia-13,mountain,mountain,490682824,same
+2012-giro-d-italia-14,mountain,mountain,490682824,same
+2012-giro-d-italia-15,hilly,hilly,490682824,same
+2012-giro-d-italia-16,mountain,mountain,490682824,same
+2012-giro-d-italia-17,flat,flat,490682824,same
+2012-giro-d-italia-18,mountain,mountain,490682824,same
+2012-giro-d-italia-19,mountain,mountain,490682824,same
+2012-giro-d-italia-20,itt,itt,490682824,same
+2012-paris-nice-01,itt,,480060170,no type
+2012-paris-nice-02,flat,,480060170,no type
+2012-paris-nice-03,hilly,,480060170,no type
+2012-paris-nice-04,hilly,,480060170,no type
+2012-paris-nice-05,hilly,,480060170,no type
+2012-paris-nice-06,hilly,,480060170,no type
+2012-paris-nice-07,hilly,,480060170,no type
+2012-paris-nice-08,itt,,480060170,no type
+2012-skoda-tour-de-luxembourg-01,itt,,,no revision
+2012-tour-de-france-01,itt,itt,499955806,same
+2012-tour-de-france-02,flat,flat,499955806,same
+2012-tour-de-france-03,flat,flat,499955806,same
+2012-tour-de-france-04,hilly,hilly,499955806,same
+2012-tour-de-france-05,flat,flat,499955806,same
+2012-tour-de-france-06,flat,flat,499955806,same
+2012-tour-de-france-07,flat,flat,499955806,same
+2012-tour-de-france-08,hilly,hilly,499955806,same
+2012-tour-de-france-09,hilly,hilly,499955806,same
+2012-tour-de-france-10,itt,itt,499955806,same
+2012-tour-de-france-11,mountain,mountain,499955806,same
+2012-tour-de-france-12,mountain,mountain,499955806,same
+2012-tour-de-france-13,hilly,hilly,499955806,same
+2012-tour-de-france-14,flat,flat,499955806,same
+2012-tour-de-france-15,mountain,mountain,499955806,same
+2012-tour-de-france-16,flat,flat,499955806,same
+2012-tour-de-france-17,mountain,mountain,499955806,same
+2012-tour-de-france-18,mountain,mountain,499955806,same
+2012-tour-de-france-19,flat,flat,499955806,same
+2012-tour-de-france-20,itt,itt,499955806,same
+2012-tour-de-france-21,flat,flat,499955806,same
+2012-tour-de-pologne-01,mountain,,501477621,no type
+2012-tour-de-pologne-02,flat,,501477621,no type
+2012-tour-de-pologne-03,hilly,,501477621,no type
+2012-tour-de-pologne-04,flat,,501477621,no type
+2012-tour-de-pologne-05,mountain,,501477621,no type
+2012-tour-de-pologne-06,mountain,,501477621,no type
+2012-tour-de-pologne-07,flat,,501477621,no type
+2012-tour-of-beijing-01,flat,flat,516699970,same
+2012-tour-of-beijing-02,flat,flat,516699970,same
+2012-tour-of-beijing-03,mountain,mountain,516699970,same
+2012-tour-of-beijing-04,mountain,mountain,516699970,same
+2012-tour-of-beijing-05,mountain,flat,516699970,changed
+2012-vuelta-a-espana-01,flat,flat,507708777,same
+2012-vuelta-a-espana-02,hilly,hilly,507708777,same
+2012-vuelta-a-espana-03,hilly,hilly,507708777,same
+2012-vuelta-a-espana-04,flat,flat,507708777,same
+2012-vuelta-a-espana-05,hilly,hilly,507708777,same
+2012-vuelta-a-espana-06,flat,flat,507708777,same
+2012-vuelta-a-espana-07,mountain,mountain,507708777,same
+2012-vuelta-a-espana-08,flat,flat,507708777,same
+2012-vuelta-a-espana-09,flat,flat,507708777,same
+2012-vuelta-a-espana-10,itt,itt,507708777,same
+2012-vuelta-a-espana-11,hilly,hilly,507708777,same
+2012-vuelta-a-espana-12,flat,flat,507708777,same
+2012-vuelta-a-espana-13,mountain,mountain,507708777,same
+2012-vuelta-a-espana-14,mountain,mountain,507708777,same
+2012-vuelta-a-espana-15,mountain,mountain,507708777,same
+2012-vuelta-a-espana-16,hilly,hilly,507708777,same
+2012-vuelta-a-espana-17,flat,flat,507708777,same
+2012-vuelta-a-espana-18,flat,flat,507708777,same
+2012-vuelta-a-espana-19,mountain,mountain,507708777,same
+2012-vuelta-a-espana-20,flat,flat,507708777,same
+2013-amgen-tour-of-california-01,hilly,,554651130,no type
+2013-amgen-tour-of-california-02,mountain,,554651130,no type
+2013-criterium-du-dauphine-01,hilly,hilly,557837272,same
+2013-criterium-du-dauphine-02,flat,flat,557837272,same
+2013-criterium-du-dauphine-03,flat,flat,557837272,same
+2013-criterium-du-dauphine-04,itt,itt,557837272,same
+2013-criterium-du-dauphine-05,hilly,hilly,557837272,same
+2013-criterium-du-dauphine-06,flat,flat,557837272,same
+2013-criterium-du-dauphine-07,hilly,hilly,557837272,same
+2013-criterium-du-dauphine-08,hilly,hilly,557837272,same
+2013-eneco-tour-01,flat,flat,568129069,same
+2013-eneco-tour-02,flat,flat,568129069,same
+2013-eneco-tour-03,flat,flat,568129069,same
+2013-eneco-tour-04,flat,flat,568129069,same
+2013-eneco-tour-05,itt,itt,568129069,same
+2013-eneco-tour-06,hilly,hilly,568129069,same
+2013-eneco-tour-07,hilly,hilly,568129069,same
+2013-giro-d-italia-01,flat,flat,553159342,same
+2013-giro-d-italia-02,hilly,hilly,553159342,same
+2013-giro-d-italia-03,hilly,hilly,553159342,same
+2013-giro-d-italia-04,flat,flat,553159342,same
+2013-giro-d-italia-05,flat,flat,553159342,same
+2013-giro-d-italia-06,hilly,hilly,553159342,same
+2013-giro-d-italia-07,itt,itt,553159342,same
+2013-giro-d-italia-08,hilly,hilly,553159342,same
+2013-giro-d-italia-09,mountain,mountain,553159342,same
+2013-giro-d-italia-10,hilly,hilly,553159342,same
+2013-giro-d-italia-11,flat,flat,553159342,same
+2013-giro-d-italia-12,flat,flat,553159342,same
+2013-giro-d-italia-13,mountain,mountain,553159342,same
+2013-giro-d-italia-14,mountain,mountain,553159342,same
+2013-giro-d-italia-15,hilly,hilly,553159342,same
+2013-giro-d-italia-16,flat,flat,553159342,same
+2013-giro-d-italia-17,itt,itt,553159342,same
+2013-giro-d-italia-18,mountain,mountain,553159342,same
+2013-giro-d-italia-19,flat,flat,553159342,same
+2013-paris-nice-01,itt,,,no revision
+2013-paris-nice-02,flat,,,no revision
+2013-paris-nice-03,flat,,,no revision
+2013-paris-nice-04,hilly,,,no revision
+2013-paris-nice-05,hilly,,,no revision
+2013-paris-nice-06,hilly,,,no revision
+2013-paris-nice-07,hilly,,,no revision
+2013-paris-nice-08,itt,,,no revision
+2013-tirreno-adriatico-01,flat,flat,542257973,same
+2013-tirreno-adriatico-02,flat,flat,542257973,same
+2013-tirreno-adriatico-03,mountain,mountain,542257973,same
+2013-tirreno-adriatico-04,mountain,mountain,542257973,same
+2013-tirreno-adriatico-05,hilly,hilly,542257973,same
+2013-tirreno-adriatico-06,itt,itt,542257973,same
+2013-tour-de-france-01,flat,flat,561771920,same
+2013-tour-de-france-02,hilly,hilly,561771920,same
+2013-tour-de-france-03,hilly,hilly,561771920,same
+2013-tour-de-france-04,flat,flat,561771920,same
+2013-tour-de-france-05,flat,flat,561771920,same
+2013-tour-de-france-06,flat,hilly,561771920,changed
+2013-tour-de-france-07,mountain,mountain,561771920,same
+2013-tour-de-france-08,mountain,mountain,561771920,same
+2013-tour-de-france-09,flat,flat,561771920,same
+2013-tour-de-france-10,itt,itt,561771920,same
+2013-tour-de-france-11,flat,flat,561771920,same
+2013-tour-de-france-12,flat,flat,561771920,same
+2013-tour-de-france-13,hilly,hilly,561771920,same
+2013-tour-de-france-14,mountain,mountain,561771920,same
+2013-tour-de-france-15,mountain,hilly,561771920,changed
+2013-tour-de-france-16,itt,itt,561771920,same
+2013-tour-de-france-17,mountain,mountain,561771920,same
+2013-tour-de-france-18,mountain,mountain,561771920,same
+2013-tour-de-france-19,mountain,mountain,561771920,same
+2013-tour-de-france-20,flat,flat,561771920,same
+2013-tour-de-pologne-01,mountain,mountain,565445357,same
+2013-tour-de-pologne-02,mountain,mountain,565445357,same
+2013-tour-de-pologne-03,flat,hilly,565445357,changed
+2013-tour-de-pologne-04,hilly,hilly,565445357,same
+2013-tour-de-pologne-05,mountain,mountain,565445357,same
+2013-tour-de-pologne-06,mountain,mountain,565445357,same
+2013-tour-de-pologne-07,itt,itt,565445357,same
+2013-tour-de-suisse-01,itt,itt,549006309,same
+2013-tour-de-suisse-02,mountain,mountain,549006309,same
+2013-tour-de-suisse-03,hilly,hilly,549006309,same
+2013-tour-de-suisse-04,flat,flat,549006309,same
+2013-tour-de-suisse-05,hilly,hilly,549006309,same
+2013-tour-de-suisse-06,hilly,hilly,549006309,same
+2013-tour-de-suisse-07,mountain,mountain,549006309,same
+2013-tour-de-suisse-08,hilly,hilly,549006309,same
+2013-tour-de-suisse-09,itt,itt,549006309,same
+2013-tour-of-beijing-01,flat,,,no revision
+2013-tour-of-beijing-02,flat,,,no revision
+2013-tour-of-beijing-03,hilly,,,no revision
+2013-tour-of-beijing-04,mountain,,,no revision
+2013-tour-of-beijing-05,flat,,,no revision
+2013-volta-ciclista-a-catalunya-03,mountain,,,no revision
+2013-volta-ciclista-a-catalunya-04,mountain,,,no revision
+2013-vuelta-a-espana-01,hilly,mountain,569125748,changed
+2013-vuelta-a-espana-02,flat,hilly,569125748,changed
+2013-vuelta-a-espana-03,hilly,flat,569125748,changed
+2013-vuelta-a-espana-04,hilly,hilly,569125748,same
+2013-vuelta-a-espana-05,flat,flat,569125748,same
+2013-vuelta-a-espana-06,flat,flat,569125748,same
+2013-vuelta-a-espana-07,hilly,mountain,569125748,changed
+2013-vuelta-a-espana-08,hilly,hilly,569125748,same
+2013-vuelta-a-espana-09,mountain,mountain,569125748,same
+2013-vuelta-a-espana-10,itt,itt,569125748,same
+2013-vuelta-a-espana-11,flat,flat,569125748,same
+2013-vuelta-a-espana-12,hilly,hilly,569125748,same
+2013-vuelta-a-espana-13,mountain,mountain,569125748,same
+2013-vuelta-a-espana-14,mountain,mountain,569125748,same
+2013-vuelta-a-espana-15,mountain,mountain,569125748,same
+2013-vuelta-a-espana-16,flat,flat,569125748,same
+2013-vuelta-a-espana-17,mountain,mountain,569125748,same
+2013-vuelta-a-espana-18,hilly,hilly,569125748,same
+2013-vuelta-a-espana-19,mountain,mountain,569125748,same
+2013-vuelta-a-espana-20,flat,flat,569125748,same
+2014-bayern-rundfahrt-01,hilly,,,no revision
+2014-bayern-rundfahrt-02,mountain,,,no revision
+2014-bayern-rundfahrt-03,flat,,,no revision
+2014-criterium-du-dauphine-01,itt,itt,612009803,same
+2014-criterium-du-dauphine-02,mountain,hilly,612009803,changed
+2014-criterium-du-dauphine-03,flat,flat,612009803,same
+2014-criterium-du-dauphine-04,hilly,hilly,612009803,same
+2014-criterium-du-dauphine-05,hilly,hilly,612009803,same
+2014-criterium-du-dauphine-06,flat,flat,612009803,same
+2014-criterium-du-dauphine-07,mountain,mountain,612009803,same
+2014-criterium-du-dauphine-08,hilly,hilly,612009803,same
+2014-eneco-tour-01,flat,flat,619983509,same
+2014-eneco-tour-02,flat,flat,619983509,same
+2014-eneco-tour-03,itt,itt,619983509,same
+2014-eneco-tour-04,flat,flat,619983509,same
+2014-eneco-tour-05,hilly,hilly,619983509,same
+2014-eneco-tour-06,hilly,hilly,619983509,same
+2014-eneco-tour-07,hilly,hilly,619983509,same
+2014-giro-d-italia-01,flat,flat,607696284,same
+2014-giro-d-italia-02,flat,flat,607696284,same
+2014-giro-d-italia-03,flat,flat,607696284,same
+2014-giro-d-italia-04,hilly,hilly,607696284,same
+2014-giro-d-italia-05,hilly,hilly,607696284,same
+2014-giro-d-italia-06,flat,flat,607696284,same
+2014-giro-d-italia-07,mountain,hilly,607696284,changed
+2014-giro-d-italia-08,hilly,hilly,607696284,same
+2014-giro-d-italia-09,flat,flat,607696284,same
+2014-giro-d-italia-10,hilly,hilly,607696284,same
+2014-giro-d-italia-11,itt,itt,607696284,same
+2014-giro-d-italia-12,flat,flat,607696284,same
+2014-giro-d-italia-13,mountain,mountain,607696284,same
+2014-giro-d-italia-14,mountain,mountain,607696284,same
+2014-giro-d-italia-15,mountain,mountain,607696284,same
+2014-giro-d-italia-16,flat,flat,607696284,same
+2014-giro-d-italia-17,mountain,mountain,607696284,same
+2014-giro-d-italia-18,itt,itt,607696284,same
+2014-giro-d-italia-19,mountain,mountain,607696284,same
+2014-giro-d-italia-20,flat,flat,607696284,same
+2014-paris-nice-01,flat,flat,598637446,same
+2014-paris-nice-02,flat,flat,598637446,same
+2014-paris-nice-03,hilly,hilly,598637446,same
+2014-paris-nice-04,flat,flat,598637446,same
+2014-paris-nice-05,hilly,hilly,598637446,same
+2014-paris-nice-06,hilly,hilly,598637446,same
+2014-paris-nice-07,mountain,mountain,598637446,same
+2014-paris-nice-08,hilly,hilly,598637446,same
+2014-post-danmark-rundt-tour-of-denmark-01,flat,,619450534,no type
+2014-post-danmark-rundt-tour-of-denmark-02,flat,,619450534,no type
+2014-santos-tour-down-under-01,flat,flat,591307674,same
+2014-santos-tour-down-under-02,hilly,hilly,591307674,same
+2014-santos-tour-down-under-03,hilly,flat,591307674,changed
+2014-santos-tour-down-under-04,flat,hilly,591307674,changed
+2014-santos-tour-down-under-05,hilly,hilly,591307674,same
+2014-santos-tour-down-under-06,flat,flat,591307674,same
+2014-tirreno-adriatico-01,flat,,599109783,no type
+2014-tirreno-adriatico-02,flat,,599109783,no type
+2014-tirreno-adriatico-03,mountain,,599109783,no type
+2014-tirreno-adriatico-04,mountain,,599109783,no type
+2014-tirreno-adriatico-05,hilly,,599109783,no type
+2014-tirreno-adriatico-06,itt,,599109783,no type
+2014-tour-de-france-01,flat,flat,615553759,same
+2014-tour-de-france-02,hilly,hilly,615553759,same
+2014-tour-de-france-03,flat,flat,615553759,same
+2014-tour-de-france-04,flat,hilly,615553759,changed
+2014-tour-de-france-05,hilly,flat,615553759,changed
+2014-tour-de-france-06,flat,flat,615553759,same
+2014-tour-de-france-07,flat,flat,615553759,same
+2014-tour-de-france-08,hilly,hilly,615553759,same
+2014-tour-de-france-09,hilly,hilly,615553759,same
+2014-tour-de-france-10,mountain,mountain,615553759,same
+2014-tour-de-france-11,hilly,flat,615553759,changed
+2014-tour-de-france-12,flat,hilly,615553759,changed
+2014-tour-de-france-13,mountain,mountain,615553759,same
+2014-tour-de-france-14,mountain,mountain,615553759,same
+2014-tour-de-france-15,flat,flat,615553759,same
+2014-tour-de-france-16,mountain,mountain,615553759,same
+2014-tour-de-france-17,mountain,mountain,615553759,same
+2014-tour-de-france-18,mountain,mountain,615553759,same
+2014-tour-de-france-19,flat,flat,615553759,same
+2014-tour-de-france-20,itt,itt,615553759,same
+2014-tour-de-france-21,flat,flat,615553759,same
+2014-tour-de-pologne-01,flat,,,no revision
+2014-tour-de-pologne-02,flat,,,no revision
+2014-tour-de-pologne-03,flat,,,no revision
+2014-tour-de-pologne-04,hilly,,,no revision
+2014-tour-de-pologne-05,mountain,,,no revision
+2014-tour-de-pologne-06,mountain,,,no revision
+2014-tour-de-pologne-07,itt,,,no revision
+2014-tour-de-romandie-01,mountain,,,no revision
+2014-tour-de-romandie-02,hilly,,,no revision
+2014-tour-de-romandie-03,mountain,,,no revision
+2014-tour-de-romandie-04,flat,,,no revision
+2014-tour-de-romandie-05,itt,,,no revision
+2014-tour-de-suisse-01,itt,itt,612521624,same
+2014-tour-de-suisse-02,mountain,mountain,612521624,same
+2014-tour-de-suisse-03,hilly,hilly,612521624,same
+2014-tour-de-suisse-04,flat,flat,612521624,same
+2014-tour-de-suisse-05,flat,flat,612521624,same
+2014-tour-de-suisse-06,hilly,hilly,612521624,same
+2014-tour-de-suisse-07,itt,itt,612521624,same
+2014-tour-de-suisse-08,mountain,mountain,612521624,same
+2014-tour-de-suisse-09,mountain,mountain,612521624,same
+2014-tour-of-beijing-01,flat,,,no revision
+2014-tour-of-beijing-02,flat,,,no revision
+2014-tour-of-beijing-03,hilly,,,no revision
+2014-tour-of-beijing-04,mountain,,,no revision
+2014-tour-of-beijing-05,flat,,,no revision
+2014-tour-of-britain-01,hilly,hilly,621063677,same
+2014-tour-of-britain-02,hilly,hilly,621063677,same
+2014-tour-of-britain-03,flat,flat,621063677,same
+2014-tour-of-qinghai-lake-01,flat,,,no revision
+2014-tour-of-qinghai-lake-02,flat,,,no revision
+2014-tour-of-qinghai-lake-03,hilly,,,no revision
+2014-tour-of-qinghai-lake-04,flat,,,no revision
+2014-tour-of-qinghai-lake-05,hilly,,,no revision
+2014-tour-of-qinghai-lake-06,hilly,,,no revision
+2014-tour-of-qinghai-lake-07,hilly,,,no revision
+2014-tour-of-qinghai-lake-08,hilly,,,no revision
+2014-tour-of-qinghai-lake-09,flat,,,no revision
+2014-tour-of-qinghai-lake-10,hilly,,,no revision
+2014-tour-of-qinghai-lake-11,flat,,,no revision
+2014-tour-of-qinghai-lake-12,flat,,,no revision
+2014-tour-of-qinghai-lake-13,flat,,,no revision
+2014-volta-ciclista-a-catalunya-01,flat,,,no revision
+2014-volta-ciclista-a-catalunya-02,flat,,,no revision
+2014-volta-ciclista-a-catalunya-03,mountain,,,no revision
+2014-volta-ciclista-a-catalunya-04,mountain,,,no revision
+2014-volta-ciclista-a-catalunya-05,hilly,,,no revision
+2014-volta-ciclista-a-catalunya-06,flat,,,no revision
+2014-volta-ciclista-a-catalunya-07,hilly,,,no revision
+2014-vuelta-a-burgos-01,hilly,,,no revision
+2014-vuelta-a-burgos-02,itt,,,no revision
+2014-vuelta-a-espana-01,flat,flat,622386248,same
+2014-vuelta-a-espana-02,hilly,hilly,622386248,same
+2014-vuelta-a-espana-03,hilly,hilly,622386248,same
+2014-vuelta-a-espana-04,flat,flat,622386248,same
+2014-vuelta-a-espana-05,mountain,mountain,622386248,same
+2014-vuelta-a-espana-06,hilly,hilly,622386248,same
+2014-vuelta-a-espana-07,flat,flat,622386248,same
+2014-vuelta-a-espana-08,mountain,mountain,622386248,same
+2014-vuelta-a-espana-09,itt,itt,622386248,same
+2014-vuelta-a-espana-10,mountain,mountain,622386248,same
+2014-vuelta-a-espana-11,flat,flat,622386248,same
+2014-vuelta-a-espana-12,hilly,hilly,622386248,same
+2014-vuelta-a-espana-13,mountain,mountain,622386248,same
+2014-vuelta-a-espana-14,mountain,mountain,622386248,same
+2014-vuelta-a-espana-15,mountain,mountain,622386248,same
+2014-vuelta-a-espana-16,flat,flat,622386248,same
+2014-vuelta-a-espana-17,hilly,hilly,622386248,same
+2014-vuelta-a-espana-18,hilly,hilly,622386248,same
+2014-vuelta-a-espana-19,mountain,mountain,622386248,same
+2014-vuelta-a-espana-20,itt,itt,622386248,same
+2015-amgen-tour-of-california-01,flat,flat,661602828,same
+2015-amgen-tour-of-california-02,hilly,hilly,661602828,same
+2015-amgen-tour-of-california-03,hilly,hilly,661602828,same
+2015-bayern-rundfahrt-01,hilly,hilly,661925112,same
+2015-bayern-rundfahrt-02,hilly,hilly,661925112,same
+2015-criterium-du-dauphine-01,hilly,hilly,665526595,same
+2015-criterium-du-dauphine-03,mountain,mountain,665526595,same
+2015-criterium-du-dauphine-04,mountain,mountain,665526595,same
+2015-criterium-du-dauphine-05,mountain,mountain,665526595,same
+2015-criterium-du-dauphine-06,hilly,hilly,665526595,same
+2015-eneco-tour-01,flat,flat,675314694,same
+2015-eneco-tour-02,flat,flat,675314694,same
+2015-eneco-tour-03,flat,flat,675314694,same
+2015-eneco-tour-04,itt,itt,675314694,same
+2015-eneco-tour-05,hilly,hilly,675314694,same
+2015-eneco-tour-06,hilly,hilly,675314694,same
+2015-eneco-tour-07,hilly,hilly,675314694,same
+2015-giro-d-italia-01,flat,flat,661469427,same
+2015-giro-d-italia-02,hilly,hilly,661469427,same
+2015-giro-d-italia-03,hilly,hilly,661469427,same
+2015-giro-d-italia-04,hilly,hilly,661469427,same
+2015-giro-d-italia-05,flat,flat,661469427,same
+2015-giro-d-italia-06,flat,flat,661469427,same
+2015-giro-d-italia-07,mountain,mountain,661469427,same
+2015-giro-d-italia-08,hilly,hilly,661469427,same
+2015-giro-d-italia-09,flat,flat,661469427,same
+2015-giro-d-italia-10,hilly,hilly,661469427,same
+2015-giro-d-italia-11,hilly,hilly,661469427,same
+2015-giro-d-italia-12,flat,flat,661469427,same
+2015-giro-d-italia-13,itt,itt,661469427,same
+2015-giro-d-italia-14,mountain,mountain,661469427,same
+2015-giro-d-italia-15,mountain,mountain,661469427,same
+2015-giro-d-italia-16,flat,flat,661469427,same
+2015-giro-d-italia-17,hilly,hilly,661469427,same
+2015-giro-d-italia-18,mountain,mountain,661469427,same
+2015-giro-d-italia-19,mountain,mountain,661469427,same
+2015-giro-d-italia-20,flat,flat,661469427,same
+2015-int-osterreich-rundfahrt-tour-of-austria-01,mountain,mountain,669215123,same
+2015-int-osterreich-rundfahrt-tour-of-austria-02,flat,flat,669215123,same
+2015-int-osterreich-rundfahrt-tour-of-austria-03,mountain,mountain,669215123,same
+2015-int-osterreich-rundfahrt-tour-of-austria-04,flat,flat,669215123,same
+2015-jours-de-dunkerque-tour-du-nord-pas-de-calais-01,flat,flat,661013445,same
+2015-jours-de-dunkerque-tour-du-nord-pas-de-calais-02,hilly,hilly,661013445,same
+2015-jours-de-dunkerque-tour-du-nord-pas-de-calais-03,hilly,hilly,661013445,same
+2015-jours-de-dunkerque-tour-du-nord-pas-de-calais-04,flat,flat,661013445,same
+2015-le-tour-de-langkawi-01,mountain,,650309379,no type
+2015-paris-nice-01,itt,itt,650277448,same
+2015-paris-nice-02,flat,flat,650277448,same
+2015-paris-nice-03,flat,flat,650277448,same
+2015-paris-nice-04,flat,flat,650277448,same
+2015-paris-nice-05,mountain,mountain,650277448,same
+2015-paris-nice-06,hilly,hilly,650277448,same
+2015-paris-nice-07,mountain,mountain,650277448,same
+2015-paris-nice-08,itt,itt,650277448,same
+2015-post-danmark-rundt-tour-of-denmark-01,flat,flat,674426824,same
+2015-post-danmark-rundt-tour-of-denmark-02,itt,itt,674426824,same
+2015-presidential-cycling-tour-of-turkey-01,mountain,mountain,658752449,same
+2015-santos-tour-down-under-01,flat,flat,643174028,same
+2015-santos-tour-down-under-02,flat,flat,643174028,same
+2015-santos-tour-down-under-03,hilly,hilly,643174028,same
+2015-santos-tour-down-under-04,flat,flat,643174028,same
+2015-santos-tour-down-under-05,hilly,hilly,643174028,same
+2015-santos-tour-down-under-06,flat,flat,643174028,same
+2015-skoda-tour-de-luxembourg-01,itt,flat,663903150,changed
+2015-skoda-tour-de-luxembourg-02,hilly,hilly,663903150,same
+2015-the-larry-h-miller-tour-of-utah-01,hilly,hilly,674276191,same
+2015-the-larry-h-miller-tour-of-utah-02,flat,flat,674276191,same
+2015-the-larry-h-miller-tour-of-utah-03,hilly,hilly,674276191,same
+2015-the-larry-h-miller-tour-of-utah-04,hilly,hilly,674276191,same
+2015-the-larry-h-miller-tour-of-utah-05,flat,flat,674276191,same
+2015-the-larry-h-miller-tour-of-utah-06,mountain,mountain,674276191,same
+2015-tirreno-adriatico-01,itt,itt,650662557,same
+2015-tirreno-adriatico-02,flat,flat,650662557,same
+2015-tirreno-adriatico-03,hilly,hilly,650662557,same
+2015-tirreno-adriatico-04,hilly,hilly,650662557,same
+2015-tirreno-adriatico-05,mountain,mountain,650662557,same
+2015-tirreno-adriatico-06,hilly,hilly,650662557,same
+2015-tirreno-adriatico-07,itt,itt,650662557,same
+2015-tour-de-france-01,itt,itt,669812250,same
+2015-tour-de-france-02,flat,flat,669812250,same
+2015-tour-de-france-03,hilly,hilly,669812250,same
+2015-tour-de-france-04,hilly,flat,669812250,changed
+2015-tour-de-france-05,flat,flat,669812250,same
+2015-tour-de-france-06,flat,flat,669812250,same
+2015-tour-de-france-07,flat,flat,669812250,same
+2015-tour-de-france-08,hilly,hilly,669812250,same
+2015-tour-de-france-09,hilly,mountain,669812250,changed
+2015-tour-de-france-10,mountain,mountain,669812250,same
+2015-tour-de-france-11,mountain,mountain,669812250,same
+2015-tour-de-france-12,hilly,hilly,669812250,same
+2015-tour-de-france-13,hilly,hilly,669812250,same
+2015-tour-de-france-14,flat,hilly,669812250,changed
+2015-tour-de-france-15,hilly,hilly,669812250,same
+2015-tour-de-france-16,mountain,mountain,669812250,same
+2015-tour-de-france-17,mountain,mountain,669812250,same
+2015-tour-de-france-18,mountain,mountain,669812250,same
+2015-tour-de-france-19,mountain,mountain,669812250,same
+2015-tour-de-france-20,flat,flat,669812250,same
+2015-tour-de-pologne-01,flat,flat,673779713,same
+2015-tour-de-pologne-02,flat,flat,673779713,same
+2015-tour-de-pologne-03,flat,flat,673779713,same
+2015-tour-de-pologne-04,hilly,hilly,673779713,same
+2015-tour-de-pologne-05,mountain,mountain,673779713,same
+2015-tour-de-pologne-06,mountain,mountain,673779713,same
+2015-tour-de-pologne-07,itt,itt,673779713,same
+2015-tour-de-romandie-01,hilly,hilly,659579908,same
+2015-tour-de-romandie-02,hilly,hilly,659579908,same
+2015-tour-de-romandie-03,hilly,hilly,659579908,same
+2015-tour-de-romandie-04,mountain,mountain,659579908,same
+2015-tour-de-romandie-05,itt,itt,659579908,same
+2015-tour-de-suisse-01,itt,itt,666666791,same
+2015-tour-de-suisse-02,hilly,hilly,666666791,same
+2015-tour-de-suisse-03,mountain,mountain,666666791,same
+2015-tour-de-suisse-04,hilly,hilly,666666791,same
+2015-tour-de-suisse-05,mountain,mountain,666666791,same
+2015-tour-de-suisse-06,flat,flat,666666791,same
+2015-tour-de-suisse-07,flat,flat,666666791,same
+2015-tour-de-suisse-08,hilly,hilly,666666791,same
+2015-tour-de-suisse-09,itt,itt,666666791,same
+2015-tour-of-norway-01,hilly,hilly,661928328,same
+2015-tour-of-norway-02,hilly,hilly,661928328,same
+2015-volta-ciclista-a-catalunya-01,hilly,hilly,653037642,same
+2015-volta-ciclista-a-catalunya-02,hilly,hilly,653037642,same
+2015-volta-ciclista-a-catalunya-03,hilly,hilly,653037642,same
+2015-volta-ciclista-a-catalunya-04,mountain,mountain,653037642,same
+2015-volta-ciclista-a-catalunya-05,hilly,hilly,653037642,same
+2015-volta-ciclista-a-catalunya-06,hilly,hilly,653037642,same
+2015-volta-ciclista-a-catalunya-07,flat,flat,653037642,same
+2015-vuelta-a-espana-01,hilly,hilly,677225709,same
+2015-vuelta-a-espana-02,flat,flat,677225709,same
+2015-vuelta-a-espana-03,hilly,hilly,677225709,same
+2015-vuelta-a-espana-04,flat,flat,677225709,same
+2015-vuelta-a-espana-05,hilly,hilly,677225709,same
+2015-vuelta-a-espana-06,mountain,mountain,677225709,same
+2015-vuelta-a-espana-07,flat,flat,677225709,same
+2015-vuelta-a-espana-08,hilly,hilly,677225709,same
+2015-vuelta-a-espana-09,flat,flat,677225709,same
+2015-vuelta-a-espana-10,mountain,mountain,677225709,same
+2015-vuelta-a-espana-11,flat,flat,677225709,same
+2015-vuelta-a-espana-12,hilly,hilly,677225709,same
+2015-vuelta-a-espana-13,mountain,mountain,677225709,same
+2015-vuelta-a-espana-14,mountain,mountain,677225709,same
+2015-vuelta-a-espana-15,mountain,mountain,677225709,same
+2015-vuelta-a-espana-16,itt,itt,677225709,same
+2015-vuelta-a-espana-17,hilly,hilly,677225709,same
+2015-vuelta-a-espana-18,hilly,hilly,677225709,same
+2015-vuelta-a-espana-19,mountain,mountain,677225709,same
+2015-vuelta-a-espana-20,flat,flat,677225709,same
+2015-vuelta-ciclista-al-pais-vasco-01,hilly,hilly,650992620,same
+2015-vuelta-ciclista-al-pais-vasco-02,hilly,mountain,650992620,changed
+2015-vuelta-ciclista-al-pais-vasco-03,hilly,hilly,650992620,same
+2015-vuelta-ciclista-al-pais-vasco-04,mountain,mountain,650992620,same
+2015-vuelta-ciclista-al-pais-vasco-05,hilly,hilly,650992620,same
+2015-vuelta-ciclista-al-pais-vasco-06,itt,itt,650992620,same
+2016-abu-dhabi-tour-01,flat,,,no revision
+2016-abu-dhabi-tour-02,flat,,,no revision
+2016-abu-dhabi-tour-03,hilly,,,no revision
+2016-abu-dhabi-tour-04,flat,,,no revision
+2016-amgen-tour-of-california-01,hilly,hilly,719417015,same
+2016-amgen-tour-of-california-02,hilly,hilly,719417015,same
+2016-amgen-tour-of-california-03,mountain,mountain,719417015,same
+2016-amgen-tour-of-california-04,hilly,hilly,719417015,same
+2016-amgen-tour-of-california-05,mountain,hilly,719417015,changed
+2016-amgen-tour-of-california-06,itt,itt,719417015,same
+2016-amgen-tour-of-california-07,hilly,hilly,719417015,same
+2016-amgen-tour-of-california-08,flat,flat,719417015,same
+2016-baloise-belgium-tour-01,itt,itt,721854765,same
+2016-baloise-belgium-tour-02,flat,flat,721854765,same
+2016-baloise-belgium-tour-03,flat,flat,721854765,same
+2016-baloise-belgium-tour-04,hilly,hilly,721854765,same
+2016-criterium-du-dauphine-01,itt,itt,723680045,same
+2016-criterium-du-dauphine-02,flat,flat,723680045,same
+2016-criterium-du-dauphine-03,hilly,hilly,723680045,same
+2016-criterium-du-dauphine-04,flat,flat,723680045,same
+2016-criterium-du-dauphine-05,hilly,hilly,723680045,same
+2016-criterium-du-dauphine-06,mountain,mountain,723680045,same
+2016-criterium-du-dauphine-07,mountain,mountain,723680045,same
+2016-criterium-du-dauphine-08,hilly,hilly,723680045,same
+2016-criterium-international-01,hilly,hilly,711859451,same
+2016-criterium-international-02,itt,itt,711859451,same
+2016-criterium-international-03,mountain,mountain,711859451,same
+2016-driedaagse-de-panne-koksijde-01,hilly,,,no revision
+2016-driedaagse-de-panne-koksijde-02,hilly,,,no revision
+2016-driedaagse-de-panne-koksijde-03,flat,,,no revision
+2016-driedaagse-de-panne-koksijde-04,itt,,,no revision
+2016-dubai-tour-01,flat,flat,702980258,same
+2016-dubai-tour-02,flat,flat,702980258,same
+2016-dubai-tour-03,hilly,hilly,702980258,same
+2016-dubai-tour-04,flat,flat,702980258,same
+2016-eneco-tour-01,flat,flat,739680545,same
+2016-eneco-tour-02,itt,itt,739680545,same
+2016-eneco-tour-03,flat,flat,739680545,same
+2016-eneco-tour-04,flat,flat,739680545,same
+2016-eneco-tour-05,hilly,hilly,739680545,same
+2016-eneco-tour-06,hilly,hilly,739680545,same
+2016-giro-d-italia-01,itt,itt,718828604,same
+2016-giro-d-italia-02,flat,flat,718828604,same
+2016-giro-d-italia-03,flat,flat,718828604,same
+2016-giro-d-italia-04,hilly,hilly,718828604,same
+2016-giro-d-italia-05,hilly,hilly,718828604,same
+2016-giro-d-italia-06,hilly,hilly,718828604,same
+2016-giro-d-italia-07,hilly,hilly,718828604,same
+2016-giro-d-italia-08,hilly,hilly,718828604,same
+2016-giro-d-italia-09,itt,itt,718828604,same
+2016-giro-d-italia-10,hilly,hilly,718828604,same
+2016-giro-d-italia-11,hilly,hilly,718828604,same
+2016-giro-d-italia-12,flat,flat,718828604,same
+2016-giro-d-italia-13,hilly,hilly,718828604,same
+2016-giro-d-italia-14,mountain,mountain,718828604,same
+2016-giro-d-italia-15,itt,itt,718828604,same
+2016-giro-d-italia-16,hilly,hilly,718828604,same
+2016-giro-d-italia-17,flat,flat,718828604,same
+2016-giro-d-italia-18,hilly,hilly,718828604,same
+2016-giro-d-italia-19,mountain,mountain,718828604,same
+2016-giro-d-italia-20,mountain,mountain,718828604,same
+2016-giro-d-italia-21,flat,flat,718828604,same
+2016-giro-del-trentino-01,mountain,,,no revision
+2016-giro-del-trentino-02,mountain,,,no revision
+2016-giro-del-trentino-03,mountain,,,no revision
+2016-jours-de-dunkerque-tour-du-nord-pas-de-calais-01,flat,,,no revision
+2016-jours-de-dunkerque-tour-du-nord-pas-de-calais-02,flat,,,no revision
+2016-jours-de-dunkerque-tour-du-nord-pas-de-calais-03,hilly,,,no revision
+2016-jours-de-dunkerque-tour-du-nord-pas-de-calais-04,hilly,,,no revision
+2016-jours-de-dunkerque-tour-du-nord-pas-de-calais-05,flat,,,no revision
+2016-paris-nice-01,itt,itt,708396642,same
+2016-paris-nice-02,flat,flat,708396642,same
+2016-paris-nice-03,flat,flat,708396642,same
+2016-paris-nice-04,flat,flat,708396642,same
+2016-paris-nice-05,hilly,mountain,708396642,changed
+2016-paris-nice-06,mountain,mountain,708396642,same
+2016-paris-nice-07,hilly,hilly,708396642,same
+2016-postnord-danmark-rundt-tour-of-denmark-01,flat,,,no revision
+2016-postnord-danmark-rundt-tour-of-denmark-02,flat,,,no revision
+2016-postnord-danmark-rundt-tour-of-denmark-03,hilly,,,no revision
+2016-postnord-danmark-rundt-tour-of-denmark-04,itt,,,no revision
+2016-postnord-danmark-rundt-tour-of-denmark-05,flat,,,no revision
+2016-presidential-cycling-tour-of-turkey-01,hilly,,,no revision
+2016-presidential-cycling-tour-of-turkey-02,hilly,,,no revision
+2016-presidential-cycling-tour-of-turkey-03,hilly,,,no revision
+2016-presidential-cycling-tour-of-turkey-04,hilly,,,no revision
+2016-presidential-cycling-tour-of-turkey-05,flat,,,no revision
+2016-presidential-cycling-tour-of-turkey-06,mountain,,,no revision
+2016-presidential-cycling-tour-of-turkey-07,hilly,,,no revision
+2016-presidential-cycling-tour-of-turkey-08,hilly,,,no revision
+2016-santos-tour-down-under-01,hilly,,700407951,no type
+2016-santos-tour-down-under-02,hilly,,700407951,no type
+2016-santos-tour-down-under-03,hilly,,700407951,no type
+2016-santos-tour-down-under-04,hilly,,700407951,no type
+2016-santos-tour-down-under-05,hilly,,700407951,no type
+2016-santos-tour-down-under-06,flat,,700407951,no type
+2016-skoda-tour-de-luxembourg-01,itt,,,no revision
+2016-skoda-tour-de-luxembourg-02,hilly,,,no revision
+2016-skoda-tour-de-luxembourg-03,hilly,,,no revision
+2016-skoda-tour-de-luxembourg-04,hilly,,,no revision
+2016-skoda-tour-de-luxembourg-05,flat,,,no revision
+2016-the-larry-h-miller-tour-of-utah-01,hilly,,,no revision
+2016-the-larry-h-miller-tour-of-utah-02,hilly,,,no revision
+2016-the-larry-h-miller-tour-of-utah-03,hilly,,,no revision
+2016-the-larry-h-miller-tour-of-utah-04,hilly,,,no revision
+2016-the-larry-h-miller-tour-of-utah-05,hilly,,,no revision
+2016-the-larry-h-miller-tour-of-utah-06,mountain,,,no revision
+2016-the-larry-h-miller-tour-of-utah-07,hilly,,,no revision
+2016-tirreno-adriatico-01,hilly,hilly,708737374,same
+2016-tirreno-adriatico-02,flat,hilly,708737374,changed
+2016-tirreno-adriatico-03,hilly,hilly,708737374,same
+2016-tirreno-adriatico-04,flat,flat,708737374,same
+2016-tirreno-adriatico-05,itt,itt,708737374,same
+2016-tour-de-france-01,flat,flat,727896563,same
+2016-tour-de-france-02,flat,hilly,727896563,changed
+2016-tour-de-france-03,flat,flat,727896563,same
+2016-tour-de-france-04,flat,flat,727896563,same
+2016-tour-de-france-05,hilly,hilly,727896563,same
+2016-tour-de-france-06,flat,flat,727896563,same
+2016-tour-de-france-07,hilly,hilly,727896563,same
+2016-tour-de-france-08,mountain,mountain,727896563,same
+2016-tour-de-france-09,mountain,mountain,727896563,same
+2016-tour-de-france-10,hilly,hilly,727896563,same
+2016-tour-de-france-11,flat,flat,727896563,same
+2016-tour-de-france-12,mountain,mountain,727896563,same
+2016-tour-de-france-13,itt,itt,727896563,same
+2016-tour-de-france-14,flat,flat,727896563,same
+2016-tour-de-france-15,mountain,hilly,727896563,changed
+2016-tour-de-france-16,flat,hilly,727896563,changed
+2016-tour-de-france-17,mountain,mountain,727896563,same
+2016-tour-de-france-18,itt,itt,727896563,same
+2016-tour-de-france-19,mountain,mountain,727896563,same
+2016-tour-de-france-20,mountain,mountain,727896563,same
+2016-tour-de-france-21,flat,flat,727896563,same
+2016-tour-de-pologne-01,flat,flat,724633238,same
+2016-tour-de-pologne-02,flat,flat,724633238,same
+2016-tour-de-pologne-03,hilly,hilly,724633238,same
+2016-tour-de-pologne-04,hilly,hilly,724633238,same
+2016-tour-de-pologne-05,mountain,mountain,724633238,same
+2016-tour-de-pologne-06,itt,itt,724633238,same
+2016-tour-de-romandie-01,itt,itt,717127236,same
+2016-tour-de-romandie-02,flat,flat,717127236,same
+2016-tour-de-romandie-03,mountain,mountain,717127236,same
+2016-tour-de-romandie-04,itt,itt,717127236,same
+2016-tour-de-romandie-05,mountain,mountain,717127236,same
+2016-tour-de-romandie-06,flat,flat,717127236,same
+2016-tour-de-suisse-01,itt,itt,723376664,same
+2016-tour-de-suisse-02,hilly,hilly,723376664,same
+2016-tour-de-suisse-03,flat,flat,723376664,same
+2016-tour-de-suisse-04,flat,flat,723376664,same
+2016-tour-de-suisse-05,mountain,mountain,723376664,same
+2016-tour-de-suisse-06,mountain,mountain,723376664,same
+2016-tour-de-suisse-07,mountain,mountain,723376664,same
+2016-tour-de-suisse-08,itt,itt,723376664,same
+2016-tour-de-suisse-09,mountain,mountain,723376664,same
+2016-tour-of-britain-01,hilly,hilly,736803332,same
+2016-tour-of-britain-02,hilly,hilly,736803332,same
+2016-tour-of-britain-03,hilly,hilly,736803332,same
+2016-tour-of-britain-04,hilly,hilly,736803332,same
+2016-tour-of-britain-05,hilly,hilly,736803332,same
+2016-tour-of-britain-06,hilly,hilly,736803332,same
+2016-tour-of-britain-07,itt,itt,736803332,same
+2016-tour-of-britain-08,flat,flat,736803332,same
+2016-tour-of-britain-09,flat,flat,736803332,same
+2016-tour-of-norway-01,flat,,,no revision
+2016-tour-of-norway-02,mountain,,,no revision
+2016-tour-of-norway-03,mountain,,,no revision
+2016-tour-of-norway-04,hilly,,,no revision
+2016-tour-of-norway-05,flat,,,no revision
+2016-tour-of-oman-01,hilly,hilly,705007408,same
+2016-tour-of-oman-02,hilly,hilly,705007408,same
+2016-tour-of-oman-03,flat,flat,705007408,same
+2016-tour-of-oman-04,mountain,mountain,705007408,same
+2016-tour-of-oman-05,hilly,hilly,705007408,same
+2016-tour-of-oman-06,hilly,hilly,705007408,same
+2016-tour-of-qatar-01,flat,flat,703824935,same
+2016-tour-of-qatar-02,flat,flat,703824935,same
+2016-tour-of-qatar-03,itt,itt,703824935,same
+2016-tour-of-qatar-04,flat,flat,703824935,same
+2016-tour-of-qatar-05,flat,flat,703824935,same
+2016-volta-ciclista-a-catalunya-01,hilly,hilly,706104095,same
+2016-volta-ciclista-a-catalunya-02,hilly,hilly,706104095,same
+2016-volta-ciclista-a-catalunya-03,mountain,mountain,706104095,same
+2016-volta-ciclista-a-catalunya-04,mountain,mountain,706104095,same
+2016-volta-ciclista-a-catalunya-05,hilly,hilly,706104095,same
+2016-volta-ciclista-a-catalunya-06,flat,flat,706104095,same
+2016-voo-tour-de-wallonie-01,flat,,,no revision
+2016-voo-tour-de-wallonie-02,flat,,,no revision
+2016-voo-tour-de-wallonie-03,hilly,,,no revision
+2016-voo-tour-de-wallonie-04,hilly,,,no revision
+2016-voo-tour-de-wallonie-05,hilly,,,no revision
+2016-vuelta-a-burgos-01,flat,,,no revision
+2016-vuelta-a-burgos-02,flat,,,no revision
+2016-vuelta-a-burgos-03,flat,,,no revision
+2016-vuelta-a-burgos-04,mountain,,,no revision
+2016-vuelta-a-espana-01,flat,flat,735230688,same
+2016-vuelta-a-espana-02,hilly,hilly,735230688,same
+2016-vuelta-a-espana-03,hilly,hilly,735230688,same
+2016-vuelta-a-espana-04,flat,flat,735230688,same
+2016-vuelta-a-espana-05,hilly,hilly,735230688,same
+2016-vuelta-a-espana-06,hilly,hilly,735230688,same
+2016-vuelta-a-espana-07,hilly,hilly,735230688,same
+2016-vuelta-a-espana-08,hilly,hilly,735230688,same
+2016-vuelta-a-espana-09,mountain,mountain,735230688,same
+2016-vuelta-a-espana-10,hilly,hilly,735230688,same
+2016-vuelta-a-espana-11,hilly,hilly,735230688,same
+2016-vuelta-a-espana-12,hilly,hilly,735230688,same
+2016-vuelta-a-espana-13,mountain,mountain,735230688,same
+2016-vuelta-a-espana-14,hilly,hilly,735230688,same
+2016-vuelta-a-espana-15,flat,flat,735230688,same
+2016-vuelta-a-espana-16,hilly,hilly,735230688,same
+2016-vuelta-a-espana-17,flat,flat,735230688,same
+2016-vuelta-a-espana-18,itt,itt,735230688,same
+2016-vuelta-a-espana-19,mountain,mountain,735230688,same
+2016-vuelta-a-espana-20,flat,flat,735230688,same
+2016-vuelta-ciclista-al-pais-vasco-01,hilly,hilly,713403535,same
+2016-vuelta-ciclista-al-pais-vasco-02,mountain,mountain,713403535,same
+2016-vuelta-ciclista-al-pais-vasco-03,hilly,hilly,713403535,same
+2016-vuelta-ciclista-al-pais-vasco-04,hilly,hilly,713403535,same
+2016-vuelta-ciclista-al-pais-vasco-05,mountain,mountain,713403535,same
+2016-vuelta-ciclista-al-pais-vasco-06,itt,itt,713403535,same
+2017-abu-dhabi-tour-01,flat,flat,766918184,same
+2017-abu-dhabi-tour-02,flat,flat,766918184,same
+2017-abu-dhabi-tour-03,hilly,hilly,766918184,same
+2017-abu-dhabi-tour-04,flat,flat,766918184,same
+2017-amgen-tour-of-california-01,flat,flat,780181402,same
+2017-amgen-tour-of-california-02,hilly,hilly,780181402,same
+2017-amgen-tour-of-california-03,flat,flat,780181402,same
+2017-amgen-tour-of-california-04,flat,flat,780181402,same
+2017-amgen-tour-of-california-05,mountain,mountain,780181402,same
+2017-amgen-tour-of-california-06,itt,itt,780181402,same
+2017-amgen-tour-of-california-07,hilly,hilly,780181402,same
+2017-arctic-race-of-norway-01,hilly,,,no revision
+2017-arctic-race-of-norway-02,flat,,,no revision
+2017-arctic-race-of-norway-03,hilly,,,no revision
+2017-arctic-race-of-norway-04,hilly,,,no revision
+2017-baloise-belgium-tour-01,flat,,,no revision
+2017-baloise-belgium-tour-02,flat,,,no revision
+2017-baloise-belgium-tour-03,itt,,,no revision
+2017-baloise-belgium-tour-04,hilly,,,no revision
+2017-baloise-belgium-tour-05,flat,,,no revision
+2017-binck-bank-tour-01,flat,flat,782363907,same
+2017-binck-bank-tour-02,itt,itt,782363907,same
+2017-binck-bank-tour-03,flat,flat,782363907,same
+2017-binck-bank-tour-04,flat,flat,782363907,same
+2017-binck-bank-tour-05,hilly,hilly,782363907,same
+2017-binck-bank-tour-06,hilly,hilly,782363907,same
+2017-binck-bank-tour-07,hilly,hilly,782363907,same
+2017-colorado-classic-01,hilly,,,no revision
+2017-colorado-classic-02,hilly,,,no revision
+2017-colorado-classic-03,mountain,,,no revision
+2017-colorado-classic-04,hilly,,,no revision
+2017-criterium-du-dauphine-01,hilly,hilly,783453974,same
+2017-criterium-du-dauphine-02,hilly,hilly,783453974,same
+2017-criterium-du-dauphine-03,flat,flat,783453974,same
+2017-criterium-du-dauphine-04,itt,itt,783453974,same
+2017-criterium-du-dauphine-05,flat,flat,783453974,same
+2017-criterium-du-dauphine-06,hilly,hilly,783453974,same
+2017-criterium-du-dauphine-07,mountain,mountain,783453974,same
+2017-criterium-du-dauphine-08,mountain,mountain,783453974,same
+2017-driedaagse-de-panne-koksijde-01,hilly,,,no revision
+2017-driedaagse-de-panne-koksijde-02,hilly,,,no revision
+2017-driedaagse-de-panne-koksijde-03,flat,,,no revision
+2017-driedaagse-de-panne-koksijde-04,itt,,,no revision
+2017-dubai-tour-01,flat,,,no revision
+2017-dubai-tour-02,flat,,,no revision
+2017-dubai-tour-03,flat,,,no revision
+2017-dubai-tour-04,flat,,,no revision
+2017-giro-d-italia-01,hilly,hilly,778729925,same
+2017-giro-d-italia-02,hilly,hilly,778729925,same
+2017-giro-d-italia-03,flat,flat,778729925,same
+2017-giro-d-italia-04,mountain,mountain,778729925,same
+2017-giro-d-italia-05,flat,flat,778729925,same
+2017-giro-d-italia-06,hilly,hilly,778729925,same
+2017-giro-d-italia-07,flat,flat,778729925,same
+2017-giro-d-italia-08,hilly,hilly,778729925,same
+2017-giro-d-italia-09,hilly,hilly,778729925,same
+2017-giro-d-italia-10,itt,itt,778729925,same
+2017-giro-d-italia-11,hilly,hilly,778729925,same
+2017-giro-d-italia-12,flat,flat,778729925,same
+2017-giro-d-italia-13,flat,flat,778729925,same
+2017-giro-d-italia-14,hilly,hilly,778729925,same
+2017-giro-d-italia-15,hilly,hilly,778729925,same
+2017-giro-d-italia-16,mountain,mountain,778729925,same
+2017-giro-d-italia-17,hilly,hilly,778729925,same
+2017-giro-d-italia-18,mountain,mountain,778729925,same
+2017-giro-d-italia-19,mountain,mountain,778729925,same
+2017-giro-d-italia-20,mountain,mountain,778729925,same
+2017-giro-d-italia-21,itt,itt,778729925,same
+2017-gree-tour-of-guangxi-01,flat,,,no revision
+2017-gree-tour-of-guangxi-02,flat,,,no revision
+2017-gree-tour-of-guangxi-03,flat,,,no revision
+2017-gree-tour-of-guangxi-04,hilly,,,no revision
+2017-gree-tour-of-guangxi-05,hilly,,,no revision
+2017-gree-tour-of-guangxi-06,hilly,,,no revision
+2017-la-vuelta-ciclista-a-espana-01,flat,flat,796099014,same
+2017-la-vuelta-ciclista-a-espana-02,mountain,mountain,796099014,same
+2017-la-vuelta-ciclista-a-espana-03,flat,flat,796099014,same
+2017-la-vuelta-ciclista-a-espana-04,hilly,hilly,796099014,same
+2017-la-vuelta-ciclista-a-espana-05,hilly,hilly,796099014,same
+2017-la-vuelta-ciclista-a-espana-06,flat,flat,796099014,same
+2017-la-vuelta-ciclista-a-espana-07,hilly,hilly,796099014,same
+2017-la-vuelta-ciclista-a-espana-08,hilly,hilly,796099014,same
+2017-la-vuelta-ciclista-a-espana-09,hilly,hilly,796099014,same
+2017-la-vuelta-ciclista-a-espana-10,mountain,mountain,796099014,same
+2017-la-vuelta-ciclista-a-espana-11,hilly,hilly,796099014,same
+2017-la-vuelta-ciclista-a-espana-12,flat,flat,796099014,same
+2017-la-vuelta-ciclista-a-espana-13,mountain,mountain,796099014,same
+2017-la-vuelta-ciclista-a-espana-14,mountain,mountain,796099014,same
+2017-la-vuelta-ciclista-a-espana-15,hilly,hilly,796099014,same
+2017-la-vuelta-ciclista-a-espana-16,hilly,hilly,796099014,same
+2017-la-vuelta-ciclista-a-espana-17,mountain,mountain,796099014,same
+2017-la-vuelta-ciclista-a-espana-18,flat,flat,796099014,same
+2017-le-tour-de-langkawi-01,flat,,,no revision
+2017-le-tour-de-langkawi-02,hilly,,,no revision
+2017-le-tour-de-langkawi-03,flat,,,no revision
+2017-le-tour-de-langkawi-04,mountain,,,no revision
+2017-le-tour-de-langkawi-05,flat,,,no revision
+2017-le-tour-de-langkawi-06,flat,,,no revision
+2017-le-tour-de-langkawi-07,hilly,,,no revision
+2017-le-tour-de-langkawi-08,flat,,,no revision
+2017-paris-nice-01,flat,flat,768587236,same
+2017-paris-nice-02,flat,flat,768587236,same
+2017-paris-nice-03,hilly,hilly,768587236,same
+2017-paris-nice-04,itt,itt,768587236,same
+2017-paris-nice-05,flat,flat,768587236,same
+2017-paris-nice-06,hilly,hilly,768587236,same
+2017-paris-nice-07,mountain,mountain,768587236,same
+2017-paris-nice-08,hilly,hilly,768587236,same
+2017-santos-tour-down-under-01,hilly,hilly,760433102,same
+2017-santos-tour-down-under-02,hilly,hilly,760433102,same
+2017-santos-tour-down-under-03,hilly,hilly,760433102,same
+2017-santos-tour-down-under-04,hilly,hilly,760433102,same
+2017-santos-tour-down-under-05,hilly,hilly,760433102,same
+2017-santos-tour-down-under-06,flat,flat,760433102,same
+2017-skoda-tour-de-luxembourg-01,itt,,,no revision
+2017-skoda-tour-de-luxembourg-02,flat,,,no revision
+2017-skoda-tour-de-luxembourg-03,hilly,,,no revision
+2017-skoda-tour-de-luxembourg-04,hilly,,,no revision
+2017-skoda-tour-de-luxembourg-05,flat,,,no revision
+2017-tirreno-adriatico-01,hilly,hilly,768916708,same
+2017-tirreno-adriatico-02,hilly,hilly,768916708,same
+2017-tirreno-adriatico-03,mountain,mountain,768916708,same
+2017-tirreno-adriatico-04,hilly,hilly,768916708,same
+2017-tirreno-adriatico-05,hilly,hilly,768916708,same
+2017-tirreno-adriatico-06,itt,itt,768916708,same
+2017-tour-de-france-01,itt,itt,788306570,same
+2017-tour-de-france-02,flat,flat,788306570,same
+2017-tour-de-france-03,hilly,hilly,788306570,same
+2017-tour-de-france-04,flat,flat,788306570,same
+2017-tour-de-france-05,hilly,hilly,788306570,same
+2017-tour-de-france-06,flat,flat,788306570,same
+2017-tour-de-france-07,flat,flat,788306570,same
+2017-tour-de-france-08,hilly,hilly,788306570,same
+2017-tour-de-france-09,mountain,mountain,788306570,same
+2017-tour-de-france-10,flat,flat,788306570,same
+2017-tour-de-france-11,flat,flat,788306570,same
+2017-tour-de-france-12,mountain,mountain,788306570,same
+2017-tour-de-france-13,mountain,mountain,788306570,same
+2017-tour-de-france-14,hilly,hilly,788306570,same
+2017-tour-de-france-15,hilly,hilly,788306570,same
+2017-tour-de-france-16,hilly,flat,788306570,changed
+2017-tour-de-france-17,mountain,mountain,788306570,same
+2017-tour-de-france-18,mountain,mountain,788306570,same
+2017-tour-de-france-19,flat,hilly,788306570,changed
+2017-tour-de-france-20,itt,itt,788306570,same
+2017-tour-de-france-21,flat,flat,788306570,same
+2017-tour-de-pologne-01,hilly,hilly,792630455,same
+2017-tour-de-pologne-02,flat,flat,792630455,same
+2017-tour-de-pologne-03,mountain,mountain,792630455,same
+2017-tour-de-pologne-04,hilly,hilly,792630455,same
+2017-tour-de-pologne-05,hilly,hilly,792630455,same
+2017-tour-de-pologne-06,mountain,mountain,792630455,same
+2017-tour-de-pologne-07,mountain,mountain,792630455,same
+2017-tour-de-romandie-01,itt,itt,776787344,same
+2017-tour-de-romandie-02,hilly,hilly,776787344,same
+2017-tour-de-romandie-03,mountain,mountain,776787344,same
+2017-tour-de-romandie-04,flat,flat,776787344,same
+2017-tour-de-romandie-05,mountain,mountain,776787344,same
+2017-tour-de-romandie-06,itt,itt,776787344,same
+2017-tour-de-suisse-01,itt,,783767406,no type
+2017-tour-de-suisse-02,hilly,,783767406,no type
+2017-tour-de-suisse-03,flat,,783767406,no type
+2017-tour-de-suisse-04,mountain,,783767406,no type
+2017-tour-de-suisse-05,mountain,,783767406,no type
+2017-tour-de-suisse-06,mountain,,783767406,no type
+2017-tour-de-suisse-07,mountain,,783767406,no type
+2017-tour-de-suisse-08,hilly,,783767406,no type
+2017-tour-de-suisse-09,itt,,783767406,no type
+2017-tour-of-britain-01,hilly,,797154628,no type
+2017-tour-of-britain-02,hilly,,797154628,no type
+2017-tour-of-britain-03,flat,,797154628,no type
+2017-tour-of-britain-04,flat,,797154628,no type
+2017-tour-of-britain-05,itt,,797154628,no type
+2017-tour-of-britain-06,flat,,797154628,no type
+2017-tour-of-britain-07,hilly,,797154628,no type
+2017-tour-of-britain-08,hilly,,797154628,no type
+2017-tour-of-norway-01,hilly,,,no revision
+2017-tour-of-norway-02,flat,,,no revision
+2017-tour-of-norway-03,hilly,,,no revision
+2017-tour-of-norway-04,flat,,,no revision
+2017-tour-of-norway-05,hilly,,,no revision
+2017-tour-of-oman-01,flat,,,no revision
+2017-tour-of-oman-02,hilly,,,no revision
+2017-tour-of-oman-03,hilly,,,no revision
+2017-tour-of-oman-04,hilly,,,no revision
+2017-tour-of-oman-05,hilly,,,no revision
+2017-tour-of-oman-06,flat,,,no revision
+2017-tour-of-the-alps-01,hilly,hilly,775309770,same
+2017-tour-of-the-alps-02,hilly,hilly,775309770,same
+2017-tour-of-the-alps-03,mountain,mountain,775309770,same
+2017-tour-of-the-alps-04,hilly,hilly,775309770,same
+2017-tour-of-the-alps-05,mountain,mountain,775309770,same
+2017-volta-ao-algarve-em-bicicleta-01,flat,,,no revision
+2017-volta-ao-algarve-em-bicicleta-02,hilly,,,no revision
+2017-volta-ao-algarve-em-bicicleta-03,itt,,,no revision
+2017-volta-ao-algarve-em-bicicleta-04,flat,,,no revision
+2017-volta-ao-algarve-em-bicicleta-05,hilly,,,no revision
+2017-volta-ciclista-a-catalunya-01,hilly,hilly,771147692,same
+2017-volta-ciclista-a-catalunya-02,mountain,mountain,771147692,same
+2017-volta-ciclista-a-catalunya-03,hilly,hilly,771147692,same
+2017-volta-ciclista-a-catalunya-04,mountain,mountain,771147692,same
+2017-volta-ciclista-a-catalunya-05,hilly,hilly,771147692,same
+2017-volta-ciclista-a-catalunya-06,hilly,hilly,771147692,same
+2017-voo-tour-de-wallonie-01,hilly,,,no revision
+2017-voo-tour-de-wallonie-02,hilly,,,no revision
+2017-voo-tour-de-wallonie-03,hilly,,,no revision
+2017-voo-tour-de-wallonie-04,hilly,,,no revision
+2017-voo-tour-de-wallonie-05,hilly,,,no revision
+2017-vuelta-a-andalucia-ruta-ciclista-del-sol-01,hilly,,,no revision
+2017-vuelta-a-andalucia-ruta-ciclista-del-sol-02,mountain,,,no revision
+2017-vuelta-a-andalucia-ruta-ciclista-del-sol-03,itt,,,no revision
+2017-vuelta-a-andalucia-ruta-ciclista-del-sol-04,flat,,,no revision
+2017-vuelta-a-andalucia-ruta-ciclista-del-sol-05,hilly,,,no revision
+2017-vuelta-a-burgos-01,flat,,,no revision
+2017-vuelta-a-burgos-02,flat,,,no revision
+2017-vuelta-a-burgos-03,mountain,,,no revision
+2017-vuelta-a-burgos-04,flat,,,no revision
+2017-vuelta-a-burgos-05,mountain,,,no revision
+2017-vuelta-ciclista-al-pais-vasco-01,hilly,hilly,773289594,same
+2017-vuelta-ciclista-al-pais-vasco-02,hilly,hilly,773289594,same
+2017-vuelta-ciclista-al-pais-vasco-03,hilly,hilly,773289594,same
+2017-vuelta-ciclista-al-pais-vasco-04,hilly,hilly,773289594,same
+2017-vuelta-ciclista-al-pais-vasco-05,mountain,mountain,773289594,same
+2017-vuelta-ciclista-al-pais-vasco-06,itt,itt,773289594,same
+2018-abu-dhabi-tour-01,flat,,826750662,no type
+2018-abu-dhabi-tour-02,flat,,826750662,no type
+2018-abu-dhabi-tour-03,flat,,826750662,no type
+2018-abu-dhabi-tour-04,itt,,826750662,no type
+2018-abu-dhabi-tour-05,hilly,,826750662,no type
+2018-amgen-tour-of-california-01,flat,,838630520,no type
+2018-amgen-tour-of-california-02,mountain,,838630520,no type
+2018-amgen-tour-of-california-03,hilly,,838630520,no type
+2018-amgen-tour-of-california-04,itt,,838630520,no type
+2018-amgen-tour-of-california-05,flat,,838630520,no type
+2018-amgen-tour-of-california-06,mountain,,838630520,no type
+2018-amgen-tour-of-california-07,flat,,838630520,no type
+2018-arctic-race-of-norway-01,hilly,,,no revision
+2018-arctic-race-of-norway-02,hilly,,,no revision
+2018-arctic-race-of-norway-03,flat,,,no revision
+2018-arctic-race-of-norway-04,hilly,,,no revision
+2018-baloise-belgium-tour-01,flat,,,no revision
+2018-baloise-belgium-tour-02,flat,,,no revision
+2018-baloise-belgium-tour-03,itt,,,no revision
+2018-baloise-belgium-tour-04,hilly,,,no revision
+2018-baloise-belgium-tour-05,flat,,,no revision
+2018-binck-bank-tour-01,flat,,853090829,no type
+2018-binck-bank-tour-02,itt,,853090829,no type
+2018-binck-bank-tour-03,flat,,853090829,no type
+2018-binck-bank-tour-04,flat,,853090829,no type
+2018-binck-bank-tour-05,flat,,853090829,no type
+2018-binck-bank-tour-06,hilly,,853090829,no type
+2018-binck-bank-tour-07,hilly,,853090829,no type
+2018-criterium-du-dauphine-01,itt,,844052355,no type
+2018-criterium-du-dauphine-02,hilly,,844052355,no type
+2018-criterium-du-dauphine-03,hilly,,844052355,no type
+2018-criterium-du-dauphine-04,mountain,,844052355,no type
+2018-criterium-du-dauphine-05,mountain,,844052355,no type
+2018-criterium-du-dauphine-06,mountain,,844052355,no type
+2018-criterium-du-dauphine-07,mountain,,844052355,no type
+2018-dubai-tour-01,flat,,,no revision
+2018-dubai-tour-02,flat,,,no revision
+2018-dubai-tour-03,flat,,,no revision
+2018-dubai-tour-04,hilly,,,no revision
+2018-dubai-tour-05,flat,,,no revision
+2018-giro-d-italia-01,flat,flat,839475370,same
+2018-giro-d-italia-02,flat,hilly,839475370,changed
+2018-giro-d-italia-03,hilly,hilly,839475370,same
+2018-giro-d-italia-04,hilly,hilly,839475370,same
+2018-giro-d-italia-05,mountain,mountain,839475370,same
+2018-giro-d-italia-06,flat,flat,839475370,same
+2018-giro-d-italia-07,mountain,mountain,839475370,same
+2018-giro-d-italia-08,mountain,mountain,839475370,same
+2018-giro-d-italia-09,hilly,hilly,839475370,same
+2018-giro-d-italia-10,hilly,hilly,839475370,same
+2018-giro-d-italia-11,flat,hilly,839475370,changed
+2018-giro-d-italia-12,flat,flat,839475370,same
+2018-giro-d-italia-13,mountain,mountain,839475370,same
+2018-giro-d-italia-14,mountain,mountain,839475370,same
+2018-giro-d-italia-15,itt,itt,839475370,same
+2018-giro-d-italia-16,flat,hilly,839475370,changed
+2018-giro-d-italia-17,mountain,mountain,839475370,same
+2018-giro-d-italia-18,mountain,mountain,839475370,same
+2018-giro-d-italia-19,mountain,mountain,839475370,same
+2018-giro-d-italia-20,flat,flat,839475370,same
+2018-gree-tour-of-guangxi-01,flat,,863550829,no type
+2018-gree-tour-of-guangxi-02,flat,,863550829,no type
+2018-gree-tour-of-guangxi-03,flat,,863550829,no type
+2018-gree-tour-of-guangxi-04,hilly,,863550829,no type
+2018-gree-tour-of-guangxi-05,hilly,,863550829,no type
+2018-gree-tour-of-guangxi-06,hilly,,863550829,no type
+2018-int-osterreich-rundfahrt-tour-of-austria-01,hilly,,,no revision
+2018-int-osterreich-rundfahrt-tour-of-austria-02,hilly,,,no revision
+2018-int-osterreich-rundfahrt-tour-of-austria-03,mountain,,,no revision
+2018-int-osterreich-rundfahrt-tour-of-austria-04,mountain,,,no revision
+2018-int-osterreich-rundfahrt-tour-of-austria-05,mountain,,,no revision
+2018-int-osterreich-rundfahrt-tour-of-austria-06,hilly,,,no revision
+2018-int-osterreich-rundfahrt-tour-of-austria-07,hilly,,,no revision
+2018-int-osterreich-rundfahrt-tour-of-austria-08,flat,,,no revision
+2018-itzulia-basque-country-01,hilly,,816459261,no type
+2018-itzulia-basque-country-02,hilly,,816459261,no type
+2018-itzulia-basque-country-03,hilly,,816459261,no type
+2018-itzulia-basque-country-04,itt,,816459261,no type
+2018-itzulia-basque-country-05,mountain,,816459261,no type
+2018-itzulia-basque-country-06,mountain,,816459261,no type
+2018-la-vuelta-ciclista-a-espana-01,itt,itt,856406875,same
+2018-la-vuelta-ciclista-a-espana-02,hilly,hilly,856406875,same
+2018-la-vuelta-ciclista-a-espana-03,hilly,hilly,856406875,same
+2018-la-vuelta-ciclista-a-espana-04,mountain,mountain,856406875,same
+2018-la-vuelta-ciclista-a-espana-05,hilly,hilly,856406875,same
+2018-la-vuelta-ciclista-a-espana-06,flat,hilly,856406875,changed
+2018-la-vuelta-ciclista-a-espana-07,hilly,hilly,856406875,same
+2018-la-vuelta-ciclista-a-espana-08,hilly,flat,856406875,changed
+2018-la-vuelta-ciclista-a-espana-09,mountain,mountain,856406875,same
+2018-la-vuelta-ciclista-a-espana-10,flat,flat,856406875,same
+2018-la-vuelta-ciclista-a-espana-11,hilly,hilly,856406875,same
+2018-la-vuelta-ciclista-a-espana-12,hilly,hilly,856406875,same
+2018-la-vuelta-ciclista-a-espana-13,mountain,mountain,856406875,same
+2018-la-vuelta-ciclista-a-espana-14,mountain,mountain,856406875,same
+2018-la-vuelta-ciclista-a-espana-15,mountain,mountain,856406875,same
+2018-la-vuelta-ciclista-a-espana-16,itt,itt,856406875,same
+2018-la-vuelta-ciclista-a-espana-17,hilly,hilly,856406875,same
+2018-la-vuelta-ciclista-a-espana-18,flat,flat,856406875,same
+2018-la-vuelta-ciclista-a-espana-19,mountain,hilly,856406875,changed
+2018-la-vuelta-ciclista-a-espana-20,mountain,mountain,856406875,same
+2018-la-vuelta-ciclista-a-espana-21,flat,flat,856406875,same
+2018-le-tour-de-langkawi-01,flat,,,no revision
+2018-le-tour-de-langkawi-02,hilly,,,no revision
+2018-le-tour-de-langkawi-03,flat,,,no revision
+2018-le-tour-de-langkawi-04,flat,,,no revision
+2018-le-tour-de-langkawi-05,mountain,,,no revision
+2018-le-tour-de-langkawi-06,flat,,,no revision
+2018-le-tour-de-langkawi-07,hilly,,,no revision
+2018-le-tour-de-langkawi-08,flat,,,no revision
+2018-ovo-energy-tour-of-britain-01,flat,flat,856963456,same
+2018-ovo-energy-tour-of-britain-02,flat,flat,856963456,same
+2018-ovo-energy-tour-of-britain-03,hilly,hilly,856963456,same
+2018-ovo-energy-tour-of-britain-04,flat,flat,856963456,same
+2018-ovo-energy-tour-of-britain-05,hilly,hilly,856963456,same
+2018-ovo-energy-tour-of-britain-06,flat,flat,856963456,same
+2018-ovo-energy-tour-of-britain-07,flat,flat,856963456,same
+2018-paris-nice-01,hilly,hilly,828657883,same
+2018-paris-nice-02,flat,flat,828657883,same
+2018-paris-nice-03,hilly,hilly,828657883,same
+2018-paris-nice-04,itt,itt,828657883,same
+2018-paris-nice-05,flat,flat,828657883,same
+2018-paris-nice-06,hilly,hilly,828657883,same
+2018-paris-nice-07,mountain,mountain,828657883,same
+2018-paris-nice-08,hilly,hilly,828657883,same
+2018-presidential-cycling-tour-of-turkey-01,flat,,,no revision
+2018-presidential-cycling-tour-of-turkey-02,flat,,,no revision
+2018-presidential-cycling-tour-of-turkey-03,hilly,,,no revision
+2018-presidential-cycling-tour-of-turkey-04,hilly,,,no revision
+2018-presidential-cycling-tour-of-turkey-05,flat,,,no revision
+2018-presidential-cycling-tour-of-turkey-06,flat,,,no revision
+2018-santos-tour-down-under-01,flat,,820586919,no type
+2018-santos-tour-down-under-02,hilly,,820586919,no type
+2018-santos-tour-down-under-03,flat,,820586919,no type
+2018-santos-tour-down-under-04,hilly,,820586919,no type
+2018-santos-tour-down-under-05,hilly,,820586919,no type
+2018-santos-tour-down-under-06,flat,,820586919,no type
+2018-skoda-tour-de-luxembourg-01,flat,,,no revision
+2018-skoda-tour-de-luxembourg-02,flat,,,no revision
+2018-skoda-tour-de-luxembourg-03,hilly,,,no revision
+2018-skoda-tour-de-luxembourg-04,hilly,,,no revision
+2018-the-larry-h-miller-tour-of-utah-01,itt,,,no revision
+2018-the-larry-h-miller-tour-of-utah-02,mountain,,,no revision
+2018-the-larry-h-miller-tour-of-utah-03,mountain,,,no revision
+2018-the-larry-h-miller-tour-of-utah-04,hilly,,,no revision
+2018-the-larry-h-miller-tour-of-utah-05,hilly,,,no revision
+2018-the-larry-h-miller-tour-of-utah-06,mountain,,,no revision
+2018-the-larry-h-miller-tour-of-utah-07,mountain,,,no revision
+2018-tirreno-adriatico-01,flat,,829139822,no type
+2018-tirreno-adriatico-02,hilly,,829139822,no type
+2018-tirreno-adriatico-03,mountain,,829139822,no type
+2018-tirreno-adriatico-04,hilly,,829139822,no type
+2018-tirreno-adriatico-05,hilly,,829139822,no type
+2018-tirreno-adriatico-06,itt,,829139822,no type
+2018-tour-de-france-01,flat,flat,849145034,same
+2018-tour-de-france-02,flat,flat,849145034,same
+2018-tour-de-france-03,flat,flat,849145034,same
+2018-tour-de-france-04,hilly,hilly,849145034,same
+2018-tour-de-france-05,hilly,hilly,849145034,same
+2018-tour-de-france-06,flat,flat,849145034,same
+2018-tour-de-france-07,flat,flat,849145034,same
+2018-tour-de-france-08,hilly,flat,849145034,changed
+2018-tour-de-france-09,mountain,mountain,849145034,same
+2018-tour-de-france-10,mountain,mountain,849145034,same
+2018-tour-de-france-11,mountain,mountain,849145034,same
+2018-tour-de-france-12,flat,flat,849145034,same
+2018-tour-de-france-13,hilly,hilly,849145034,same
+2018-tour-de-france-14,hilly,hilly,849145034,same
+2018-tour-de-france-15,mountain,mountain,849145034,same
+2018-tour-de-france-16,mountain,mountain,849145034,same
+2018-tour-de-france-17,flat,flat,849145034,same
+2018-tour-de-france-18,mountain,mountain,849145034,same
+2018-tour-de-france-19,itt,itt,849145034,same
+2018-tour-de-france-20,flat,flat,849145034,same
+2018-tour-de-pologne-01,flat,hilly,847222268,changed
+2018-tour-de-pologne-02,flat,flat,847222268,same
+2018-tour-de-pologne-03,flat,flat,847222268,same
+2018-tour-de-pologne-04,mountain,mountain,847222268,same
+2018-tour-de-pologne-05,hilly,hilly,847222268,same
+2018-tour-de-pologne-06,mountain,mountain,847222268,same
+2018-tour-de-romandie-01,itt,,837921564,no type
+2018-tour-de-romandie-02,hilly,,837921564,no type
+2018-tour-de-romandie-03,hilly,,837921564,no type
+2018-tour-de-romandie-04,itt,,837921564,no type
+2018-tour-de-romandie-05,mountain,,837921564,no type
+2018-tour-de-romandie-06,hilly,,837921564,no type
+2018-tour-de-suisse-01,hilly,hilly,844723546,same
+2018-tour-de-suisse-02,hilly,hilly,844723546,same
+2018-tour-de-suisse-03,hilly,hilly,844723546,same
+2018-tour-de-suisse-04,mountain,mountain,844723546,same
+2018-tour-de-suisse-05,mountain,mountain,844723546,same
+2018-tour-de-suisse-06,mountain,mountain,844723546,same
+2018-tour-de-suisse-07,flat,flat,844723546,same
+2018-tour-de-suisse-08,itt,itt,844723546,same
+2018-tour-des-fjords-01,flat,,,no revision
+2018-tour-des-fjords-02,flat,,,no revision
+2018-tour-des-fjords-03,hilly,,,no revision
+2018-tour-of-croatia-01,hilly,,,no revision
+2018-tour-of-croatia-02,hilly,,,no revision
+2018-tour-of-croatia-03,mountain,,,no revision
+2018-tour-of-croatia-04,hilly,,,no revision
+2018-tour-of-croatia-05,mountain,,,no revision
+2018-tour-of-croatia-06,flat,,,no revision
+2018-tour-of-norway-01,flat,,,no revision
+2018-tour-of-norway-02,hilly,,,no revision
+2018-tour-of-norway-03,flat,,,no revision
+2018-tour-of-norway-04,flat,,,no revision
+2018-tour-of-norway-05,hilly,,,no revision
+2018-tour-of-oman-01,flat,,,no revision
+2018-tour-of-oman-02,hilly,,,no revision
+2018-tour-of-oman-03,hilly,,,no revision
+2018-tour-of-oman-04,hilly,,,no revision
+2018-tour-of-oman-05,hilly,,,no revision
+2018-tour-of-oman-06,flat,,,no revision
+2018-tour-of-the-alps-01,hilly,,,no revision
+2018-tour-of-the-alps-02,mountain,,,no revision
+2018-tour-of-the-alps-03,hilly,,,no revision
+2018-tour-of-the-alps-04,hilly,,,no revision
+2018-tour-of-the-alps-05,hilly,,,no revision
+2018-volta-ao-algarve-em-bicicleta-01,flat,,,no revision
+2018-volta-ao-algarve-em-bicicleta-02,mountain,,,no revision
+2018-volta-ao-algarve-em-bicicleta-03,itt,,,no revision
+2018-volta-ao-algarve-em-bicicleta-04,flat,,,no revision
+2018-volta-ao-algarve-em-bicicleta-05,hilly,,,no revision
+2018-volta-ciclista-a-catalunya-01,hilly,hilly,831131547,same
+2018-volta-ciclista-a-catalunya-02,hilly,hilly,831131547,same
+2018-volta-ciclista-a-catalunya-03,mountain,mountain,831131547,same
+2018-volta-ciclista-a-catalunya-04,mountain,mountain,831131547,same
+2018-volta-ciclista-a-catalunya-05,hilly,hilly,831131547,same
+2018-volta-ciclista-a-catalunya-06,hilly,hilly,831131547,same
+2018-volta-ciclista-a-catalunya-07,hilly,hilly,831131547,same
+2018-voo-tour-de-wallonie-01,hilly,,792644823,no type
+2018-voo-tour-de-wallonie-02,hilly,,792644823,no type
+2018-voo-tour-de-wallonie-03,hilly,,792644823,no type
+2018-voo-tour-de-wallonie-04,hilly,,792644823,no type
+2018-voo-tour-de-wallonie-05,hilly,,792644823,no type
+2018-vuelta-a-burgos-01,hilly,,,no revision
+2018-vuelta-a-burgos-02,hilly,,,no revision
+2018-vuelta-a-burgos-03,mountain,,,no revision
+2018-vuelta-a-burgos-04,hilly,,,no revision
+2018-vuelta-a-burgos-05,mountain,,,no revision

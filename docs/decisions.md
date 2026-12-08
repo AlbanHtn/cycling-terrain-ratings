@@ -1263,3 +1263,21 @@ Written before the old revisions of 2010 to 2018 are read in full.
   95% interval, resampling whole editions, excludes 0. Otherwise the question goes back to scoping.
 - Variant 2 against variant 3 is what the later edits are worth. It is reported and decides nothing
   by itself.
+
+## 2026-12-08: The gain by terrain holds with the types announced before the races
+
+`reports/announced_types.md` and `reports/stage_type_revisions_2010_2018.md`, on the 1265 stages of
+2012 to 2018 that have an earlier stage.
+
+- With the types announced before the start, the Elo by terrain beats the global Elo by 0.122 (0.069
+  to 0.172). By the rule written above, the gain holds.
+- It is about half the gain as built, 0.233. Most of the difference is coverage: of the 1352 stages
+  of 2010 to 2018 that take their class from a stage list, 422 have no type, or no page, before the
+  start. Today's types limited to the same stages gain 0.145.
+- On the same stages, today's types score better than the announced ones by 0.024 (0.008 to 0.041).
+  Later edits help the model, by about a sixth of the gain on those stages. 42 of 930 compared
+  stages changed (4.5%).
+- What is not known: whether the 422 stages that cannot be compared were edited after the races. A
+  missing page does not mean the type was unknown before the start, so the gain as built is neither
+  confirmed nor refuted on them.
+- Nothing is retuned: the setting of the Elo by terrain was chosen on the types read today.
