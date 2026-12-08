@@ -41,4 +41,5 @@ be rebuilt.
 
 `make staging` writes the tables of races, finishes, results and riders of 2010 to 2020 into
 `data/staging/`, after checking them, and counts what they hold in `reports/staging_qc.md`. Stage
-finishes miss some riders: see that report before using them.
+finishes lack some rows in the results file: those that can be told are put back and marked, and
+that report says how many are not.

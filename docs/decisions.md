@@ -434,9 +434,12 @@ needs a rule and a way to measure how often it is right.
 
 ## 2026-12-08: Missing rows are restored, and A4 is passed over
 
-The cause supposed above holds. The cached pages of 618 stages give their first ten riders, and
-agree with the file for 99.3% of the places both list. They show 122 places the file lacks, and the
-rule below puts the right rider back in 99 of them.
+The cause supposed above holds. The cached pages give the first riders of many stages, and the
+rule below was set on a first reading of 618 of them: of 122 places the file lacked, it put the
+right rider back in 99 and a wrong one in none. The build reads more tables and repeats the check:
+700 stages, 98.8% agreement on the places both list, 143 places lacking, 110 restored with the
+same rider, none with another, 33 left empty. It restores 1,712 rows in all, 660 of them in places
+1 to 20, and A4 goes from 75.8% to 86.1%.
 
 Rule: a missing place of a stage takes the only rider who has, earlier in the file and in the same
 race, a row at that place with the same discipline, the points that the earlier stages give the
@@ -448,7 +451,7 @@ A4 is not met even so, since places two riders could take stay empty, as do thos
 riders. Its threshold stays and the project goes on.
 
 The rule was adjusted while looking at those 122 places, a few of them from 2020: its record on
-them flatters it. `reports/staging_qc.md` gives it again at every build.
+them flatters it. `reports/staging_qc.md` gives the check again at every build.
 
 Rejected:
 
