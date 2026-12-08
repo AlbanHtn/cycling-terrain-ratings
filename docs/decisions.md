@@ -699,3 +699,92 @@ What "Missing rows are restored" says of its check needs more caution:
   error;
 - the check reads the first ten places only. Of the 1,631 rows restored in 2010 to 2019, 1,214 are
   lower and have never been checked.
+
+## 2026-12-08: How forecasts are evaluated
+
+Written before any forecast metric was computed.
+
+Finishes:
+
+- Only dated editions. The two groups of "Who is in the field of a forecast" are never pooled: a
+  stage with an earlier kept stage takes the riders classified on the latest one as its field;
+  one-day races and first stages take the riders classified in the finish.
+- A finish whose winner is not in the field, or with two winners, is left out and counted. Places
+  are taken from the rank column.
+- A forecast knows the editions that ended before its own edition started, and the earlier stages
+  of its own edition.
+
+Reference:
+
+- Points of the finishes of the editions that ended in the 365 days before the start, plus the
+  earlier stages of the edition. Restored rows count.
+- Places 1 to 10 of a first-tier stage take 100, 70, 50, 40, 32, 24, 18, 12, 8 and 5 points.
+  One-day races count three times as much, the second tier half. A judgement call, never tuned.
+- The riders of the field are ranked by points, ties sharing their mean rank, so that riders
+  without points are all tied. The probability of winning is proportional to rank to the power of
+  minus theta.
+- One theta, chosen on the first group of 2012 to 2018 by the log loss of the winner, serves both
+  groups.
+
+Floor: the same probability for every rider of the field.
+
+Probabilities: the winner is computed exactly. The top 10 comes from 10,000 draws of the engine,
+with a seed derived from the finish, the same for every model.
+
+Metrics, per group and then per terrain class, finishes without a class apart:
+
+- log loss of the winner: mean over finishes of minus the log of the winner's probability;
+- Brier score of the top 10: mean over the field, then over finishes;
+- calibration of the top 10: slope of a logistic regression of the outcome on the logit of the
+  probability, probabilities kept half a draw away from 0 and 1, with the mean probability next to
+  the share observed ([Van Calster et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC6912996/));
+- Spearman correlation between strength and place, among the riders of the field placed 1 to 20;
+  it is not defined when all of them are equally strong, and such finishes are counted;
+- the interval of a difference with the reference resamples whole editions, since the stages of a
+  race are related: 10,000 resamples, seed 0, 95%.
+
+Sensitivity, computed with the evaluation of 2019 and given for 2012 to 2018 as well, deciding
+nothing:
+
+- without the finishes with an empty place among the first ten;
+- without the unlisted finishes, and those that follow a stage missing from the kept ones;
+- without restored rows, neither in the history nor in the field;
+- without the unlisted stages in the history.
+
+## 2026-12-08: Every setting is chosen on 2012 to 2018
+
+The plan had K, the places read, and beta, which turns ratings into probabilities, tuned on 2019,
+where criteria C1 and C2 are also read. The reference is tuned on 2012 to 2018, so the models would
+have had an advantage over it on the season that judges them.
+
+All settings, of the reference and of the models, are now chosen on 2012 to 2018. 2019 only judges:
+C1, C2 and the choice of the model. It is not computed before then.
+
+The cost: ratings by terrain are tuned on seasons with more stages without a type, mostly 2012 to
+2014.
+
+Rejected: tuning on 2019 as planned and fitting theta on 2019 too. The two would compete on equal
+terms, but C1 and C2 would be read on the season that served to tune.
+
+## 2026-12-08: How a model may pass the synthetic peloton
+
+Completes "What the synthetic peloton checks", before any model is run on it.
+
+- The grid of settings is written before the first run.
+- The setting is chosen on the pelotons of seeds 100 to 104, never 0 to 4: the one whose lowest
+  Spearman correlation, over classes and seeds, is the highest.
+- The verdict is read on seeds 0 to 4 with that setting alone. A failure is recorded, and so is
+  every later attempt.
+- Decay for inactivity is off: the strengths of the peloton do not change.
+- No setting chosen on the peloton is used on real races.
+
+## 2026-12-08: Two things the data cannot undo
+
+- Disqualifications are retroactive. The results file was extracted in October 2021 and carries the
+  standings as amended since, so fields, ratings and outcomes use decisions taken after the date of
+  a race. Nothing can repair this from the file.
+- Stage types are read from revisions of Wikipedia pages written after the races. Before ratings by
+  terrain are built, 50 typed first-tier stages of 2015 to 2019, drawn at random with seed 0, are
+  compared with the last revision before the start of their edition. Revisions without a type for
+  the stage are counted apart. If more than 5% of the stages compared change class, the question
+  goes back to scoping.
