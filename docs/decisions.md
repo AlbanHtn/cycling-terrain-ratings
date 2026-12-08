@@ -460,3 +460,44 @@ Rejected:
 - Filling places from Wikipedia: it lists the first ten of 618 stages out of 2,206, and is the only
   outside check of the rule.
 - Leaving the gaps: the riders lost are mostly sprinters, who take the same places again.
+
+## 2026-12-08: Terrain classes
+
+Five classes: flat, hilly, mountain, individual time trial and cobbles. A class uses only what is
+known before the start, never a result.
+
+Stages:
+
+- the type of the stage list on Wikipedia;
+- without one, an individual time trial if `discipline` in the results file says so (24 stages);
+- otherwise no class: the stage updates the global rating only (439 of 2,206 stages).
+
+The type of the list wins over `discipline`, which labels some time trials as road races.
+
+One-day races take the class of `one_day_races.csv`, written by hand from what each course usually
+offers, with no standing looked up:
+
+| Class | What puts a race there |
+|---|---|
+| cobbles | Omloop Het Nieuwsblad, E3, Gent-Wevelgem, Dwars door Vlaanderen, the Tour of Flanders and Paris-Roubaix, where cobbled sectors or climbs usually shape the race |
+| mountain | Il Lombardia, for its long climbs |
+| hilly | climbs close enough to the finish, or hard enough, to be meant to decide the race |
+| flat | everything else, including races with some cobbles or climbs far from the finish (Kuurne-Brussels-Kuurne, Nokere Koerse, GP de Denain, RideLondon) |
+
+The border cases are judgement calls. A race keeps one class for all seasons, although courses do
+change (Gran Piemonte, Milano-Torino, GP de Denain). A race of the file that is not in the catalogue
+stops `make staging`.
+
+Cobbles are a class of their own. Without it these races would be mixed with sprints or with hilly
+races. The cost is thin data, 59 finishes in 2010 to 2020, at most 6 in a season. Because one-day
+races are in the group that decides nothing, criteria C1 to C4 can hardly tell whether this class
+helps. Cobbled stages of a stage race keep the type of their stage list.
+
+Rejected: cobbles as a mere attribute of a flat or hilly race, which version 1 of the model would
+not read.
+
+The types read from Wikipedia are published in `terrain/wikipedia_stage_types.csv`, under CC BY-SA,
+apart from the code. The catalogue is own work.
+
+Not done: checking on seasons up to 2018 that each class has winners of its own. The measure has to
+be written down first.
