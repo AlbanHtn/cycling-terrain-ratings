@@ -1245,3 +1245,21 @@ Limits now written down:
 - C5 is not passed at the setting used on real races. The gain shows that classes help to forecast,
   not that the deviations of a rider are well estimated: nothing is to be claimed about them without
   saying so.
+
+## 2026-12-08: How the types announced before the races are measured on 2012 to 2018
+
+Written before the old revisions of 2010 to 2018 are read in full.
+
+- Every stage of a dated edition of 2010 to 2018 that takes its class from a stage list is compared
+  with the revision of its page before the start. Classes from `discipline` or from the catalogue of
+  one-day races do not rest on a later page and stay.
+- The Elo by terrain keeps its setting and gets a beta of its own for each variant, on the stages
+  with an earlier stage of 2012 to 2018:
+  1. the types read today, as built;
+  2. the types read today, only where the old revision gives a type: the coverage of variant 3;
+  3. the types announced before the start, and no class where none was announced or a team time
+     trial was.
+- The gain of the ratings by terrain holds if variant 3 beats the global Elo by a difference whose
+  95% interval, resampling whole editions, excludes 0. Otherwise the question goes back to scoping.
+- Variant 2 against variant 3 is what the later edits are worth. It is reported and decides nothing
+  by itself.
