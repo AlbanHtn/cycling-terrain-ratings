@@ -125,7 +125,18 @@ def test_the_report_gives_the_reference_and_the_floor_next_to_the_settings():
     best = Setting(step=8, places=None, half_life=365)
     scores = {best: (4.0, 1.2), Setting(step=32, places=10): (4.5, 0.7)}
 
-    report = render({best: [0.99]}, [0.99], best, scores, reference=4.1, floor=5.0)
+    report = render(
+        {best: [0.99]}, [0.99], [0.91, 0.89, 0.88], best, scores, reference=4.1, floor=5.0
+    )
 
     assert "4.1000" in report and "5.0000" in report
     assert report.index("| every | 8 | 365 | 4.0000 |") < report.index("| 10 | 32 | none |")
+
+
+def test_the_report_says_what_the_peloton_gives_with_the_setting_used_on_races():
+    best = Setting(step=2, places=3, half_life=730)
+
+    report = render({best: [0.99]}, [0.99], [0.91, 0.89, 0.88], best, {best: (4.0, 1.2)}, 4.1, 5.0)
+
+    assert "0.9100, 0.8900, 0.8800" in report
+    assert "2 of 3 under 0.9" in report

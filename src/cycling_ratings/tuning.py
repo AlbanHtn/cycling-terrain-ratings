@@ -165,6 +165,7 @@ def _table(header: list[str], rows: list[list[str]]) -> str:
 def render(
     peloton: dict[Setting, list[float]],
     verdict: list[float],
+    used: list[float],
     best: Setting,
     scores: dict[Setting, tuple[float, float]],
     reference: float,
@@ -187,6 +188,11 @@ def render(
         f"With it, on seeds {RECOVERY_SEEDS.start} to {RECOVERY_SEEDS.stop - 1}, the lowest "
         f"correlation of each peloton is {', '.join(f'{value:.4f}' for value in verdict)} "
         f"({RECOVERY_THRESHOLD} asked).",
+        "That check hands the model the whole finishing order, and so does not cover the setting "
+        "chosen on real races below. With that setting the same pelotons give "
+        f"{', '.join(f'{value:.4f}' for value in used)}: "
+        f"{sum(value < RECOVERY_THRESHOLD for value in used)} of {len(used)} under "
+        f"{RECOVERY_THRESHOLD}.",
         "## Real races, 2012 to 2018",
         f"{len(scores)} settings, on the stages with an earlier stage. The best one reads "
         f"{places} places, with a step of {step} and a half-life of {half_life} days: log loss "
@@ -219,7 +225,14 @@ def main() -> None:
     best, scores = search(
         REAL_AXES, partial(score_on_races, tables, fitting=fitting, rankings=rankings)
     )
-    report = render(peloton, verdict, best, scores, *baselines(tables, fitting, rankings))
+    report = render(
+        peloton,
+        verdict,
+        lowest_recoveries(best, RECOVERY_SEEDS),
+        best,
+        scores,
+        *baselines(tables, fitting, rankings),
+    )
     REPORT_PATH.write_text(report, encoding="utf-8", newline="\n")
     print(f"{REPORT_PATH.as_posix()} written, best setting {best}")
     if best != SETTING:
