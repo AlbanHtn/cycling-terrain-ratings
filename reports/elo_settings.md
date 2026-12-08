@@ -8,30 +8,42 @@ Sources: UCI race results (Jesse Korf, CC BY 4.0) and English Wikipedia (CC BY-S
 
 With it, on seeds 0 to 4, the lowest correlation of each peloton is 0.9979, 0.9975, 0.9973, 0.9978, 0.9975 (0.9 asked).
 
+That check hands the model the whole finishing order, and so does not cover the setting chosen on real races below. With that setting the same pelotons give 0.9178, 0.8961, 0.8936, 0.8917, 0.8995: 4 of 5 under 0.9.
+
 ## Real races, 2012 to 2018
 
-100 settings, on the stages with an earlier stage. The best one reads 3 places, with a step of 2 and a half-life of 730 days: log loss of the winner 4.0528, beta 1.836. On the same finishes the reference has 4.0944 and the floor 5.0044. These figures are in sample, and the Elo is the best of all these settings: they do not say which of the Elo and the reference forecasts better.
+125 settings, on the stages with an earlier stage. The best one reads 3 places, with a step of 2 and a half-life of 730 days: log loss of the winner 4.0528, beta 1.836. On the same finishes the reference has 4.0944 and the floor 5.0044. These figures are in sample, and the Elo is the best of all these settings: they do not say which of the Elo and the reference forecasts better.
 
 | Places read | Step | Half-life, days | Log loss | Beta |
 | --- | --- | --- | --- | --- |
 | 3 | 2 | 730 | 4.0528 | 1.836 |
+| 3 | 8 | 1460 | 4.0557 | 1.270 |
+| 3 | 2 | 1460 | 4.0634 | 1.693 |
 | 3 | 8 | 730 | 4.0654 | 1.314 |
 | 3 | 2 | 365 | 4.0693 | 2.024 |
+| 10 | 8 | 1460 | 4.0740 | 1.320 |
 | 10 | 2 | 730 | 4.0833 | 1.731 |
+| 10 | 2 | 1460 | 4.0886 | 1.648 |
 | 10 | 8 | 730 | 4.0916 | 1.313 |
 | 10 | 2 | 365 | 4.0987 | 1.836 |
 | 3 | 8 | 365 | 4.0990 | 1.373 |
 | 3 | 0.5 | 730 | 4.1168 | 2.756 |
 | 3 | 0.5 | 365 | 4.1214 | 3.266 |
+| 3 | 32 | 1460 | 4.1221 | 0.935 |
+| 10 | 32 | 1460 | 4.1230 | 1.011 |
 | 10 | 8 | 365 | 4.1231 | 1.309 |
 | 3 | 2 | 180 | 4.1279 | 2.233 |
 | 10 | 0.5 | 365 | 4.1317 | 2.748 |
 | 10 | 0.5 | 730 | 4.1323 | 2.403 |
+| 1 | 8 | 1460 | 4.1337 | 1.325 |
 | 1 | 2 | 730 | 4.1340 | 2.089 |
+| 1 | 2 | 1460 | 4.1342 | 1.888 |
+| 3 | 0.5 | 1460 | 4.1377 | 2.415 |
 | 10 | 2 | 180 | 4.1401 | 1.953 |
 | 1 | 8 | 730 | 4.1487 | 1.410 |
 | 3 | 2 | none | 4.1495 | 1.520 |
 | 3 | 8 | none | 4.1506 | 1.217 |
+| 10 | 0.5 | 1460 | 4.1532 | 2.167 |
 | 3 | 32 | 730 | 4.1533 | 0.929 |
 | 10 | 32 | 730 | 4.1593 | 0.946 |
 | 3 | 8 | 180 | 4.1611 | 1.435 |
@@ -39,6 +51,8 @@ With it, on seeds 0 to 4, the lowest correlation of each peloton is 0.9979, 0.99
 | 10 | 0.5 | 180 | 4.1690 | 3.187 |
 | 1 | 2 | 365 | 4.1704 | 2.353 |
 | 3 | 0.5 | 180 | 4.1757 | 3.928 |
+| 20 | 2 | 1460 | 4.1765 | 1.676 |
+| 20 | 8 | 1460 | 4.1789 | 1.360 |
 | 20 | 2 | 730 | 4.1798 | 1.718 |
 | 3 | 32 | none | 4.1900 | 0.985 |
 | 10 | 8 | none | 4.1927 | 1.324 |
@@ -55,8 +69,13 @@ With it, on seeds 0 to 4, the lowest correlation of each peloton is 0.9979, 0.99
 | 1 | 0.5 | 730 | 4.2076 | 3.437 |
 | 20 | 0.5 | 730 | 4.2110 | 2.302 |
 | 20 | 0.5 | 365 | 4.2170 | 2.553 |
+| 1 | 32 | 1460 | 4.2185 | 0.939 |
+| 1 | 0.5 | 1460 | 4.2190 | 2.933 |
+| 20 | 0.5 | 1460 | 4.2234 | 2.123 |
 | 20 | 8 | 365 | 4.2291 | 1.278 |
+| 20 | 32 | 1460 | 4.2309 | 1.041 |
 | 1 | 0.5 | 365 | 4.2330 | 4.170 |
+| 3 | 128 | 1460 | 4.2331 | 0.584 |
 | 20 | 2 | 180 | 4.2369 | 1.819 |
 | 10 | 32 | 180 | 4.2392 | 0.865 |
 | 10 | 0.5 | none | 4.2426 | 1.883 |
@@ -84,26 +103,32 @@ With it, on seeds 0 to 4, the lowest correlation of each peloton is 0.9979, 0.99
 | 1 | 32 | 180 | 4.3638 | 1.130 |
 | 1 | 128 | none | 4.3853 | 0.547 |
 | 10 | 128 | none | 4.3878 | 0.769 |
+| 1 | 128 | 1460 | 4.4001 | 0.558 |
 | 3 | 128 | 180 | 4.4131 | 0.575 |
 | 1 | 128 | 730 | 4.4461 | 0.585 |
 | 1 | 128 | 365 | 4.4733 | 0.657 |
 | 1 | 128 | 180 | 4.5001 | 0.748 |
+| every | 32 | 1460 | 4.5680 | 1.036 |
 | every | 32 | 730 | 4.5698 | 0.986 |
 | every | 8 | 365 | 4.5730 | 1.132 |
 | every | 8 | 730 | 4.5750 | 1.157 |
 | every | 32 | 365 | 4.5760 | 0.939 |
 | every | 8 | 180 | 4.5766 | 1.106 |
+| every | 128 | 1460 | 4.5766 | 0.882 |
+| every | 8 | 1460 | 4.5821 | 1.177 |
 | every | 128 | 730 | 4.5852 | 0.822 |
 | every | 32 | 180 | 4.5861 | 0.900 |
 | every | 2 | 180 | 4.5920 | 1.413 |
 | every | 2 | 365 | 4.5933 | 1.382 |
 | every | 128 | 365 | 4.6003 | 0.766 |
 | every | 2 | 730 | 4.6006 | 1.353 |
+| every | 2 | 1460 | 4.6126 | 1.328 |
 | 10 | 128 | 365 | 4.6199 | 0.281 |
 | every | 128 | 180 | 4.6231 | 0.718 |
 | every | 0.5 | 180 | 4.6279 | 1.951 |
 | every | 0.5 | 365 | 4.6292 | 1.780 |
 | every | 0.5 | 730 | 4.6392 | 1.643 |
+| every | 0.5 | 1460 | 4.6547 | 1.544 |
 | 10 | 128 | 180 | 4.6595 | 0.288 |
 | 20 | 128 | 180 | 4.6934 | 0.210 |
 | 10 | 128 | 730 | 4.7378 | 0.200 |
@@ -112,5 +137,7 @@ With it, on seeds 0 to 4, the lowest correlation of each peloton is 0.9979, 0.99
 | every | 128 | none | 4.7446 | 1.076 |
 | every | 2 | none | 4.7465 | 1.205 |
 | every | 0.5 | none | 4.7537 | 1.343 |
+| 10 | 128 | 1460 | 4.7700 | 0.159 |
 | 20 | 128 | 365 | 4.8369 | 0.090 |
+| 20 | 128 | 1460 | 4.8602 | 0.081 |
 | 20 | 128 | 730 | 4.8690 | 0.072 |
