@@ -1158,3 +1158,37 @@ Where it comes from, by class, against the global Elo (log loss):
 
 For the top 10, the highest probabilities are too high: where the model says 0.7 or more, 69% make
 it.
+
+## 2026-12-08: What is fixed before 2019 is computed
+
+Written after a review of the Elo by terrain, before any forecast of 2019 and before the old
+revisions of its stage types are read.
+
+Reading C1 and C2, on the stages with an earlier stage of 2019:
+
+- A model beats another when the mean difference of the log loss of the winner is below 0. The
+  difference is published with its interval and called not distinguishable if that holds 0.
+- If C2 fails, the global Elo is retained and the ratings by terrain are dropped.
+- If C2 passes, the Elo by terrain is retained, whether or not C1 passes. If C1 fails, it is written
+  that it does not beat the reference.
+
+Stage types of 2019:
+
+- Every classed stage of 2019 with an earlier stage, in both tiers, is compared with the last
+  revision of its page before the start of its edition, as in "How the revisions are compared".
+  Only types are read.
+- A type is confirmed when that revision announces the same class. A class taken from the
+  `discipline` of the results file does not rest on a page and counts as confirmed.
+- C2 is decided on all the stages. The same difference is given on the stages with a confirmed type
+  alone, the history the models learn from being unchanged. If the two differences do not have the
+  same sign, the question goes back to scoping.
+
+Nothing may change once 2019 is read. A run stops if one of these differs:
+
+- the settings of the two Elos;
+- the numbers chosen on 2012 to 2018: theta of the reference 0.939 and 0.634, beta of the global
+  Elo 1.836 with 0.638 for the top 10, beta of the Elo by terrain 1.591 with 0.806;
+- the terrain class of any finish of an edition up to 2019, by a digest.
+
+The calibration slope, which C4 reads on 2021, is given with a 95% interval that resamples whole
+editions, 10,000 times with seed 0, for the reference and the models.
