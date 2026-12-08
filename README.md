@@ -43,3 +43,8 @@ be rebuilt.
 `data/staging/`, after checking them, and counts what they hold in `reports/staging_qc.md`. Stage
 finishes lack some rows in the results file: those that can be told are put back and marked, and
 that report says how many are not.
+
+Each finish also gets a terrain class (flat, hilly, mountain, individual time trial, cobbles), or
+none. Stages take the type their Wikipedia page announces; those types are published in
+`terrain/wikipedia_stage_types.csv` under [CC BY-SA 4.0](terrain/LICENSE.md). One-day races take the
+class of a catalogue written by hand, `src/cycling_ratings/one_day_races.csv`.
