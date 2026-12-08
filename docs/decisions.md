@@ -501,3 +501,63 @@ apart from the code. The catalogue is own work.
 
 Not done: checking on seasons up to 2018 that each class has winners of its own. The measure has to
 be written down first.
+
+## 2026-12-08: What the synthetic peloton checks
+
+Criterion C5, planned for this phase, asks two things of a peloton whose strengths are known: that
+the strengths are recovered (Spearman of 0.9 or more), and that simulated frequencies are within
+1 point of the analytic ones. Only the second can be checked now: recovering strengths takes a
+model, and the Elo and Plackett-Luce models come in the next two phases. C5 is therefore half met at
+the end of this phase. The other half is fixed below, before either model exists, and each model has
+to pass it before it reads real results.
+
+The engine (`simulate.py`):
+
+- Gumbel noise is added to the log strengths and the riders are sorted, which is an exact draw from
+  the Plackett-Luce model.
+- It takes log strengths. How a rating becomes one is left to the caller.
+- With uncertainty, each draw first takes the log strength of each rider from a normal of its own.
+  Correlations between riders are ignored.
+
+Simulated against analytic:
+
+- The reference is the exact probability of every rider at every place in a field of 14, and of each
+  rider winning a field of 176. Both must be within 1 point everywhere.
+- The test takes 200,000 draws, not the 10,000 of the simulator. At 10,000 the standard error
+  reaches 0.5 point, and a correct engine missed 1 point somewhere in the small field with 276 of
+  1,000 seeds. At 200,000 the worst of 20 seeds was 0.26 point.
+- With normal noise in place of Gumbel noise, both tests fail, by 8 and 21 points.
+- What the app shows will carry that error: up to about 1 point at 10,000 draws and 3 at 1,000
+  (two standard errors, probabilities near one half).
+
+The peloton (`synthetic.py`):
+
+- 200 riders and 600 finishes, each ranking its whole field of 150.
+- 180 flat, 240 hilly, 108 mountain, 54 time trial and 18 cobbled finishes, round figures close to
+  the shares of the classed finishes of 2012 to 2018.
+- The log strength of a rider on a class is an overall strength (standard deviation 1) plus a
+  deviation for the class (0.75), constant over time. Neither figure is estimated from real races.
+
+What a model has to do:
+
+- Its ratings on a class and the true strengths on that class have a Spearman correlation of 0.9 or
+  more over the 200 riders, for each of the five classes and each peloton of seeds 0 to 4.
+- It is given the whole finishing order. How many places it reads on real races is tuned on 2019
+  and not checked here.
+- A model without terrain is run on pelotons with no deviation by class, where every class has the
+  overall strength.
+
+On these pelotons the mean place per class, with no model, scores 0.95 to 1.00, so the results carry
+the signal. The overall strength alone scores 0.72 to 0.82 on a class, so a model that ignores
+terrain cannot pass. Since a mean place passes, the criterion catches a broken model or one that
+mixes the classes, not a wasteful one.
+
+Not checked: strengths that change over time (so no decay for inactivity), the uncertainty a model
+reports, rankings cut at the first places, finishes without a class, and fields shaped like real
+ones (starters are drawn at random and there are no teams).
+
+Rejected:
+
+- A static Plackett-Luce fit written for this test only: C5 would turn green on a model that is not
+  used.
+- Writing the Elo now: it is the work of the next phase.
