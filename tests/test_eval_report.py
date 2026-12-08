@@ -9,7 +9,7 @@ import pytest
 from cycling_ratings.eval_report import MODELS, check_replay, evaluate, read_tables, render
 from cycling_ratings.evaluate import top10_probabilities
 from cycling_ratings.forecasts import Tables, forecasts
-from cycling_ratings.ratings.elo import SETTING, Elo, Setting
+from cycling_ratings.ratings.elo import SETTING, TERRAIN_SETTING, Elo, Setting
 
 RIDERS = [f"r{number:02d}" for number in range(15)]
 
@@ -51,7 +51,10 @@ def make_tables(seasons=(2011, 2012)):
     return Tables(pl.DataFrame(races), pl.DataFrame(finishes), pl.DataFrame(results))
 
 
-WITH_ELO = MODELS | {"elo": partial(Elo, Setting(step=4))}
+WITH_ELO = MODELS | {
+    "elo": partial(Elo, Setting(step=4)),
+    "elo_terrain": partial(Elo, Setting(step=4, rho=1)),
+}
 
 
 @pytest.fixture(scope="module")
@@ -59,9 +62,10 @@ def evaluation():
     return evaluate(make_tables(), range(2012, 2013), models=WITH_ELO)
 
 
-def test_the_elo_scored_is_the_one_whose_setting_was_chosen():
-    assert list(MODELS) == ["reference", "elo", "floor"]
+def test_the_elos_scored_are_those_whose_settings_were_chosen():
+    assert list(MODELS) == ["reference", "elo", "elo_terrain", "floor"]
     assert MODELS["elo"]().setting == SETTING
+    assert MODELS["elo_terrain"]().setting == TERRAIN_SETTING
 
 
 def test_every_model_is_scored_on_the_same_finishes(evaluation):
@@ -69,13 +73,13 @@ def test_every_model_is_scored_on_the_same_finishes(evaluation):
         model: sorted(group["finish_id"]) for (model,), group in evaluation.scores.group_by("model")
     }
 
-    assert by_model["reference"] == by_model["floor"] == by_model["elo"]
+    assert by_model["reference"] == by_model["floor"] == by_model["elo"] == by_model["elo_terrain"]
     assert all(finish.startswith("2012") for finish in by_model["floor"])
     assert len(by_model["floor"]) == 18
 
 
 def test_a_fitted_model_has_two_numbers_and_the_floor_none(evaluation):
-    assert sorted(evaluation.numbers) == ["elo", "reference"]
+    assert sorted(evaluation.numbers) == ["elo", "elo_terrain", "reference"]
     assert all(scale > 0 for scale, _ in evaluation.numbers.values())
 
 
@@ -118,6 +122,13 @@ def test_the_report_gives_every_model_for_both_groups(evaluation):
     assert "no class" in report
 
 
+def test_the_report_sets_the_elo_by_terrain_against_the_global_one(evaluation):
+    report = render(evaluation, replayed=5)
+
+    assert report.count("| elo_terrain |") == 2
+    assert report.count("- elo_terrain minus elo: log loss") == 2
+
+
 def test_every_model_is_replayed_and_one_that_changes_stops_the_run():
     instances = count()
 
@@ -154,7 +165,7 @@ def test_a_finish_left_out_is_counted():
     )
 
     assert found.left_out == {("later_stage", "winner outside the field"): 1}
-    assert found.scores.height == 3 * 17
+    assert found.scores.height == 4 * 17
 
 
 def test_seasons_after_the_last_one_asked_are_never_read(tmp_path):

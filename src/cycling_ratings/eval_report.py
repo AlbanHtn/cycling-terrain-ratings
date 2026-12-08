@@ -18,7 +18,7 @@ from cycling_ratings.evaluate import (
     score,
 )
 from cycling_ratings.forecasts import Forecast, Model, Tables, forecasts, replay_differences
-from cycling_ratings.ratings.elo import SETTING, Elo
+from cycling_ratings.ratings.elo import SETTING, TERRAIN_SETTING, Elo
 from cycling_ratings.ratings.points import PointsRanking, Uniform
 from cycling_ratings.splits import SPLIT_SEASONS, load_seasons
 from cycling_ratings.staging.__main__ import TABLES_PATH
@@ -38,6 +38,7 @@ REFERENCE, FLOOR = "reference", "floor"
 MODELS: dict[str, Callable[[], Model]] = {
     REFERENCE: PointsRanking,
     "elo": partial(Elo, SETTING),
+    "elo_terrain": partial(Elo, TERRAIN_SETTING),
     FLOOR: Uniform,
 }
 BINS = (0.0, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0)
@@ -232,16 +233,21 @@ def _group(evaluation: Evaluation, group: str) -> list[str]:
     paired = scores.pivot(
         on="model", index=["finish_id", "edition_id"], values=["log_loss", "brier"]
     )
+    names = _names(evaluation)
+    pairs = [(model, REFERENCE) for model in names[1:]]
+    # the pair of criterion C2
+    if {"elo", "elo_terrain"} <= set(names):
+        pairs.append(("elo_terrain", "elo"))
     comparisons = []
-    for model in _names(evaluation)[1:]:
+    for model, against in pairs:
         differences = []
         for metric, name in (("log_loss", "log loss"), ("brier", "Brier")):
-            values = paired[f"{metric}_{model}"] - paired[f"{metric}_{REFERENCE}"]
+            values = paired[f"{metric}_{model}"] - paired[f"{metric}_{against}"]
             mean, low, high = bootstrap_difference(
                 values.to_numpy(), paired["edition_id"].to_list()
             )
             differences.append(f"{name} {mean:+.4f} (95% interval {low:+.4f} to {high:+.4f})")
-        comparisons.append(f"- {model} minus reference: {', '.join(differences)}.")
+        comparisons.append(f"- {model} minus {against}: {', '.join(differences)}.")
     return [f"## {GROUPS[group]}", _table(header, rows), "\n".join(comparisons)]
 
 
@@ -320,8 +326,9 @@ def render(evaluation: Evaluation, replayed: int) -> str:
         chosen.append("The figures of the fitted models are therefore in sample for them.")
     if "elo" in evaluation.numbers:
         chosen.append(
-            "The setting of the Elo is also the best of those of `reports/elo_settings.md` on "
-            "those seasons, which the reference has no match for."
+            "The setting of each Elo is also the best of those of `reports/elo_settings.md` or "
+            "`reports/elo_terrain_settings.md` on those seasons, which the reference has no match "
+            "for."
         )
     counts = []
     for group, title in GROUPS.items():
