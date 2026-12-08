@@ -96,8 +96,11 @@ def widen(axes: dict, best: Setting) -> dict | None:
         wider["step"] = (*axes["step"], best.step * 4)
     if best.places not in (None, 1) and best.places == min(filter(None, axes["places"])):
         wider["places"] = (1, *axes["places"])
-    if best.half_life is not None and best.half_life == min(filter(None, axes["half_life"])):
+    days = [half_life for half_life in axes["half_life"] if half_life]
+    if best.half_life == min(days):
         wider["half_life"] = (best.half_life // 2, *axes["half_life"])
+    elif best.half_life == max(days):
+        wider["half_life"] = (*days, best.half_life * 2, None)
     return None if wider == axes else wider
 
 

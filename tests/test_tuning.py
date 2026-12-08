@@ -74,7 +74,14 @@ def test_the_grid_of_real_races_has_every_product_of_the_one_written_down():
 
 def test_a_best_setting_inside_the_lists_or_at_a_natural_end_widens_nothing():
     assert widen(REAL_AXES, Setting(step=8, places=None, half_life=None)) is None
-    assert widen(REAL_AXES, Setting(step=8, places=20, half_life=730)) is None
+    assert widen(REAL_AXES, Setting(step=8, places=20, half_life=365)) is None
+
+
+def test_the_longest_half_life_is_doubled_although_no_half_life_follows_it():
+    wider = widen(REAL_AXES, Setting(step=8, places=20, half_life=730))
+
+    assert wider == REAL_AXES | {"half_life": (180, 365, 730, 1460, None)}
+    assert widen(wider, Setting(step=8, places=20, half_life=730)) is None
 
 
 def test_a_best_setting_at_the_end_of_a_list_adds_the_next_value():
