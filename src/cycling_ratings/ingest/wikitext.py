@@ -267,6 +267,41 @@ def stage_list(page: str) -> list[Stage]:
     return max(candidates, key=lambda found: (found[1], len(found[0])))[0]
 
 
+def announced_types(page: str) -> dict[str, str]:
+    """The type of each stage by its number, from a table with a type column. Winners are not
+    needed: a page written before a race has none."""
+    best: dict[str, str] = {}
+    for grid in tables(page):
+        found = _typed_table(grid)
+        if len(found) > len(best):
+            best = found
+    return best
+
+
+def _typed_table(grid: list[list[str]]) -> dict[str, str]:
+    for number, row in enumerate(grid):
+        header = [_plain(cell).lower() for cell in row]
+        types = [i for i, name in enumerate(header) if name in ("type", "stage type")]
+        stage = next(
+            (i for i, name in enumerate(header) if name.startswith("stage") and i not in types),
+            None,
+        )
+        if stage is None or not types:
+            continue
+        found: dict[str, str] = {}
+        for line in grid[number + 1 :]:
+            if len(line) <= max(stage, *types):
+                continue
+            label = stage_number(_plain(line[stage]))
+            terrain = _terrain([line[i] for i in types])
+            if _terrain(line) == "ttt":
+                terrain = "ttt"
+            if label and terrain:
+                found.setdefault(label, terrain)
+        return found
+    return {}
+
+
 def stage_number(label: str) -> str | None:
     """ "Stage 2a" and "2a" are 2a, a prologue is p."""
     if re.search(r"(?i)prologue|^p$", label.strip()):

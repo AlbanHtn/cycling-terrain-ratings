@@ -14,7 +14,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 API = "https://en.wikipedia.org/w/api.php"
@@ -226,3 +226,37 @@ def collect(
     _write_manifest(cache, manifest)
 
     return {title: _load(cache, manifest[title]) if manifest[title] else None for title in titles}
+
+
+def collect_before(
+    wanted: list[tuple[str, date]], client: Client, cache: Path = CACHE / "before_start"
+) -> dict[tuple[str, date], Page | None]:
+    """The last revision of each page written before a day, None where there is none."""
+    forbidden = [title for title, _ in wanted if season_of(title) not in SEASONS]
+    if forbidden:
+        raise ForbiddenTitleError(", ".join(forbidden))
+    cache.mkdir(parents=True, exist_ok=True)
+    manifest = _read_manifest(cache)
+    found = {}
+    for title, day in wanted:
+        key = f"{title}|{day.isoformat()}"
+        if key not in manifest:
+            params = {
+                "prop": "revisions",
+                "rvprop": "ids|timestamp|content",
+                "rvslots": "main",
+                "titles": title,
+                "rvstart": f"{day - timedelta(days=1)}T23:59:59Z",
+                "rvdir": "older",
+                "rvlimit": 1,
+            }
+            # the first answer only: following it would walk back through the whole history
+            answer = next(client.query(params))
+            revisions = answer["query"]["pages"][0].get("revisions", [])
+            manifest[key] = None
+            if revisions:
+                text = revisions[0]["slots"]["main"]["content"]
+                manifest[key] = _store(cache, Page(title, revisions[0]["revid"], text))
+            _write_manifest(cache, manifest)
+        found[title, day] = _load(cache, manifest[key]) if manifest[key] else None
+    return found
