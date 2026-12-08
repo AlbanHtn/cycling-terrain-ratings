@@ -935,6 +935,7 @@ in the fourth decimal.
 
 With that setting alone, the lowest correlation over the classes is 0.998, 0.997, 0.997, 0.998 and
 0.997 on seeds 0 to 4, against the 0.9 asked. C5 is met for the global Elo, at the first attempt.
+(Reading every place only: see "What a review of the global Elo settled".)
 
 This says that the update is not broken, and no more. Without terrain, 600 finishes ranking 150
 riders each leave little to get wrong, and a mean place would pass too. It says nothing about the
@@ -982,3 +983,31 @@ How far down the finish is read matters most. The best log loss with 1 place is 
 4.05, with 10 places 4.08, with 20 places 4.18, and with every place 4.57, worse than the reference.
 The synthetic peloton gives the model the whole order and so checks a rule that real races turn out
 not to use: there, every place carries the same strength.
+
+## 2026-12-08: What a review of the global Elo settled
+
+An independent reading found no leak. It found two statements that went further than the work.
+
+The half-life: "The grids of the global Elo" says it is doubled above 730 days. The code only
+halved it below 180, and the best setting had 730. The rule is now applied as written, which adds
+25 settings at 1,460 days, 125 in all. The setting chosen does not move. The best at 1,460 days
+(3 places, step 8) has a log loss of 4.0557, against 4.0528: the step and the half-life make up for
+each other and are not pinned down apart. The 100 settings in "What the global Elo scores on 2012
+to 2018" are those of the first search.
+
+C5: the peloton hands the model the whole finishing order, as written, and the model passes it
+that way. With the setting used on real races, which reads 3 places of 150, the lowest correlations
+on seeds 0 to 4 are 0.918, 0.896, 0.894, 0.892 and 0.899, four of them under 0.9. The model used on
+real races has not passed C5. Part of the gap is likely what 3 places leave to learn from, which
+was not measured apart.
+
+Also:
+
+- `v0` and `m` were merged after a diagnostic had shown the beta of the first
+  105 settings, not their log loss. The merge leaves every model as it was;
+- "a finish counts for `m` duels, however large the field" only holds when every place is read. A
+  rider behind the places read has that many duels, spread as thin as the others;
+- riders not classified are ignored, so a rider who gives up loses nothing. Not measured;
+- the stages of a race are dated at its end, so the decay of a later stage runs to that date, which
+  the calendar gives before the start. The first stage decays to the start.
+
