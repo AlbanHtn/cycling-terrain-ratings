@@ -3,9 +3,6 @@
 The definitions are in docs/decisions.md, "How A1, A2 and A8 are measured".
 """
 
-import re
-import unicodedata
-from datetime import date
 from pathlib import Path
 
 import polars as pl
@@ -13,14 +10,17 @@ import polars as pl
 from cycling_ratings.ingest.audit import race_kind
 from cycling_ratings.ingest.editions import (
     collect_pages,
+    edition_dates,
     edition_titles,
     read_titles,
+    season_dates,
     season_titles,
 )
 from cycling_ratings.ingest.scope import read_history
 from cycling_ratings.ingest.uci import RAW_PATH, SHA256, verify
 from cycling_ratings.ingest.wikipedia import SEASONS, Page
-from cycling_ratings.ingest.wikitext import infobox_dates, season_rows, stage_list
+from cycling_ratings.ingest.wikitext import stage_list
+from cycling_ratings.riders import names_match
 from cycling_ratings.stages import EDITION, identify_stages
 
 REPORT_PATH = Path("reports/calendar_audit.md")
@@ -30,18 +30,6 @@ LABELS = {
     "A2": "First-tier listed stages matched to an identified stage",
     "A8": "First-tier listed stages with a type",
 }
-UNFOLDED = str.maketrans({"ø": "o", "æ": "ae", "œ": "oe", "ß": "ss", "đ": "d", "ł": "l"})
-
-
-def _words(name: str) -> frozenset[str]:
-    decomposed = unicodedata.normalize("NFKD", name)
-    folded = "".join(c for c in decomposed if not unicodedata.combining(c)).lower()
-    return frozenset(re.findall(r"[^\W\d_]+", folded.translate(UNFOLDED)))
-
-
-def names_match(one: str, other: str) -> bool:
-    shorter, longer = sorted((_words(one), _words(other)), key=len)
-    return shorter == longer or (len(shorter) >= 2 and shorter <= longer)
 
 
 def match_count(listed: list[str], found: list[str]) -> int:
@@ -56,34 +44,6 @@ def match_count(listed: list[str], found: list[str]) -> int:
     return previous[-1]
 
 
-def _race_key(name: str) -> frozenset[str]:
-    return _words(re.sub(r"^\d{4}\s+", "", name))
-
-
-def _season_dates(pages: dict[str, Page | None]) -> dict[tuple[int, frozenset], tuple]:
-    """Start and end of each race linked by a season page, by year and name."""
-    found = {}
-    for title in season_titles():
-        page = pages.get(title)
-        for row in season_rows(page.text, title) if page else []:
-            for name in row.names:
-                found.setdefault((row.start.year, _race_key(name)), (row.start, row.end))
-    return found
-
-
-def _edition_dates(
-    candidates: list[Page], names: list[str], year: int, seasons: dict
-) -> tuple[date | None, date | None, str | None]:
-    for page in candidates:
-        span = infobox_dates(page.text, year)
-        if span and span[0].year == year:
-            return (*span, "edition page")
-    for name in names:
-        if span := seasons.get((year, _race_key(name))):
-            return (*span, "season page")
-    return None, None, None
-
-
 def measure(
     editions: pl.DataFrame,
     stages: pl.DataFrame,
@@ -92,7 +52,7 @@ def measure(
 ) -> pl.DataFrame:
     """One row per edition: its dates, and how many stages the file and Wikipedia show."""
     titles = edition_titles(editions, table)
-    seasons = _season_dates(pages)
+    seasons = season_dates(pages)
     winners = {
         key: group.sort("first_row")["winner"].to_list() for key, group in stages.group_by(EDITION)
     }
@@ -100,7 +60,7 @@ def measure(
     for edition in editions.sort(EDITION).to_dicts():
         year, competition = edition["year"], edition["competition"]
         candidates = [pages[title] for title in titles[year, competition] if pages.get(title)]
-        start, end, source = _edition_dates(
+        start, end, source = edition_dates(
             candidates, [competition, *table[competition]], year, seasons
         )
         listed = []

@@ -1,6 +1,8 @@
 """The race editions of the results file and the Wikipedia pages that describe them."""
 
 import csv
+import re
+from datetime import date
 from pathlib import Path
 
 import polars as pl
@@ -8,6 +10,8 @@ import polars as pl
 from cycling_ratings.ingest.scope import read_history
 from cycling_ratings.ingest.uci import RAW_PATH, SHA256, verify
 from cycling_ratings.ingest.wikipedia import SEASONS, Client, Page, collect, http_send
+from cycling_ratings.ingest.wikitext import infobox_dates, season_rows
+from cycling_ratings.riders import name_words
 
 TITLES_PATH = Path(__file__).with_name("race_titles.csv")
 PINS_PATH = Path(__file__).with_name("wikipedia_revisions.csv")
@@ -53,6 +57,34 @@ def season_titles() -> list[str]:
                 f"{year - 1}–{year % 100:02d} UCI {circuit} Tour",
             ]
     return titles
+
+
+def race_key(name: str) -> frozenset[str]:
+    return name_words(re.sub(r"^\d{4}\s+", "", name))
+
+
+def season_dates(pages: dict[str, Page | None]) -> dict[tuple[int, frozenset], tuple]:
+    """Start and end of each race linked by a season page, by year and name."""
+    found = {}
+    for title in season_titles():
+        page = pages.get(title)
+        for row in season_rows(page.text, title) if page else []:
+            for name in row.names:
+                found.setdefault((row.start.year, race_key(name)), (row.start, row.end))
+    return found
+
+
+def edition_dates(
+    candidates: list[Page], names: list[str], year: int, seasons: dict
+) -> tuple[date | None, date | None, str | None]:
+    for page in candidates:
+        span = infobox_dates(page.text, year)
+        if span and span[0].year == year:
+            return (*span, "edition page")
+    for name in names:
+        if span := seasons.get((year, race_key(name))):
+            return (*span, "season page")
+    return None, None, None
 
 
 def read_pins(path: Path = PINS_PATH) -> dict[str, int | None]:

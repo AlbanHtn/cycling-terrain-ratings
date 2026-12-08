@@ -6,27 +6,11 @@ import pytest
 from cycling_ratings.ingest.calendar_audit import (
     match_count,
     measure,
-    names_match,
     render,
     share,
     verdict,
 )
 from cycling_ratings.ingest.wikipedia import Page
-
-
-@pytest.mark.parametrize(
-    ("file_name", "page_name", "same"),
-    [
-        ("Alejandro VALVERDE BELMONTE", "Alejandro Valverde", True),
-        ("Simon Philip YATES", "Simon Yates", True),
-        ("Primoz ROGLIC", "Primož Roglič", True),
-        ("Michael MORKOV", "Michael Mørkøv", True),
-        ("Adam YATES", "Simon Yates", False),
-        ("Luis SANCHEZ", "Sánchez", False),
-    ],
-)
-def test_names_match_on_their_words(file_name, page_name, same):
-    assert names_match(file_name, page_name) is same
 
 
 def test_stages_are_matched_one_to_one_in_the_order_of_the_race():
