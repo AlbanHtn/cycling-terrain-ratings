@@ -27,3 +27,4 @@ ratings:
 
 eval:
 	uv run python -m cycling_ratings.eval_report
+	uv run python -m cycling_ratings.eval_2019
