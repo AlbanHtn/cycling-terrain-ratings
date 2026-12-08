@@ -65,8 +65,9 @@ class Evaluation:
     numbers: dict[str, tuple[float, float]]
     # one row per model and scored finish
     scores: pl.DataFrame
-    # (model, group): probability of the top 10, outcome and edition of every rider of every field
-    top10: dict[tuple[str, str], tuple[np.ndarray, np.ndarray, np.ndarray]]
+    # (model, group): probability of the top 10, outcome, edition and finish of every rider of
+    # every field
+    top10: dict[tuple[str, str], tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]]
     # (group, reason): finishes
     left_out: dict[tuple[str, str], int]
 
@@ -114,20 +115,27 @@ def evaluate(
     seasons: range,
     fitted_on: range = EVALUATED,
     models: dict[str, Callable[[], Model]] = MODELS,
+    numbers: dict[str, tuple[float, float]] | None = None,
 ) -> Evaluation:
+    """The numbers are fitted on `fitted_on` unless they are given."""
     wanted = wanted_finishes(tables, seasons)
-    fitting = wanted_finishes(tables, fitted_on)
+    fitting = [] if numbers else wanted_finishes(tables, fitted_on)
     rankings = rankings_of(tables, [*wanted, *fitting])
 
-    rows, top10, numbers, left_out = [], {}, {}, Counter()
+    given, numbers = numbers, {}
+    rows, top10, left_out = [], {}, Counter()
     for name, new_model in models.items():
         # unscaled: the strengths that theta or beta multiply
         unscaled = forecasts(tables, new_model, rankings)
         scale = top10_scale = 1.0
         if name != FLOOR:
-            scale, top10_scale, second = _fit(
-                name, [unscaled[finish] for finish in fitting], rankings
-            )
+            if given:
+                scale, second = given[name]
+                top10_scale = second if name == REFERENCE else scale * second
+            else:
+                scale, top10_scale, second = _fit(
+                    name, [unscaled[finish] for finish in fitting], rankings
+                )
             numbers[name] = (scale, second)
         for finish_id in wanted:
             if finish_id not in unscaled:
@@ -156,8 +164,9 @@ def evaluate(
                 }
             )
             editions = np.full(len(target.field), target.edition_id)
+            finishes = np.full(len(target.field), finish_id)
             top10.setdefault((name, target.group), []).append(
-                (result.top10, result.outcomes, editions)
+                (result.top10, result.outcomes, editions, finishes)
             )
     return Evaluation(
         seasons=seasons,
@@ -186,7 +195,7 @@ def check_replay(
             raise RuntimeError(f"forecasts of {name} that change on replay: {', '.join(different)}")
 
 
-def _table(header: list[str], rows: list[list[str]]) -> str:
+def markdown_table(header: list[str], rows: list[list[str]]) -> str:
     lines = [header, ["---"] * len(header), *rows]
     return "\n".join("| " + " | ".join(line) + " |" for line in lines)
 
@@ -201,12 +210,12 @@ def _names(evaluation: Evaluation) -> list[str]:
     return evaluation.scores["model"].unique(maintain_order=True).to_list()
 
 
-def _group(evaluation: Evaluation, group: str) -> list[str]:
+def group_section(evaluation: Evaluation, group: str) -> list[str]:
     scores = evaluation.scores.filter(pl.col("group") == group)
     rows = []
     for model in _names(evaluation):
         own = scores.filter(pl.col("model") == model)
-        probabilities, outcomes, editions = evaluation.top10[model, group]
+        probabilities, outcomes, editions, _ = evaluation.top10[model, group]
         # a floor in fields of one size has a single probability, and so no slope
         slope = (
             f"{calibration_slope(probabilities, outcomes):.2f}" if np.ptp(probabilities) else "-"
@@ -260,10 +269,10 @@ def _group(evaluation: Evaluation, group: str) -> list[str]:
             )
             differences.append(f"{name} {mean:+.4f} (95% interval {low:+.4f} to {high:+.4f})")
         comparisons.append(f"- {model} minus {against}: {', '.join(differences)}.")
-    return [f"## {GROUPS[group]}", _table(header, rows), "\n".join(comparisons)]
+    return [f"## {GROUPS[group]}", markdown_table(header, rows), "\n".join(comparisons)]
 
 
-def _by_class(evaluation: Evaluation) -> str:
+def class_table(evaluation: Evaluation) -> str:
     names = _names(evaluation)
     fitted = [name for name in names if name != FLOOR]
     rows = []
@@ -293,13 +302,13 @@ def _by_class(evaluation: Evaluation) -> str:
         *(f"Brier, {name}" for name in names),
         *(f"Spearman, {name}" for name in fitted),
     ]
-    return _table(header, rows)
+    return markdown_table(header, rows)
 
 
-def _calibration(evaluation: Evaluation, model: str) -> str:
+def calibration_table(evaluation: Evaluation, model: str) -> str:
     rows = []
     for group, title in GROUPS.items():
-        probabilities, outcomes, _ = evaluation.top10[model, group]
+        probabilities, outcomes, *_ = evaluation.top10[model, group]
         bins = np.digitize(probabilities, BINS[1:-1])
         for index in range(len(BINS) - 1):
             inside = bins == index
@@ -313,11 +322,12 @@ def _calibration(evaluation: Evaluation, model: str) -> str:
                         f"{outcomes[inside].mean():.3f}",
                     ]
                 )
-    return _table(["Group", "Probability", "Riders", "Mean probability", "Share observed"], rows)
+    return markdown_table(
+        ["Group", "Probability", "Riders", "Mean probability", "Share observed"], rows
+    )
 
 
-def render(evaluation: Evaluation, replayed: int) -> str:
-    seasons = f"{evaluation.seasons.start} to {evaluation.seasons.stop - 1}"
+def numbers_text(evaluation: Evaluation) -> str:
     fitted_on = evaluation.fitted_on
     theta, theta_top10 = evaluation.numbers[REFERENCE]
     chosen = [
@@ -342,6 +352,10 @@ def render(evaluation: Evaluation, replayed: int) -> str:
             "`reports/elo_terrain_settings.md` on those seasons, which the reference has no match "
             "for."
         )
+    return " ".join(chosen)
+
+
+def finish_counts(evaluation: Evaluation) -> str:
     counts = []
     for group, title in GROUPS.items():
         scored = evaluation.scores.filter(
@@ -350,21 +364,29 @@ def render(evaluation: Evaluation, replayed: int) -> str:
         outside = evaluation.left_out.get((group, "winner outside the field"), 0)
         twice = evaluation.left_out.get((group, "two winners"), 0)
         counts.append([title, str(scored), str(outside), str(twice)])
+    return markdown_table(["Group", "Scored", "Winner outside the field", "Two winners"], counts)
+
+
+def render(evaluation: Evaluation, replayed: int) -> str:
+    seasons = f"{evaluation.seasons.start} to {evaluation.seasons.stop - 1}"
     calibrations = []
     for name in evaluation.numbers:
-        calibrations += [f"## Calibration of the top 10, {name}", _calibration(evaluation, name)]
+        calibrations += [
+            f"## Calibration of the top 10, {name}",
+            calibration_table(evaluation, name),
+        ]
     parts = [
         f"# Forecasts of {seasons}",
         "Sources: UCI race results (Jesse Korf, CC BY 4.0) and English Wikipedia (CC BY-SA 4.0). "
         'The rules are in `docs/decisions.md`, "How forecasts are evaluated". Written by '
         "`make eval`.",
-        " ".join(chosen) + " Lower is better for the log loss and the Brier score.",
+        numbers_text(evaluation) + " Lower is better for the log loss and the Brier score.",
         "## Finishes",
-        _table(["Group", "Scored", "Winner outside the field", "Two winners"], counts),
-        *_group(evaluation, "later_stage"),
-        *_group(evaluation, "conditional"),
+        finish_counts(evaluation),
+        *group_section(evaluation, "later_stage"),
+        *group_section(evaluation, "conditional"),
         "## By terrain class",
-        _by_class(evaluation),
+        class_table(evaluation),
         *calibrations,
         "## Replay",
         f"{replayed} finishes drawn at random were forecast again from tables cut down to what was "
