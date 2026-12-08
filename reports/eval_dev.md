@@ -1,8 +1,8 @@
-# Reference and floor, 2012 to 2018
+# Forecasts of 2012 to 2018
 
 Sources: UCI race results (Jesse Korf, CC BY 4.0) and English Wikipedia (CC BY-SA 4.0). The rules are in `docs/decisions.md`, "How forecasts are evaluated". Written by `make eval`.
 
-The reference is a points ranking over 12 months. Its theta is 0.939 for the winner and 0.634 for the top 10, both chosen on the stages with an earlier stage of 2012 to 2018. The figures of the reference are therefore in sample for these two numbers. Lower is better for the log loss and the Brier score.
+The reference is a points ranking over 12 months. Its theta is 0.939 for the winner and 0.634 for the top 10. All these numbers are chosen on the stages with an earlier stage of 2012 to 2018. The figures of the fitted models are therefore in sample for them. Lower is better for the log loss and the Brier score.
 
 ## Finishes
 
@@ -18,7 +18,7 @@ The reference is a points ranking over 12 months. Its theta is 0.939 for the win
 | reference | 1265 | 4.0944 | 0.0575 | 0.319 | 0 | 1.17 | 0.0660 | 0.0647 |
 | floor | 1265 | 5.0044 | 0.0623 | - | 1265 | 0.98 | 0.0660 | 0.0647 |
 
-Floor minus reference: log loss +0.9100 (95% interval +0.8287 to +0.9947), Brier +0.0048 (95% interval +0.0044 to +0.0053).
+- floor minus reference: log loss +0.9100 (95% interval +0.8287 to +0.9947), Brier +0.0048 (95% interval +0.0044 to +0.0053).
 
 ## One-day races and first stages
 
@@ -27,7 +27,7 @@ Floor minus reference: log loss +0.9100 (95% interval +0.8287 to +0.9947), Brier
 | reference | 437 | 3.7334 | 0.0699 | 0.357 | 0 | 1.27 | 0.0781 | 0.0778 |
 | floor | 437 | 4.8021 | 0.0784 | - | 437 | 1.01 | 0.0781 | 0.0778 |
 
-Floor minus reference: log loss +1.0687 (95% interval +0.9481 to +1.1883), Brier +0.0085 (95% interval +0.0077 to +0.0094).
+- floor minus reference: log loss +1.0687 (95% interval +0.9481 to +1.1883), Brier +0.0085 (95% interval +0.0077 to +0.0094).
 
 ## By terrain class
 
@@ -45,7 +45,7 @@ Floor minus reference: log loss +1.0687 (95% interval +0.9481 to +1.1883), Brier
 | One-day races and first stages | itt | 30 | 4.4077 | 5.0744 | 0.0567 | 0.0589 | 0.202 |
 | One-day races and first stages | no class | 44 | 4.2692 | 4.9012 | 0.0648 | 0.0689 | 0.246 |
 
-## Calibration of the reference, top 10
+## Calibration of the top 10, reference
 
 | Group | Probability | Riders | Mean probability | Share observed |
 | --- | --- | --- | --- | --- |
@@ -67,4 +67,4 @@ Floor minus reference: log loss +1.0687 (95% interval +0.9481 to +1.1883), Brier
 
 ## Replay
 
-50 finishes drawn at random were forecast again from tables cut down to what was known before their start: the strengths of the reference are the same to the last bit.
+50 finishes drawn at random were forecast again from tables cut down to what was known before their start: the strengths of every model are the same to the last bit.

@@ -1,6 +1,7 @@
-"""`make eval`: scores the reference and the floor on the development seasons."""
+"""`make eval`: scores the models on the development seasons."""
 
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -12,10 +13,10 @@ from cycling_ratings.evaluate import (
     calibration_slope,
     fit_scale,
     fit_top10_scale,
+    fitting_sample,
     score,
-    top10_outcomes,
 )
-from cycling_ratings.forecasts import Forecast, Tables, forecasts, replay_differences
+from cycling_ratings.forecasts import Forecast, Model, Tables, forecasts, replay_differences
 from cycling_ratings.ratings.points import PointsRanking, Uniform
 from cycling_ratings.splits import SPLIT_SEASONS, load_seasons
 from cycling_ratings.staging.__main__ import TABLES_PATH
@@ -30,7 +31,9 @@ GROUPS = {
     "later_stage": "Stages with an earlier stage",
     "conditional": "One-day races and first stages",
 }
-MODELS = ("reference", "floor")
+REFERENCE, FLOOR = "reference", "floor"
+# every model that is scored; the reference first and the floor last
+MODELS: dict[str, Callable[[], Model]] = {REFERENCE: PointsRanking, FLOOR: Uniform}
 BINS = (0.0, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0)
 SCORES = {
     "model": pl.String,
@@ -47,10 +50,10 @@ SCORES = {
 @dataclass(frozen=True)
 class Evaluation:
     seasons: range
-    # the seasons both thetas are chosen on
+    # the seasons the numbers of the models are chosen on
     fitted_on: range
-    theta: float
-    theta_top10: float
+    # model: theta and the theta of the top 10 for the reference, beta and its multiple for others
+    numbers: dict[str, tuple[float, float]]
     # one row per model and scored finish
     scores: pl.DataFrame
     # (model, group): probability of the top 10 and outcome of every rider of every field
@@ -75,58 +78,65 @@ def wanted_finishes(tables: Tables, seasons: range) -> list[str]:
     return sorted(tables.finishes.join(races, on="edition_id", how="semi")["finish_id"])
 
 
-def _fit_thetas(found: list[Forecast], rankings: dict[str, list]) -> tuple[float, float]:
-    """Theta for the winner and theta for the top 10, from the same finishes."""
-    scores, winners, outcomes, finish_ids = [], [], [], []
-    for forecast in found:
-        finish_id = forecast.target.finish_id
-        first = [rider for rider, rank in rankings[finish_id] if rank == 1]
-        field = forecast.target.field
-        if forecast.target.group == "later_stage" and len(first) == 1 and first[0] in field:
-            scores.append(forecast.log_strengths)
-            winners.append(field.index(first[0]))
-            outcomes.append(top10_outcomes(field, rankings[finish_id]))
-            finish_ids.append(finish_id)
-    return fit_scale(scores, winners), fit_top10_scale(scores, outcomes, finish_ids)
-
-
-def evaluate(tables: Tables, seasons: range, fitted_on: range = EVALUATED) -> Evaluation:
-    wanted = wanted_finishes(tables, seasons)
-    fitting = wanted_finishes(tables, fitted_on)
-    rankings = {finish_id: [] for finish_id in (*wanted, *fitting)}
+def rankings_of(tables: Tables, finish_ids: list[str]) -> dict[str, list[tuple[str, int]]]:
+    rankings = {finish_id: [] for finish_id in finish_ids}
     for finish_id, rider, rank in tables.results.select(
         "finish_id", "rider_id", "rank"
     ).iter_rows():
         if finish_id in rankings:
             rankings[finish_id].append((rider, rank))
+    return rankings
 
-    # with theta at 1 the strengths are the scores that theta multiplies
-    unscaled = forecasts(tables, PointsRanking, rankings)
-    theta, theta_top10 = _fit_thetas([unscaled[finish] for finish in fitting], rankings)
-    models = {
-        "reference": {
-            finish_id: Forecast(found.target, theta * found.log_strengths)
-            for finish_id, found in unscaled.items()
-            if finish_id in set(wanted)
-        },
-        "floor": forecasts(tables, Uniform, wanted),
-    }
 
-    rows, top10, left_out = [], {}, Counter()
-    for model, found in models.items():
-        for finish_id, forecast in found.items():
-            target = forecast.target
-            own = None
-            if model == "reference":
-                own = theta_top10 * unscaled[finish_id].log_strengths
-            result = score(forecast, rankings[finish_id], own)
+def _fit(name: str, found: list[Forecast], rankings: dict) -> tuple[float, float, float]:
+    """The factor of the strengths for the winner, the one for the top 10, and the second number.
+
+    The second number of the reference is a theta of its own; that of a model multiplies beta.
+    """
+    scores, winners, outcomes, finish_ids = fitting_sample(found, rankings)
+    scale = fit_scale(scores, winners)
+    unit = 1.0 if name == REFERENCE else scale
+    second = fit_top10_scale([unit * values for values in scores], outcomes, finish_ids)
+    return scale, unit * second, second
+
+
+def evaluate(
+    tables: Tables,
+    seasons: range,
+    fitted_on: range = EVALUATED,
+    models: dict[str, Callable[[], Model]] = MODELS,
+) -> Evaluation:
+    wanted = wanted_finishes(tables, seasons)
+    fitting = wanted_finishes(tables, fitted_on)
+    rankings = rankings_of(tables, [*wanted, *fitting])
+
+    rows, top10, numbers, left_out = [], {}, {}, Counter()
+    for name, new_model in models.items():
+        # unscaled: the strengths that theta or beta multiply
+        unscaled = forecasts(tables, new_model, rankings)
+        scale = top10_scale = 1.0
+        if name != FLOOR:
+            scale, top10_scale, second = _fit(
+                name, [unscaled[finish] for finish in fitting], rankings
+            )
+            numbers[name] = (scale, second)
+        for finish_id in wanted:
+            if finish_id not in unscaled:
+                continue
+            found = unscaled[finish_id]
+            target = found.target
+            result = score(
+                Forecast(target, scale * found.log_strengths),
+                rankings[finish_id],
+                top10_scale * found.log_strengths,
+            )
             if result.left_out:
-                if model == MODELS[0]:
+                if name == REFERENCE:
                     left_out[target.group, result.left_out] += 1
                 continue
             rows.append(
                 {
-                    "model": model,
+                    "model": name,
                     "group": target.group,
                     "finish_id": finish_id,
                     "edition_id": target.edition_id,
@@ -136,12 +146,11 @@ def evaluate(tables: Tables, seasons: range, fitted_on: range = EVALUATED) -> Ev
                     "spearman": result.spearman,
                 }
             )
-            top10.setdefault((model, target.group), []).append((result.top10, result.outcomes))
+            top10.setdefault((name, target.group), []).append((result.top10, result.outcomes))
     return Evaluation(
         seasons=seasons,
         fitted_on=fitted_on,
-        theta=theta,
-        theta_top10=theta_top10,
+        numbers=numbers,
         scores=pl.DataFrame(rows, schema=SCORES),
         top10={
             key: tuple(np.concatenate(arrays) for arrays in zip(*pairs, strict=True))
@@ -151,8 +160,18 @@ def evaluate(tables: Tables, seasons: range, fitted_on: range = EVALUATED) -> Ev
     )
 
 
-def _reference(tables: Tables, finish_ids: list[str]) -> dict[str, Forecast]:
-    return forecasts(tables, PointsRanking, finish_ids)
+def check_replay(
+    tables: Tables, models: dict[str, Callable[[], Model]], finish_ids: list[str]
+) -> None:
+    """Stops when a model forecasts differently once everything unknown at the time is removed."""
+    for name, new_model in models.items():
+
+        def run(tables, wanted, new_model=new_model):
+            return forecasts(tables, new_model, wanted)
+
+        different = replay_differences(tables, run, finish_ids)
+        if different:
+            raise RuntimeError(f"forecasts of {name} that change on replay: {', '.join(different)}")
 
 
 def _table(header: list[str], rows: list[list[str]]) -> str:
@@ -165,10 +184,15 @@ def _mean(values: pl.Series, digits: int = 4) -> str:
     return "-" if mean is None else f"{mean:.{digits}f}"
 
 
+def _names(evaluation: Evaluation) -> list[str]:
+    """The models scored, in the order they were given: the reference first."""
+    return evaluation.scores["model"].unique(maintain_order=True).to_list()
+
+
 def _group(evaluation: Evaluation, group: str) -> list[str]:
     scores = evaluation.scores.filter(pl.col("group") == group)
     rows = []
-    for model in MODELS:
+    for model in _names(evaluation):
         own = scores.filter(pl.col("model") == model)
         probabilities, outcomes = evaluation.top10[model, group]
         # a floor in fields of one size has a single probability, and so no slope
@@ -202,19 +226,22 @@ def _group(evaluation: Evaluation, group: str) -> list[str]:
     paired = scores.pivot(
         on="model", index=["finish_id", "edition_id"], values=["log_loss", "brier"]
     )
-    differences = []
-    for metric, name in (("log_loss", "log loss"), ("brier", "Brier")):
-        values = paired[f"{metric}_floor"] - paired[f"{metric}_reference"]
-        mean, low, high = bootstrap_difference(values.to_numpy(), paired["edition_id"].to_list())
-        differences.append(f"{name} {mean:+.4f} (95% interval {low:+.4f} to {high:+.4f})")
-    return [
-        f"## {GROUPS[group]}",
-        _table(header, rows),
-        f"Floor minus reference: {', '.join(differences)}.",
-    ]
+    comparisons = []
+    for model in _names(evaluation)[1:]:
+        differences = []
+        for metric, name in (("log_loss", "log loss"), ("brier", "Brier")):
+            values = paired[f"{metric}_{model}"] - paired[f"{metric}_{REFERENCE}"]
+            mean, low, high = bootstrap_difference(
+                values.to_numpy(), paired["edition_id"].to_list()
+            )
+            differences.append(f"{name} {mean:+.4f} (95% interval {low:+.4f} to {high:+.4f})")
+        comparisons.append(f"- {model} minus reference: {', '.join(differences)}.")
+    return [f"## {GROUPS[group]}", _table(header, rows), "\n".join(comparisons)]
 
 
 def _by_class(evaluation: Evaluation) -> str:
+    names = _names(evaluation)
+    fitted = [name for name in names if name != FLOOR]
     rows = []
     for group, title in GROUPS.items():
         for terrain in (*CLASSES, None):
@@ -223,36 +250,32 @@ def _by_class(evaluation: Evaluation) -> str:
             )
             if own.is_empty():
                 continue
-            reference, floor = (own.filter(pl.col("model") == model) for model in MODELS)
+            by_model = {name: own.filter(pl.col("model") == name) for name in names}
             rows.append(
                 [
                     title,
                     terrain or "no class",
-                    str(reference.height),
-                    _mean(reference["log_loss"]),
-                    _mean(floor["log_loss"]),
-                    _mean(reference["brier"]),
-                    _mean(floor["brier"]),
-                    _mean(reference["spearman"], 3),
+                    str(by_model[REFERENCE].height),
+                    *(_mean(by_model[name]["log_loss"]) for name in names),
+                    *(_mean(by_model[name]["brier"]) for name in names),
+                    *(_mean(by_model[name]["spearman"], 3) for name in fitted),
                 ]
             )
     header = [
         "Group",
         "Class",
         "Finishes",
-        "Log loss, reference",
-        "Log loss, floor",
-        "Brier, reference",
-        "Brier, floor",
-        "Spearman, reference",
+        *(f"Log loss, {name}" for name in names),
+        *(f"Brier, {name}" for name in names),
+        *(f"Spearman, {name}" for name in fitted),
     ]
     return _table(header, rows)
 
 
-def _calibration(evaluation: Evaluation) -> str:
+def _calibration(evaluation: Evaluation, model: str) -> str:
     rows = []
     for group, title in GROUPS.items():
-        probabilities, outcomes = evaluation.top10["reference", group]
+        probabilities, outcomes = evaluation.top10[model, group]
         bins = np.digitize(probabilities, BINS[1:-1])
         for index in range(len(BINS) - 1):
             inside = bins == index
@@ -272,38 +295,55 @@ def _calibration(evaluation: Evaluation) -> str:
 def render(evaluation: Evaluation, replayed: int) -> str:
     seasons = f"{evaluation.seasons.start} to {evaluation.seasons.stop - 1}"
     fitted_on = evaluation.fitted_on
-    chosen = (
-        f"The reference is a points ranking over 12 months. Its theta is {evaluation.theta:.3f} "
-        f"for the winner and {evaluation.theta_top10:.3f} for the top 10, both chosen on the "
-        f"stages with an earlier stage of {fitted_on.start} to {fitted_on.stop - 1}."
+    theta, theta_top10 = evaluation.numbers[REFERENCE]
+    chosen = [
+        f"The reference is a points ranking over 12 months. Its theta is {theta:.3f} for the "
+        f"winner and {theta_top10:.3f} for the top 10."
+    ]
+    for name, (beta, multiple) in evaluation.numbers.items():
+        if name != REFERENCE:
+            chosen.append(
+                f"The beta of {name} is {beta:.3f}, and for the top 10 it is multiplied by "
+                f"{multiple:.3f}."
+            )
+    chosen.append(
+        "All these numbers are chosen on the stages with an earlier stage of "
+        f"{fitted_on.start} to {fitted_on.stop - 1}."
     )
     if set(evaluation.seasons) <= set(fitted_on):
-        chosen += " The figures of the reference are therefore in sample for these two numbers."
+        chosen.append("The figures of the fitted models are therefore in sample for them.")
+    if "elo" in evaluation.numbers:
+        chosen.append(
+            "The setting of the Elo is also the best of those of `reports/elo_settings.md` on "
+            "those seasons, which the reference has no match for."
+        )
     counts = []
     for group, title in GROUPS.items():
         scored = evaluation.scores.filter(
-            (pl.col("group") == group) & (pl.col("model") == MODELS[0])
+            (pl.col("group") == group) & (pl.col("model") == REFERENCE)
         ).height
         outside = evaluation.left_out.get((group, "winner outside the field"), 0)
         twice = evaluation.left_out.get((group, "two winners"), 0)
         counts.append([title, str(scored), str(outside), str(twice)])
+    calibrations = []
+    for name in evaluation.numbers:
+        calibrations += [f"## Calibration of the top 10, {name}", _calibration(evaluation, name)]
     parts = [
-        f"# Reference and floor, {seasons}",
+        f"# Forecasts of {seasons}",
         "Sources: UCI race results (Jesse Korf, CC BY 4.0) and English Wikipedia (CC BY-SA 4.0). "
         'The rules are in `docs/decisions.md`, "How forecasts are evaluated". Written by '
         "`make eval`.",
-        chosen + " Lower is better for the log loss and the Brier score.",
+        " ".join(chosen) + " Lower is better for the log loss and the Brier score.",
         "## Finishes",
         _table(["Group", "Scored", "Winner outside the field", "Two winners"], counts),
         *_group(evaluation, "later_stage"),
         *_group(evaluation, "conditional"),
         "## By terrain class",
         _by_class(evaluation),
-        "## Calibration of the reference, top 10",
-        _calibration(evaluation),
+        *calibrations,
         "## Replay",
         f"{replayed} finishes drawn at random were forecast again from tables cut down to what was "
-        "known before their start: the strengths of the reference are the same to the last bit.",
+        "known before their start: the strengths of every model are the same to the last bit.",
     ]
     return "\n\n".join(parts) + "\n"
 
@@ -312,9 +352,7 @@ def main() -> None:
     tables = read_tables(TABLES_PATH, EVALUATED.stop - 1)
     wanted = wanted_finishes(tables, EVALUATED)
     sample = sorted(np.random.default_rng(0).choice(wanted, REPLAYED, replace=False).tolist())
-    different = replay_differences(tables, _reference, sample)
-    if different:
-        raise RuntimeError(f"forecasts that change on replay: {', '.join(different)}")
+    check_replay(tables, MODELS, sample)
     report = render(evaluate(tables, EVALUATED), len(sample))
     REPORT_PATH.write_text(report, encoding="utf-8", newline="\n")
     print(f"{REPORT_PATH.as_posix()} written")

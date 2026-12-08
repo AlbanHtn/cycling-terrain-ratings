@@ -1,11 +1,15 @@
 from datetime import date, timedelta
+from functools import partial
+from itertools import count
 
 import numpy as np
 import polars as pl
 import pytest
 
-from cycling_ratings.eval_report import evaluate, read_tables, render
-from cycling_ratings.forecasts import Tables
+from cycling_ratings.eval_report import MODELS, check_replay, evaluate, read_tables, render
+from cycling_ratings.evaluate import top10_probabilities
+from cycling_ratings.forecasts import Tables, forecasts
+from cycling_ratings.ratings.elo import Elo, Setting
 
 RIDERS = [f"r{number:02d}" for number in range(15)]
 
@@ -47,43 +51,90 @@ def make_tables(seasons=(2011, 2012)):
     return Tables(pl.DataFrame(races), pl.DataFrame(finishes), pl.DataFrame(results))
 
 
+WITH_ELO = MODELS | {"elo": partial(Elo, Setting(v0=1, m=4))}
+
+
 @pytest.fixture(scope="module")
 def evaluation():
-    return evaluate(make_tables(), range(2012, 2013))
+    return evaluate(make_tables(), range(2012, 2013), models=WITH_ELO)
 
 
-def test_the_reference_and_the_floor_are_scored_on_the_same_finishes(evaluation):
+def test_every_model_is_scored_on_the_same_finishes(evaluation):
     by_model = {
         model: sorted(group["finish_id"]) for (model,), group in evaluation.scores.group_by("model")
     }
 
-    assert by_model["reference"] == by_model["floor"]
+    assert by_model["reference"] == by_model["floor"] == by_model["elo"]
     assert all(finish.startswith("2012") for finish in by_model["floor"])
     assert len(by_model["floor"]) == 18
 
 
-def test_theta_favours_the_riders_with_more_points(evaluation):
-    assert evaluation.theta > 0
+def test_a_fitted_model_has_two_numbers_and_the_floor_none(evaluation):
+    assert sorted(evaluation.numbers) == ["elo", "reference"]
+    assert all(scale > 0 for scale, _ in evaluation.numbers.values())
 
 
-def test_both_thetas_come_from_the_development_seasons_whatever_is_scored(evaluation):
+def test_the_top10_of_a_model_uses_the_second_number_times_beta(evaluation):
+    tables, finish = make_tables(), "2012-race-1-02"
+    beta, multiple = evaluation.numbers["elo"]
+    found = forecasts(tables, WITH_ELO["elo"], [finish])[finish]
+    placed = tables.results.filter((pl.col("finish_id") == finish) & (pl.col("rank") <= 10))
+    made = np.isin(found.target.field, placed["rider_id"])
+
+    expected = np.mean(
+        (top10_probabilities(multiple * beta * found.log_strengths, finish) - made) ** 2
+    )
+
+    scored = evaluation.scores.filter((pl.col("model") == "elo") & (pl.col("finish_id") == finish))
+    assert 0.1 < multiple < 1.5
+    assert scored["brier"].item() == pytest.approx(expected)
+
+
+def test_the_numbers_come_from_the_development_seasons_whatever_is_scored(evaluation):
     tables = make_tables(seasons=(2011, 2012, 2019))
 
-    later = evaluate(tables, range(2019, 2020))
+    later = evaluate(tables, range(2019, 2020), models=WITH_ELO)
 
-    assert (later.theta, later.theta_top10) == (evaluation.theta, evaluation.theta_top10)
+    assert later.numbers == evaluation.numbers
     assert all(finish.startswith("2019") for finish in later.scores["finish_id"])
     assert "in sample" not in render(later, replayed=5)
     assert "in sample" in render(evaluation, replayed=5)
 
 
-def test_the_report_gives_both_models_for_both_groups(evaluation):
+def test_the_report_gives_every_model_for_both_groups(evaluation):
     report = render(evaluation, replayed=5)
 
     assert "## Stages with an earlier stage" in report
     assert "## One-day races and first stages" in report
     assert report.count("| reference |") == report.count("| floor |") == 2
+    assert report.count("| elo |") == 2
+    assert report.count("elo minus reference") == 2
+    assert "## Calibration of the top 10, elo" in report
     assert "no class" in report
+
+
+def test_every_model_is_replayed_and_one_that_changes_stops_the_run():
+    instances = count()
+
+    class Drifting:
+        def __init__(self):
+            self.number = next(instances)
+
+        def copy(self):
+            return self
+
+        def update(self, finish):
+            pass
+
+        def log_strengths(self, field, terrain, start):
+            return np.arange(len(field)) * float(self.number)
+
+    tables = make_tables()
+    sample = ["2012-race-1-02"]
+
+    check_replay(tables, WITH_ELO, sample)
+    with pytest.raises(RuntimeError, match="drifting"):
+        check_replay(tables, WITH_ELO | {"drifting": Drifting}, sample)
 
 
 def test_a_finish_left_out_is_counted():

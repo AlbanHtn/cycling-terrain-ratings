@@ -101,6 +101,26 @@ def score(
     )
 
 
+def fitting_sample(
+    found: Sequence[Forecast], rankings: dict[str, Sequence[tuple[str, int]]]
+) -> tuple[list[np.ndarray], list[int], list[np.ndarray], list[str]]:
+    """What settings are chosen on: the later stages whose single winner is in the field.
+
+    For each: the strengths, the position of the winner, the top 10 and the finish.
+    """
+    scores, winners, outcomes, finish_ids = [], [], [], []
+    for forecast in found:
+        finish_id = forecast.target.finish_id
+        first = [rider for rider, rank in rankings[finish_id] if rank == 1]
+        field = forecast.target.field
+        if forecast.target.group == "later_stage" and len(first) == 1 and first[0] in field:
+            scores.append(forecast.log_strengths)
+            winners.append(field.index(first[0]))
+            outcomes.append(top10_outcomes(field, rankings[finish_id]))
+            finish_ids.append(finish_id)
+    return scores, winners, outcomes, finish_ids
+
+
 def fit_scale(scores: Sequence[np.ndarray], winners: Sequence[int]) -> float:
     """The factor of the scores that gives the lowest log loss of the winners.
 
