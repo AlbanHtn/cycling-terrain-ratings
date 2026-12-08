@@ -237,3 +237,29 @@ def test_a_missing_row_is_restored_and_marked(built):
     ]
     assert staging.finishes.filter(pl.col("finish_id") == "2015-tour-a-03")["riders"].item() == 12
     validate(staging)
+
+
+def test_the_report_checks_the_restored_rows_against_the_stage_results(built, make_results):
+    names = ["Carl GAMMA", "Rider A PELOTON", "Dina DELTA", "Rider C PELOTON", "Rider D PELOTON"]
+    results = "\n".join(
+        f"{{{{cyclingresult|{place}|[[{name.title()}]]|FRA|team|s.t.}}}}"
+        for place, name in enumerate(names, start=1)
+    )
+    page = (
+        TOUR_PAGE
+        + "\n{{cyclingresult start|title=Result of Stage 3}}\n"
+        + results
+        + "\n{{cyclingresult end}}"
+    )
+    rows = [row for block in holed_tour() for row in block]
+    history = in_scope(make_results(*rows).with_row_index("row")).collect()
+    staging = build(history, TABLE, {**PAGES, "2015 Tour A": Page("", 1, page)}, aliases={})
+
+    report = render(staging)
+
+    assert "1 rows restored, 1 of them in places 1 to 20." in report
+    assert "| Stages with a result table | 1 |" in report
+    assert "| Places the file lacks | 1 |" in report
+    assert "| Restored with the same rider | 1 |" in report
+    assert "| Restored with another rider | 0 |" in report
+    assert "Without the restored rows: 0.0%." in report

@@ -12,7 +12,7 @@ import polars as pl
 from cycling_ratings.ingest.audit import race_kind
 from cycling_ratings.ingest.editions import edition_dates, edition_titles, season_dates
 from cycling_ratings.ingest.wikipedia import Page
-from cycling_ratings.ingest.wikitext import Stage, stage_list
+from cycling_ratings.ingest.wikitext import Stage, stage_list, stage_number, stage_results
 from cycling_ratings.riders import clean_name, folded_words, identify_riders, unescape
 from cycling_ratings.stages import (
     EDITION,
@@ -44,6 +44,7 @@ FINISHES = {
     "riders": pl.Int64,
 }
 EXCLUDED = {"year": pl.Int64, "reason": pl.String, "count": pl.Int64}
+PAGE_PLACES = {"finish_id": pl.String, "place": pl.Int64, "name": pl.String}
 
 
 @dataclass(frozen=True)
@@ -53,6 +54,8 @@ class Staging:
     results: pl.DataFrame
     riders: pl.DataFrame
     excluded: pl.DataFrame
+    # What Wikipedia gives as the first riders of a stage; a check, never an input.
+    page_places: pl.DataFrame
 
 
 def _slug(competition: str) -> str:
@@ -88,8 +91,9 @@ def _races_and_finishes(
     table: dict[str, list[str]],
     pages: dict[str, Page | None],
     excluded: Counter,
-) -> tuple[list[dict], list[dict]]:
-    """One row per edition, and one per kept finish with the standing it comes from."""
+) -> tuple[list[dict], list[dict], list[dict]]:
+    """One row per edition, one per kept finish with the standing it comes from, and the places
+    that the result tables of the pages give the stages."""
     lazy = history.lazy()
     editions = (
         lazy.group_by(EDITION)
@@ -110,7 +114,7 @@ def _races_and_finishes(
         .collect()
         .group_by(EDITION)
     }
-    races, finishes = [], []
+    races, finishes, written = [], [], []
     for edition in editions.to_dicts():
         year, competition = key = edition["year"], edition["competition"]
         candidates = [pages[title] for title in titles[key] if pages.get(title)]
@@ -133,7 +137,13 @@ def _races_and_finishes(
                 finishes.append({**standing, "finish_id": edition_id, "edition_id": edition_id})
             continue
         listed = next(filter(None, (stage_list(page.text) for page in candidates)), [])
+        tables = next(filter(None, (stage_results(page.text) for page in candidates)), {})
         for order, standing in enumerate(_stages(found.get(key, []), listed, excluded), start=1):
+            label = standing.get("stage_label")
+            written += [
+                {"finish_id": f"{edition_id}-{order:02d}", "place": place, "name": name}
+                for place, name in tables.get(stage_number(label) if label else None, {}).items()
+            ]
             finishes.append(
                 {
                     **standing,
@@ -142,7 +152,7 @@ def _races_and_finishes(
                     "stage_order": order,
                 }
             )
-    return races, finishes
+    return races, finishes, written
 
 
 def _restored(history: pl.DataFrame, finishes: list[dict]) -> pl.DataFrame:
@@ -177,7 +187,7 @@ def build(
 ) -> Staging:
     """`history` is the scope of past seasons as `read_history` gives it."""
     excluded: Counter = Counter()
-    races, finishes = _races_and_finishes(history, table, pages, excluded)
+    races, finishes, written = _races_and_finishes(history, table, pages, excluded)
 
     every = standings(history.lazy()).select("standing", "first_row", "riders").collect()
     kept = pl.DataFrame(
@@ -231,4 +241,5 @@ def build(
             ],
             schema=EXCLUDED,
         ),
+        page_places=pl.DataFrame(written, schema=PAGE_PLACES),
     )

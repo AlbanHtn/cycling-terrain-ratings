@@ -12,6 +12,8 @@ MONTHS = (
 ).split()
 # A season over two calendar years starts in October.
 FIRST_MONTH_OF_A_SPLIT_SEASON = 10
+# In the title of a result table that is not the one of a stage.
+CLASSIFICATIONS = r"(?i)classification|general|points|mountain|team|young|overall|\bgc\b"
 ATHLETE_TEMPLATES = ("flagathlete", "flag athlete", "flagcyclist")
 # Written in place of a winner.
 NO_WINNER = r"(?i)\b(cancell?ed|neutrali[sz]ed|annulled|not awarded|no (award|winner))\b"
@@ -263,6 +265,36 @@ def stage_list(page: str) -> list[Stage]:
     if not candidates:
         return []
     return max(candidates, key=lambda found: (found[1], len(found[0])))[0]
+
+
+def stage_number(label: str) -> str | None:
+    """ "Stage 2a" and "2a" are 2a, a prologue is p."""
+    if re.search(r"(?i)prologue|^p$", label.strip()):
+        return "p"
+    found = re.search(r"\d+[ab]?", label.lower())
+    return found[0] if found else None
+
+
+def stage_results(page: str) -> dict[str, dict[int, str]]:
+    """The first riders of each stage that has a result table, by stage number and place."""
+    found: dict[str, dict[int, str]] = {}
+    places = None
+    for template in mwparserfromhell.parse(_without_notes(page)).filter_templates():
+        kind = str(template.name).strip().lower().replace(" ", "")
+        if kind == "cyclingresultstart":
+            title = str(template.get("title").value) if template.has("title") else ""
+            of_a_stage = re.search(r"(?i)stage|prologue", title)
+            number = stage_number(title) if of_a_stage else None
+            wanted = number and number not in found and not re.search(CLASSIFICATIONS, title)
+            places = found.setdefault(number, {}) if wanted else None
+        elif kind == "cyclingresultend":
+            places = None
+        elif kind == "cyclingresult" and places is not None and len(template.params) >= 2:
+            rank = str(template.params[0].value).strip()
+            rider = _rider(str(template.params[1].value))
+            if rank.isdigit() and rider:
+                places[int(rank)] = rider
+    return {number: riders for number, riders in found.items() if riders}
 
 
 def season_rows(page: str, title: str) -> list[SeasonRow]:

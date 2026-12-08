@@ -7,6 +7,8 @@ from cycling_ratings.ingest.wikitext import (
     infobox_dates,
     season_rows,
     stage_list,
+    stage_number,
+    stage_results,
     tables,
 )
 
@@ -222,3 +224,34 @@ def test_struck_out_text_is_ignored():
     kind = "<s>[[Team time trial]]</s><br />[[Individual time trial]]"
 
     assert [stage.terrain for stage in stage_list(stage_table((kind, "[[Ann Alpha]]")))] == ["itt"]
+
+
+RESULT_TABLES = """{{cyclingresult start|title=Result of Stage 1}}
+{{cyclingresult|1|[[Ann Alpha]]|FRA|team|4h 00' 00"}}
+{{cyclingresult|2|[[Ben Beta (cyclist)|Ben Beta]]|FRA|team|s.t.}}
+{{cyclingresult end}}
+{{cyclingresult start|title=General classification after Stage 1}}
+{{cyclingresult|1|[[Carl Gamma]]|FRA|team|4h 00' 00"}}
+{{cyclingresult end}}
+{{Cyclingresult start|title=Stage 2a Result}}
+{{Cyclingresult|1|{{flagathlete|[[Dan Delta]]|FRA}}|team|1h}}
+{{Cyclingresult end}}
+{{cyclingresult start|title=Prologue result}}
+{{cyclingresult|1|[[Eve Epsilon]]|FRA|team|5' 00"}}
+{{cyclingresult end}}"""
+
+
+def test_the_result_table_of_each_stage_is_read_and_classifications_are_not():
+    assert stage_results(RESULT_TABLES) == {
+        "1": {1: "Ann Alpha", 2: "Ben Beta"},
+        "2a": {1: "Dan Delta"},
+        "p": {1: "Eve Epsilon"},
+    }
+
+
+@pytest.mark.parametrize(
+    ("label", "number"),
+    [("1", "1"), ("Stage 2a", "2a"), ("Result of Stage 12", "12"), ("P", "p"), ("Prologue", "p")],
+)
+def test_a_stage_is_known_by_its_number(label, number):
+    assert stage_number(label) == number

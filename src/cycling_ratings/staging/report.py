@@ -1,13 +1,20 @@
 """Counts of what the staging tables hold and leave out, for reports/staging_qc.md."""
 
+from dataclasses import replace
+from difflib import SequenceMatcher
+
 import polars as pl
 
+from cycling_ratings.riders import folded_words, names_match
+from cycling_ratings.stages import ALIKE
 from cycling_ratings.staging.build import Staging
 
 TOP = 20
 A4_THRESHOLD = 0.95
 # Stages from this position in their race on are counted together.
 LATE_STAGE = 8
+# Share of the places both list that must agree for a result table to be that of the stage.
+SAME_STAGE = 0.7
 
 
 def _table(header: list[str], rows: list) -> list[str]:
@@ -63,12 +70,63 @@ def _a4(places: pl.DataFrame) -> str:
     )
 
 
+def _complete_share(staging: Staging) -> float:
+    return _places(staging)["complete"].mean()
+
+
+def _same_rider(listed: str, written: str) -> bool:
+    words, others = folded_words(listed), folded_words(written)
+    surname = others[-1] in "".join(words) and any(word[0] == others[0][0] for word in words)
+    spelled = SequenceMatcher(None, " ".join(sorted(words)), " ".join(sorted(others)))
+    return names_match(listed, written) or surname or spelled.ratio() >= ALIKE
+
+
+def _against_pages(staging: Staging) -> list:
+    """How the rows of the file and the restored ones compare with the result tables."""
+    named = staging.results.join(staging.riders, on="rider_id")
+    listed: dict[str, dict[int, str]] = {}
+    restored: dict[str, dict[int, str]] = {}
+    for finish_id, rank, name, added in named.select(
+        "finish_id", "rank", "name", "restored"
+    ).iter_rows():
+        (restored if added else listed).setdefault(finish_id, {})[rank] = name
+    written: dict[str, dict[int, str]] = {}
+    for finish_id, place, name in staging.page_places.iter_rows():
+        written.setdefault(finish_id, {})[place] = name
+
+    stages = both = agree = lacking = same = other = 0
+    for finish_id, places in written.items():
+        own = listed.get(finish_id, {})
+        common = [place for place in places if place in own]
+        agreeing = sum(_same_rider(own[place], places[place]) for place in common)
+        if not common or agreeing / len(common) < SAME_STAGE:
+            continue
+        stages, both, agree = stages + 1, both + len(common), agree + agreeing
+        for place, name in places.items():
+            if place in own:
+                continue
+            lacking += 1
+            if put := restored.get(finish_id, {}).get(place):
+                same += _same_rider(put, name)
+                other += not _same_rider(put, name)
+    return [
+        ["Stages with a result table", stages],
+        ["Places both list that agree", f"{agree} of {both}"],
+        ["Places the file lacks", lacking],
+        ["Restored with the same rider", same],
+        ["Restored with another rider", other],
+        ["Left empty", lacking - same - other],
+    ]
+
+
 def render(staging: Staging) -> str:
     left_out = staging.excluded.group_by("reason").agg(pl.col("count").sum()).sort("reason").rows()
     homonyms = staging.riders.filter(pl.col("rider_id").str.contains(r"-\d{4}$")).height
     stages = staging.finishes.filter(pl.col("stage_check").is_not_null())
     untied = stages.filter(pl.col("listed_index").is_null()).height
     places = _places(staging)
+    added = staging.results.filter(pl.col("restored"))
+    file_only = replace(staging, results=staging.results.filter(~pl.col("restored")))
     stage_places = places.filter(pl.col("stage_order").is_not_null()).with_columns(
         pl.col("stage_order").clip(upper_bound=LATE_STAGE).alias("position")
     )
@@ -126,6 +184,16 @@ def render(staging: Staging) -> str:
         "By the position of the stage among the kept stages of its race:",
         "",
         *_table(["Stage", "Finishes", "Complete"], _shares(stage_places, ["position"])),
+        "",
+        "## Restored rows",
+        "",
+        f"{added.height} rows restored, {added.filter(pl.col('rank') <= TOP).height} of them in "
+        f"places 1 to {TOP}. Without the restored rows: {_complete_share(file_only):.1%}.",
+        "",
+        "Against the first riders of each stage as Wikipedia gives them, which the rule does not "
+        "read:",
+        "",
+        *_table(["Count", ""], _against_pages(staging)),
         "",
         "## Riders",
         "",

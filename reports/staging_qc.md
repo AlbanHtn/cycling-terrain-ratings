@@ -66,6 +66,21 @@ By the position of the stage among the kept stages of its race:
 | 7 | 119 | 84.9% |
 | 8 | 524 | 71.4% |
 
+## Restored rows
+
+1712 rows restored, 660 of them in places 1 to 20. Without the restored rows: 75.8%.
+
+Against the first riders of each stage as Wikipedia gives them, which the rule does not read:
+
+| Count |  |
+| --- | --- |
+| Stages with a result table | 700 |
+| Places both list that agree | 6761 of 6840 |
+| Places the file lacks | 143 |
+| Restored with the same rider | 110 |
+| Restored with another rider | 0 |
+| Left empty | 33 |
+
 ## Riders
 
 5006 riders, 6 of them told apart by birth year from another rider of the same name and country.
