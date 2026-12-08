@@ -13,6 +13,8 @@ MONTHS = (
 # A season over two calendar years starts in October.
 FIRST_MONTH_OF_A_SPLIT_SEASON = 10
 ATHLETE_TEMPLATES = ("flagathlete", "flag athlete", "flagcyclist")
+# Written in place of a winner.
+NO_WINNER = r"(?i)\b(cancell?ed|neutrali[sz]ed|annulled|not awarded|no (award|winner))\b"
 # Checked in this order: "medium mountain" before "mountain", team before individual.
 TERRAINS = (
     ("ttt", r"team[ -]time[ -]trial"),
@@ -38,6 +40,7 @@ class SeasonRow:
 
 
 def _without_notes(text: str) -> str:
+    text = re.sub(r"(?is)<(s|del|strike)>.*?</\1>", "", text)
     text = re.sub(r"(?s)<!--.*?-->", "", text)
     text = re.sub(r"(?is)<ref[^>]*/>", "", text)
     return re.sub(r"(?is)<ref[^>]*>.*?</ref>", "", text)
@@ -201,14 +204,23 @@ def _rider(cell: str) -> str | None:
     if not name:
         name = _links(cell)[0][1] if _links(cell) else _plain(cell)
     name = re.sub(r"\([^)]*\)|[*†‡#]", "", name).strip()
+    if re.search(NO_WINNER, name):
+        return None
     return name if len(name.split()) >= 2 else None
 
 
 def _terrain(cells: list[str]) -> str | None:
-    written = " ".join(_plain(cell) for cell in cells).lower()
-    icons = " ".join(re.findall(r"(?i)\[\[(?:file|image):([^|\]]*)", " ".join(cells))).lower()
+    icons, written = [], []
+    for cell in cells:
+        code = mwparserfromhell.parse(cell)
+        for link in code.filter_wikilinks():
+            target = str(link.title).strip()
+            if target.lower().startswith(("file:", "image:")):
+                icons.append(target.lower())
+                code.remove(link)
+        written.append(_plain(str(code)).lower())
     # What is written wins over the icon, which is sometimes the wrong one.
-    for source in (written, icons):
+    for source in (" ".join(written), " ".join(icons)):
         for terrain, pattern in TERRAINS:
             if re.search(pattern, source):
                 return terrain

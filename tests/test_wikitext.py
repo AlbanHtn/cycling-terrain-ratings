@@ -187,3 +187,38 @@ def test_autumn_races_of_a_season_over_two_years_belong_to_the_first_year():
     rows = season_rows(page, "2012–13 UCI Asia Tour")
 
     assert [row.start for row in rows] == [date(2012, 10, 21), date(2013, 3, 5)]
+
+
+def stage_table(*rows):
+    lines = ['{| class="wikitable"', "! Stage !! Date !! Type !! Winner"]
+    for number, (kind, winner) in enumerate(rows, start=1):
+        lines += ["|-", f"| {number} || 1 May || {kind} || {winner}"]
+    return chr(10).join([*lines, "|}"])
+
+
+def test_the_written_type_wins_over_a_wrong_icon():
+    kind = "[[File:Team Time Trial Stage.svg|20px|Team Time Trial Stage]] Individual time trial"
+
+    assert [stage.terrain for stage in stage_list(stage_table((kind, "[[Ann Alpha]]")))] == ["itt"]
+
+
+@pytest.mark.parametrize(
+    "note",
+    ["Stage cancelled", "cancelled due to snow", "Stage neutralised", "no winner", "Not Awarded"],
+)
+def test_a_stage_without_a_winner_is_left_out(note):
+    page = stage_table(("Flat stage", note), ("Flat stage", "[[Ann Alpha]]"))
+
+    assert [stage.winner for stage in stage_list(page)] == ["Ann Alpha"]
+
+
+def test_a_winner_whose_name_looks_like_a_note_is_kept():
+    page = stage_table(("Flat stage", "[[Fabian Cancellara]]"))
+
+    assert [stage.winner for stage in stage_list(page)] == ["Fabian Cancellara"]
+
+
+def test_struck_out_text_is_ignored():
+    kind = "<s>[[Team time trial]]</s><br />[[Individual time trial]]"
+
+    assert [stage.terrain for stage in stage_list(stage_table((kind, "[[Ann Alpha]]")))] == ["itt"]
