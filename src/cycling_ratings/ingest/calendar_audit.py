@@ -18,12 +18,14 @@ from cycling_ratings.ingest.editions import (
 )
 from cycling_ratings.ingest.scope import read_history
 from cycling_ratings.ingest.uci import RAW_PATH, SHA256, verify
-from cycling_ratings.ingest.wikipedia import SEASONS, Page
+from cycling_ratings.ingest.wikipedia import Page
 from cycling_ratings.ingest.wikitext import stage_list
 from cycling_ratings.riders import names_match
 from cycling_ratings.stages import EDITION, identify_stages
 
 REPORT_PATH = Path("reports/calendar_audit.md")
+# The gate was set on these seasons; later ones are collected but not measured.
+AUDIT_SEASONS = range(2010, 2020)
 THRESHOLDS = {"A1": 0.95, "A2": 0.90, "A8": 0.90}
 LABELS = {
     "A1": "One-day editions and identified stages with start and end dates",
@@ -127,7 +129,8 @@ def render(editions: pl.DataFrame) -> str:
     lines = [
         "# Calendar and stage audit",
         "",
-        f"Seasons {SEASONS[0]} to {SEASONS[-1]}. Sources: UCI race results (Jesse Korf, CC BY 4.0) "
+        f"Seasons {AUDIT_SEASONS[0]} to {AUDIT_SEASONS[-1]}. "
+        "Sources: UCI race results (Jesse Korf, CC BY 4.0) "
         "and English Wikipedia (CC BY-SA 4.0), at the revisions listed in "
         "`src/cycling_ratings/ingest/wikipedia_revisions.csv`. Definitions and thresholds are in "
         '`docs/decisions.md`, "How A1, A2 and A8 are measured". Written by `make audit`.',
@@ -246,7 +249,7 @@ def _coverage(editions: pl.DataFrame) -> list[str]:
 
 def main(raw_path: Path = RAW_PATH, report_path: Path = REPORT_PATH) -> None:
     verify(raw_path, SHA256)
-    history = read_history(raw_path, SEASONS)
+    history = read_history(raw_path, AUDIT_SEASONS)
     editions = (
         history.group_by(EDITION)
         .agg(pl.col("tier").first(), race_kind().first().alias("kind"))

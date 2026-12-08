@@ -119,5 +119,6 @@ def test_the_report_gives_the_three_figures_and_their_verdicts(measured):
     assert "| A1 |" in report and "80.0% (4 of 5)" in report
     assert report.count("66.7% (2 of 3)") >= 2
     assert "Verdict: NO-GO" in report
+    assert "Seasons 2010 to 2019." in report
     assert "Tour A 2015 (1 of 3)" in report
     assert render(measured) == report

@@ -20,7 +20,7 @@ from pathlib import Path
 API = "https://en.wikipedia.org/w/api.php"
 USER_AGENT = "cycling-ratings/0.1 (https://github.com/AlbanHtn/cycling-terrain-ratings)"
 CACHE = Path("data/raw/wikipedia")
-SEASONS = range(2010, 2020)
+SEASONS = range(2010, 2021)
 BATCH = 50
 ATTEMPTS = 5
 # Errors the API answers while it asks the client to wait.

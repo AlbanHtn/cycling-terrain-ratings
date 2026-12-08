@@ -87,7 +87,9 @@ def test_pages_are_returned_by_the_title_that_was_asked(tmp_path):
     assert pages["2015 Nowhere"] is None
 
 
-@pytest.mark.parametrize("title", ["2021 Tour de France", "2020 Tour de France", "Tour de France"])
+@pytest.mark.parametrize(
+    "title", ["2021 Tour de France", "2020–21 UCI Asia Tour", "Tour de France"]
+)
 def test_a_title_outside_the_past_seasons_is_never_sent(tmp_path, title):
     wiki = FakeWiki()
 

@@ -26,5 +26,9 @@ def test_a_race_without_a_name_in_the_table_is_reported():
         edition_titles(editions((2013, "Paris - Nice")), TABLE)
 
 
+def test_the_calendar_of_the_second_tier_of_2020_is_looked_up():
+    assert "2020 UCI ProSeries" in season_titles()
+
+
 def test_season_pages_stay_within_the_past_seasons():
     assert {season_of(title) for title in season_titles()} <= set(SEASONS)
