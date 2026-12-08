@@ -14,10 +14,11 @@ from cycling_ratings.ratings.elo import Elo, Setting
 from cycling_ratings.synthetic import Peloton, draw_peloton, recovery
 from cycling_ratings.terrain import CLASSES
 
-PELOTON_GRID = [Setting(v0, m) for m in (1, 2, 4, 8, 16, 32, 64) for v0 in (0.25, 0.5, 1, 2, 4)]
+# every product of the v0 and m first written down: 0.25 to 256
+PELOTON_GRID = [Setting(2.0**power) for power in range(-2, 9)]
 PELOTON_CHOICE_SEEDS = range(100, 105)
 # chosen on those seeds by `make ratings`
-PELOTON_SETTING = Setting(v0=0.5, m=1)
+PELOTON_SETTING = Setting(step=0.5)
 # the date only matters to the decay, which the peloton leaves off
 PELOTON_DAY = date(2000, 1, 1)
 

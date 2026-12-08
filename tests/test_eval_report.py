@@ -51,7 +51,7 @@ def make_tables(seasons=(2011, 2012)):
     return Tables(pl.DataFrame(races), pl.DataFrame(finishes), pl.DataFrame(results))
 
 
-WITH_ELO = MODELS | {"elo": partial(Elo, Setting(v0=1, m=4))}
+WITH_ELO = MODELS | {"elo": partial(Elo, Setting(step=4))}
 
 
 @pytest.fixture(scope="module")

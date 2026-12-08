@@ -939,3 +939,26 @@ With that setting alone, the lowest correlation over the classes is 0.998, 0.997
 This says that the update is not broken, and no more. Without terrain, 600 finishes ranking 150
 riders each leave little to get wrong, and a mean place would pass too. It says nothing about the
 settings real races need, nor about the variance of a rider.
+
+## 2026-12-08: The Elo has one step, not `v0` and `m`
+
+Found while looking into a run on real races that stopped. Two settings with the same product
+`v0 m` gave the same ratings to the last digit, and the update shows why: written with `u = v m`,
+it is `u` becomes `u / (1 + u h / (field - 1))`, then `r` becomes `r + u g / (field - 1)`, and
+the decay moves `u` back to `v0 m`. The forecasts only see that product.
+
+`v0` and `m` are replaced by `step`, their product: the step of a new rider. The models searched are
+those of the grids as written, each of them once:
+
+- on the peloton, 11 steps from 0.25 to 256, in place of 35 settings. The choice is the same,
+  step 0.5;
+- on real races, 5 steps (0.5, 2, 8, 32, 128) and so 80 settings in place of 144. The step is
+  widened as `v0` and `m` were.
+
+What it means for the uncertainty: ratings tell how the variance of a rider shrinks compared with a
+new one, not how large it is. Its size would have to be set from something else before the app
+shows it.
+
+The run itself had stopped in the fit of beta: far from the minimum, Newton's method went back and
+forth. The search now stays on the side the gradient points to. It stopped on the 106th setting,
+whose ratings reach 80 in absolute value: a large step overshoots when a result is a surprise.
