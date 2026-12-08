@@ -1,4 +1,4 @@
-.PHONY: setup lint test data audit
+.PHONY: setup lint test data audit staging
 
 setup:
 	uv sync
@@ -17,3 +17,6 @@ data:
 audit:
 	uv run python -m cycling_ratings.ingest.report
 	uv run python -m cycling_ratings.ingest.calendar_audit
+
+staging:
+	uv run python -m cycling_ratings.staging

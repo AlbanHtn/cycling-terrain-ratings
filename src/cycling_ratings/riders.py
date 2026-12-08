@@ -29,10 +29,14 @@ def clean_name(name: str) -> str:
     return " ".join(re.sub(r"\([^)]*\)|\*", " ", unescape(name)).split())
 
 
-def name_words(name: str) -> frozenset[str]:
+def folded_words(name: str) -> list[str]:
     decomposed = unicodedata.normalize("NFKD", name)
     folded = "".join(c for c in decomposed if not unicodedata.combining(c)).lower()
-    return frozenset(re.findall(r"[^\W\d_]+", folded.translate(UNFOLDED)))
+    return re.findall(r"[^\W\d_]+", folded.translate(UNFOLDED))
+
+
+def name_words(name: str) -> frozenset[str]:
+    return frozenset(folded_words(name))
 
 
 def names_match(one: str, other: str) -> bool:
