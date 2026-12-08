@@ -678,3 +678,24 @@ What this does not show:
 - Only winners are counted, nothing of the places behind them.
 - Different winners do not show that ratings by class forecast better. Criterion C2 tests that on
   2019.
+
+## 2026-12-08: Finishes with an empty place are also scored apart
+
+Written before any forecast metric exists, after a review of the staging rules.
+
+A rider whose row was lost and could not be restored counts as outside the top 10 of that finish,
+even when they were in it. Among dated stages with an earlier stage, 10 of 221 finishes of 2019
+have an empty place among the first ten (23 places), and 145 of 1,271 in 2012 to 2018 (230
+places). Disqualifications may account for some of them.
+
+Criteria C1 to C4 are read on all the finishes of their group, which decides, and given a second
+time without those with an empty place among the first ten. Places are taken from the rank column,
+never from the order of the rows kept.
+
+What "Missing rows are restored" says of its check needs more caution:
+
+- the rule was set on 122 missing places, and the build reads 143. If the stages read first are
+  among those read now, at most 21 places and 11 restorations are new: too few to bound the rate of
+  error;
+- the check reads the first ten places only. Of the 1,631 rows restored in 2010 to 2019, 1,214 are
+  lower and have never been checked.
