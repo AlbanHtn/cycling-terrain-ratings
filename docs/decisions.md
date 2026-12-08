@@ -1103,3 +1103,58 @@ project goes on with the types read today.
 
 The check covers the first tier of 2015 to 2019 only, not the earlier pages, whose types are also
 fewer.
+
+## 2026-12-08: The Elo by terrain passes the synthetic peloton
+
+`reports/elo_terrain_settings.md`. On seeds 100 to 104 the written rule picks a step of 0.5 and a
+`rho` of 4. The best setting at each `rho` above 0 has a lowest correlation of 0.957: the peloton
+does not tell them apart. Without deviations the best is 0.684.
+
+With the chosen setting alone, the lowest correlation over the classes is 0.955, 0.948, 0.958,
+0.961 and 0.956 on seeds 0 to 4. C5 is met at the first attempt, reading every place.
+
+With the setting used on real races, which reads 10 places of 150, the same pelotons give 0.708,
+0.726, 0.811, 0.790 and 0.791: all under 0.9. The model used on real races has not passed C5, as for
+the global Elo. The lowest class is cobbles (18 finishes), then time trials (54, 0.84 to 0.88);
+mountain is around 0.9 (108), flat and hilly above 0.91. Classes with few finishes are where reading
+the first places leaves least to learn from.
+
+## 2026-12-08: Deviations by class lower the log loss on 2012 to 2018
+
+600 settings: the 500 written down, and 100 with a half-life of 2,920 days, added by the widening
+rule. The best has a `rho` of 1, reads 10 places, with a step of 2 and a half-life of 1,460 days:
+log loss of the winner 3.820 on the stages with an earlier stage, against 4.053 for the global Elo.
+
+- The best at a `rho` of 0.25 gives 3.821 and at 4 gives 3.847. Between 0.25 and 1 nothing is pinned
+  down: the step and the half-life make up for `rho`.
+- At a `rho` of 0 the best setting is that of the global Elo, the longer half-life included.
+
+A gain of this size was checked once, after the setting was chosen and deciding nothing: with the
+classes of each season dealt again at random among its finishes, "no class" included, the same
+setting gives 4.164, 4.165 and 4.149 (seeds 0 to 2), worse than the global Elo. The gain comes from
+the classes being on their own finishes. It does not tell whether some of them were typed after the
+result, which "Stage types hold, by one stage" bounds only in part.
+
+## 2026-12-08: What the Elo by terrain scores on 2012 to 2018
+
+`reports/eval_dev.md`, with a beta of 1.591, multiplied by 0.806 for the top 10. Every model was
+replayed. 2019 was not computed. On the 1,265 stages with an earlier stage:
+
+| Against | Log loss of the winner | Brier score of the top 10 |
+| --- | --- | --- |
+| global Elo | -0.233 (-0.285 to -0.179) | -0.0055 (-0.0059 to -0.0050) |
+| reference | -0.274 (-0.340 to -0.207) | -0.0050 (-0.0055 to -0.0044) |
+
+These figures are in sample, the model being the best of 600 settings and the global Elo of 125.
+Criteria C1 and C2 are read on 2019, not here.
+
+Where it comes from, by class, against the global Elo (log loss):
+
+- individual time trials 3.03 against 4.11, mountain 3.98 against 4.46, flat 3.18 against 3.43;
+- hilly stages hardly move, 4.38 against 4.39;
+- stages without a class are a little worse, 3.89 against 3.86. They are forecast from the global
+  rating alone, which now shares what it learns with the deviations, with a setting not chosen for
+  them.
+
+For the top 10, the highest probabilities are too high: where the model says 0.7 or more, 69% make
+it.
