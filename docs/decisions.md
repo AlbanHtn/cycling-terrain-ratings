@@ -399,3 +399,35 @@ Results and seasons:
   one race every row says LAP, winner included.
 - Editions without dates stay in the table of races. No model may use them.
 - 2020 is collected from Wikipedia: ratings are updated on it, and they need dates.
+
+Checked before the tables are written; `make staging` stops on any failure:
+
+- identifiers are unique; every result has a finish and a rider, every finish an edition;
+- an edition has both dates or neither, in order, starting in its season;
+- a one-day race has one finish; the stages of a race are numbered from 1 without a gap, and are at
+  most one more than its days;
+- a finish has a winner and at least 10 classified riders, each of them once, at places from 1 to
+  1000;
+- tiers, kinds, disciplines and checks take known values, countries are three letters, birth years
+  fall between 1950 and 2005.
+
+## 2026-12-08: Stage finishes miss riders, and A4 fails
+
+With stages identified, A4 can be measured on them: 75.8% of finishes list every place from 1 to
+20, under the 95% set as blocking before the audit (`reports/staging_qc.md`). One-day races reach
+98%, stages 70% to 75%. Nothing was decided about how to go on; that comes back to scoping.
+
+Rows identical to an earlier one appear to have been removed from the results file:
+
+- no row of the 1,018,619 in scope for 2010 to 2020 is an exact copy of another;
+- places 1 to 20 are complete in 90% of the first kept stages of a race, and 64% from the eighth;
+- of 1,374 places missing among the first 20 of identified stages, 1,250 are taken by a row of an
+  earlier standing of the same race;
+- the rows around a gap are contiguous: the place is not in the file, the reader does not lose it.
+
+If so, a rider who takes the same place with the same gap twice in one race is missing the second
+time, which should happen most in bunch finishes. The riders classified on a stage are also the
+field of the next forecast, so that field is missing them too. The 2021 season was not looked at.
+
+Nothing is repaired. Restoring a missing row from the earlier one is possible in principle, but
+needs a rule and a way to measure how often it is right.

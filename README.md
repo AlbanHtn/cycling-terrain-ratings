@@ -16,6 +16,7 @@ make lint
 make test
 make data
 make audit
+make staging
 ```
 
 `make data` downloads the results file (727 MB) into `data/raw/uci/` and checks its SHA-256. It goes
@@ -29,7 +30,7 @@ Without an account, download `results_2021_10_08.csv` in a browser from
 
 The file holds the 2021 results, which stay unread until the final evaluation.
 
-`make data` then reads the Wikipedia pages of the races of 2010 to 2019 through the MediaWiki API,
+`make data` then reads the Wikipedia pages of the races of 2010 to 2020 through the MediaWiki API,
 at the revisions listed in `src/cycling_ratings/ingest/wikipedia_revisions.csv`, into
 `data/raw/wikipedia/`.
 
@@ -37,3 +38,7 @@ at the revisions listed in `src/cycling_ratings/ingest/wikipedia_revisions.csv`,
 built on it. For 2021 it counts rows and reads race names and classes, never ranks, results or
 riders. It also writes `reports/calendar_audit.md`: how far race dates, stages and stage types can
 be rebuilt.
+
+`make staging` writes the tables of races, finishes, results and riders of 2010 to 2020 into
+`data/staging/`, after checking them, and counts what they hold in `reports/staging_qc.md`. Stage
+finishes miss some riders: see that report before using them.
