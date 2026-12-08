@@ -17,6 +17,7 @@ make test
 make data
 make audit
 make staging
+make eval
 ```
 
 `make data` downloads the results file (727 MB) into `data/raw/uci/` and checks its SHA-256. It goes
@@ -52,3 +53,7 @@ class of a catalogue written by hand, `src/cycling_ratings/one_day_races.csv`.
 `make staging` ends with `reports/terrain_signature.md`: whether each class has winners of its own,
 on the seasons 2010 to 2018. The measure is first run on a synthetic peloton, and stops there if it
 does not behave as expected.
+
+`make eval` scores, on the seasons 2012 to 2018, a points ranking over the last 12 months (the
+reference every model has to beat) and a uniform floor, into `reports/eval_dev.md`. It first checks
+that forecasts do not change when everything unknown at their date is removed from the tables.
