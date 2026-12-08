@@ -333,3 +333,26 @@ How the figures were checked, with throwaway scripts:
 - a type read as individual time trial or not agrees with the `discipline` of the file for 973 of
   988 stages. The 15 others are time trials that the file labels as road races, so `discipline`
   alone does not find every time trial.
+
+## 2026-12-08: Going on although A8 is not met
+
+The project goes on. The threshold of A8 and the NO-GO of `reports/calendar_audit.md` stay as they
+are.
+
+- The 159 first-tier stages without a type are all from 2010 to 2014. From 2015 on, 2019
+  included, every listed stage has one.
+- A stage without a type already updates the global rating only.
+- The plan made before the audit stopped the project on A1, A2 and A4, not on A8. A8 became a
+  stopping point during the scoping of 7 December.
+
+The cost: ratings by terrain learn from fewer stages in 2012 to 2014, which are development
+seasons. Whether terrain adds anything is still what criterion C2 tests.
+
+Rejected:
+
+- Reading the types missing in English from French Wikipedia. Checked with a throwaway script on
+  the 25 editions concerned, its icons would type 57 of the 159 stages (92.6% in all), none in 2010
+  or 2011. On 182 first-tier stages of 2012 to 2015 typed in both languages, the class is the same
+  for 148 (81%): it would bring a second way of classing stages, mostly to pass a threshold.
+- Measuring A8 on 2012 to 2019 only (93.9%): it would change the measure after the figure was
+  seen.
