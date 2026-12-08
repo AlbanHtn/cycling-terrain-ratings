@@ -356,3 +356,46 @@ Rejected:
   for 148 (81%): it would bring a second way of classing stages, mostly to pass a threshold.
 - Measuring A8 on 2012 to 2019 only (93.9%): it would change the measure after the figure was
   seen.
+
+## 2026-12-08: What the staging tables keep
+
+Written after looking at seasons 2010 to 2020. No 2021 row was read. The calendar audit and its
+figures are unchanged: it still matches winners by name alone and applies none of the rules below.
+
+Stages:
+
+- A standing whose winner took 8 hours or more is a general classification, not a stage. Some
+  editions give their stages no points: the stage rule then picks the classification after each
+  stage, and the name of the leader can confirm the wrong standing. The longest listed stages take
+  7 hours 27. A classification after one or two short stages stays under the bound and is not
+  caught.
+- Winners are matched to the stages a page lists by name. Between two such matches, when as many
+  stages remain on both sides, they are matched in order if the winners share a word or are spelled
+  alike (similarity of 0.8 or more). Of the 113 stages of 2010 to 2019 that names alone left
+  unconfirmed in editions with a list, 85 had such a winner at the same place (Chris for
+  Christopher, transliterations): most of the error estimated from the audit was spelling.
+- Of two standings that fit one listed stage, the first in the file is the stage. A stage that fits
+  either of two listed stages is kept, without one of them.
+- Where the page of an edition lists stages, a standing it does not match is left out. Where there
+  is no list, the standing is kept and marked as unlisted; it has no type, so it updates the global
+  rating only.
+
+Rejected: keeping every standing the rule finds, which lets general classifications into the
+ratings, and keeping confirmed stages only, which loses mostly second-tier ones.
+
+Riders:
+
+- A rider is a normalised name and a country. Letters written as codes, such as `\xe9`, are
+  decoded first. Spellings of one rider that this does not join are listed by hand in
+  `rider_aliases.csv`. Nothing is merged on similarity alone: Thomas Degand and Thomas De Gendt
+  are two riders.
+- Ages more than a year apart under one name are two riders (four names). A row without an age
+  that could be either is left out.
+- A rider listed twice in one finish is left out of that finish.
+
+Results and seasons:
+
+- Rows with DNF, DNS, DSQ, DQ or OTL are not classified and are left out. LAP rows are kept: in
+  one race every row says LAP, winner included.
+- Editions without dates stay in the table of races. No model may use them.
+- 2020 is collected from Wikipedia: ratings are updated on it, and they need dates.

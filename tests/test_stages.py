@@ -1,6 +1,6 @@
 import pytest
 
-from cycling_ratings.stages import identify_stages
+from cycling_ratings.stages import Match, identify_stages, is_running_total, match_stages
 
 STAGE_RACE = "2.UWT - Stages - UCI WorldTour"
 
@@ -74,3 +74,69 @@ def test_one_day_races_have_no_stages(stages_of):
     )
 
     assert winners == []
+
+
+def test_stages_won_by_the_same_name_are_matched_in_order():
+    assert match_stages(["Ann Alpha", "Ben Beta"], ["Ann ALPHA", "Ben BETA"]) == [
+        Match(0, 0, "name"),
+        Match(1, 1, "name"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("listed", "found"),
+    [
+        ("Chris Froome", "Christopher FROOME"),
+        ("Alexander Vinokourov", "Alexandr VINOKUROV"),
+    ],
+)
+def test_a_winner_written_otherwise_is_matched_by_its_place(listed, found):
+    matches = match_stages(["Ann Alpha", listed, "Ben Beta"], ["Ann ALPHA", found, "Ben BETA"])
+
+    assert matches[1] == Match(1, 1, "position")
+
+
+def test_another_rider_at_the_same_place_is_not_matched():
+    matches = match_stages(
+        ["Ann Alpha", "Alberto Contador", "Ben Beta"],
+        ["Ann ALPHA", "Michele SCARPONI", "Ben BETA"],
+    )
+
+    assert [match.found for match in matches] == [0, 2]
+
+
+def test_places_do_not_count_when_a_stage_is_missing_between_two_matches():
+    matches = match_stages(
+        ["Ann Alpha", "Chris Froome", "Carl Gamma", "Ben Beta"],
+        ["Ann ALPHA", "Christopher FROOME", "Ben BETA"],
+    )
+
+    assert [match.found for match in matches] == [0, 2]
+
+
+def test_a_stage_that_could_be_either_of_two_keeps_no_listed_stage():
+    assert match_stages(["Ann Alpha", "Ann Alpha"], ["Ann ALPHA"]) == [Match(None, 0, "name")]
+
+
+def test_of_two_standings_that_could_be_one_stage_the_first_is_the_stage():
+    matches = match_stages(["Ann Alpha", "Ben Beta"], ["Ann ALPHA", "Ann ALPHA", "Ben BETA"])
+
+    assert matches == [Match(0, 0, "name"), Match(1, 2, "name")]
+
+
+@pytest.mark.parametrize(
+    ("time", "total"),
+    [
+        ("10:48:27", True),
+        ("08h02'44''", True),
+        ("0.5112", False),
+        ("0.511203703", True),
+        ("7:27:14", False),
+        ("16:04.00", False),
+        ("48:46", False),
+        ("00.03.05", False),
+        ("'5:15:37", False),
+    ],
+)
+def test_a_time_too_long_for_a_stage_is_a_running_total(time, total):
+    assert is_running_total(time) is total

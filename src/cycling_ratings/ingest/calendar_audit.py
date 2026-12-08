@@ -20,8 +20,7 @@ from cycling_ratings.ingest.scope import read_history
 from cycling_ratings.ingest.uci import RAW_PATH, SHA256, verify
 from cycling_ratings.ingest.wikipedia import Page
 from cycling_ratings.ingest.wikitext import stage_list
-from cycling_ratings.riders import names_match
-from cycling_ratings.stages import EDITION, identify_stages
+from cycling_ratings.stages import EDITION, align, identify_stages
 
 REPORT_PATH = Path("reports/calendar_audit.md")
 # The gate was set on these seasons; later ones are collected but not measured.
@@ -35,15 +34,7 @@ LABELS = {
 
 
 def match_count(listed: list[str], found: list[str]) -> int:
-    """The most winners that can be paired one to one without crossing."""
-    previous = [0] * (len(found) + 1)
-    for wanted in listed:
-        current = [0]
-        for column, candidate in enumerate(found, start=1):
-            paired = previous[column - 1] + 1 if names_match(candidate, wanted) else 0
-            current.append(max(previous[column], current[column - 1], paired))
-        previous = current
-    return previous[-1]
+    return len(align(listed, found))
 
 
 def measure(
