@@ -561,3 +561,58 @@ Rejected:
 - A static Plackett-Luce fit written for this test only: C5 would turn green on a model that is not
   used.
 - Writing the Elo now: it is the work of the next phase.
+
+## 2026-12-08: How winner signatures are measured
+
+Written before any winner was looked at. It answers what "Terrain classes" left open: does each
+class have winners of its own?
+
+What is counted:
+
+- the finishes of 2010 to 2018 that have a class (517 flat, 648 hilly, 306 mountain, 155 time
+  trial, 50 cobbled), undated editions included since no date is needed;
+- the winner is the rider at place 1, restored rows included; a finish without exactly one is left
+  out and counted;
+- the catalogue of one-day races is taken as it stands: changing a class after the figures are seen
+  would be classing by results.
+
+For each of the ten pairs of classes, the measure is the number of couples of finishes, one of each
+class and from two different editions, that the same rider won. Two wins in one race may only be
+form.
+
+The reference is what the count would be if the class did not matter. The two labels are shuffled
+between the finishes of the pair within each season and tier, while winners and editions stay:
+10,000 shuffles, seed 0. The ratio is the observed count over the mean of the shuffles. The p-value
+is (1 + shuffles at or below the observed count) / 10,001, corrected over the ten pairs by Holm's
+method.
+
+Cobbles are compared with flat and hilly among one-day races only (76 flat, 165 hilly and 50
+cobbled finishes). Every cobbled finish is a one-day race, so a wider comparison would count the
+difference between classics and stages as terrain.
+
+| Verdict on a pair | Condition |
+|---|---|
+| distinct | ratio of 0.8 or less and corrected p under 0.05 |
+| too close | corrected p under 0.05, ratio over 0.8 |
+| not shown | corrected p of 0.05 or more |
+
+A class has winners of its own when its four pairs are distinct. The 0.8 is a judgement call.
+
+Reported and deciding nothing: the main winners of each class, and the ratio of each pair without
+the two riders who won the most finishes of it.
+
+Checked first on the synthetic peloton, with as many finishes per class as above, for seeds 0 to 4.
+It has no season, tier or race to separate. Without strengths by class, no pair may come out
+distinct. With them (deviation of 0.75), the three pairs among flat, hilly and mountain must be
+distinct in all five. The other pairs show what finishes this few can tell. If either condition
+fails, the measure is reconsidered before a real winner is read.
+
+What follows from the result:
+
+- it is recorded as it is; no race is reclassed and no class is merged now;
+- for a pair found too close, the next phase also tries the model with the two classes merged, and
+  2019 decides;
+- a pair not shown leaves both classes in place, with the question open.
+
+Rejected: predicting winners from their earlier wins by class, which is already a model and what
+criterion C2 tests; comparing the age or country of winners, which says little about terrain.
