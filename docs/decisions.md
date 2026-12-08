@@ -1281,3 +1281,10 @@ Written before the old revisions of 2010 to 2018 are read in full.
   missing page does not mean the type was unknown before the start, so the gain as built is neither
   confirmed nor refuted on them.
 - Nothing is retuned: the setting of the Elo by terrain was chosen on the types read today.
+
+## 2026-12-08: The rule on the stage types of 2019 stays
+
+Decided after the measure on 2012 to 2018 and before any score on 2019. The classes of 2019 stay as
+built, and C2 is also given on the stages whose type is confirmed; if the two differences have
+different signs, the question goes back to scoping, as written in "What is fixed before 2019 is
+computed".
