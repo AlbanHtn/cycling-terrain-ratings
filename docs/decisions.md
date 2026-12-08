@@ -788,3 +788,15 @@ Completes "What the synthetic peloton checks", before any model is run on it.
   compared with the last revision before the start of their edition. Revisions without a type for
   the stage are counted apart. If more than 5% of the stages compared change class, the question
   goes back to scoping.
+
+## 2026-12-08: What the reference scores on 2012 to 2018
+
+`reports/eval_dev.md`, with theta = 0.939. On the 1,265 stages with an earlier stage, the log loss
+of the winner is 4.09 for the reference and 5.00 for the floor, the Brier score of the top 10
+0.0596 and 0.0623. 2019 was not computed.
+
+The reference is too sure of its first riders for the top 10: where it says 0.7 or more, 41% make
+it on those stages, and its calibration slope is 0.76. Theta is fitted on winners, and one number
+does not serve the winner and the top 10 alike. On individual time trials its Brier score is worse
+than the floor. This makes the Brier half of criterion C3 easier to pass for a model. Nothing was
+changed.
