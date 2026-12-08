@@ -299,3 +299,37 @@ Written before the first measurement. Seasons 2010 to 2019.
   trial, over first-tier listed stages. A type known only from the results file does not count.
 - The stage rule is tuned on the seasons it is measured on. The report therefore gives A2 for the
   first rule, written during scoping, and for the final one.
+
+## 2026-12-08: Dates and stages can be rebuilt, stage types fall short
+
+`reports/calendar_audit.md` ends in NO-GO. Nothing was decided about how to go on; that comes back
+to scoping.
+
+| Point | Result | Threshold |
+|---|---|---|
+| A1, dates | 99.3% | 95% |
+| A2, stages matched | 92.7% | 90% |
+| A8, stages with a type | 88.5% (1,222 of 1,381) | 90% |
+
+- A8 misses by 21 stages. The 159 first-tier stages without a type belong to seven races (Basque
+  Country, Switzerland, Down Under, Romandie, Catalunya, Tirreno-Adriatico, Eneco Tour), mostly
+  from 2010 to 2013. Their pages have no type column, or leave its cells empty. From 2015 every
+  listed stage has one.
+- Counting a time trial known from the results file would add 15 stages and still not reach 90%.
+- The stage rule is the one written during scoping, unchanged, so there is one figure for A2.
+- A2 is a floor: names are compared word for word, so a short form on Wikipedia (Chris, Dan,
+  Steve) is not matched to the full one in the file.
+- The second tier is far behind on stages (A2 53.7%, A8 69.2%): the rule finds no stage in 55 of
+  196 editions. Where a page lists stages, 93% to 95% of the stages the rule finds are confirmed
+  by it.
+
+How the figures were checked, with throwaway scripts:
+
+- the listed stages were compared with the number of stages in the infobox, which exposed faults
+  of the reader: a filter on cancelled stages that also dropped every win of Fabian Cancellara,
+  struck-out text read as current, and the caption of a wrong icon overriding the written type.
+  The first measurement, before these fixes, gave 99.3%, 91.8% and 88.5%: no verdict changed;
+- dates from the page of an edition and from a season page agree for 547 of 549 editions;
+- a type read as individual time trial or not agrees with the `discipline` of the file for 973 of
+  988 stages. The 15 others are time trials that the file labels as road races, so `discipline`
+  alone does not find every time trial.
