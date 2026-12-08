@@ -1011,3 +1011,21 @@ Also:
 - the stages of a race are dated at its end, so the decay of a later stage runs to that date, which
   the calendar gives before the start. The first stage decays to the start.
 
+
+## 2026-12-08: How the revisions are compared
+
+Completes "Two things the data cannot undo", before any old revision is read.
+
+- The stages are drawn from `terrain/wikipedia_stage_types.csv`: the rows of first-tier editions of
+  2015 to 2019, sorted by edition and place in the list, 50 without replacement with numpy and
+  seed 0.
+- The revision is the last one stamped before 00:00 UTC on the first day of the edition. A page with
+  none is counted apart.
+- A stage table has no winner before the race, so the reader of the build would find nothing there.
+  The old revision is read for tables with a stage column and a type column, every row of them,
+  winner or not, with the same words and icons for the types. Where there are several, the one that
+  types the most stages is taken.
+- Stages are paired by number. One that the old revision announces as a team time trial has changed
+  class.
+- Only the types are read: no standing of any season.
+- With fewer than 30 stages compared, the work stops to look at what the check can say.
