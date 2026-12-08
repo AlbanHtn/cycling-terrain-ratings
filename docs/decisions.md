@@ -647,3 +647,34 @@ cobbles). With them, the three pairs above were distinct 18 to 20 times, the pai
 to 12 times only: a cobbled pair that is not shown says little.
 
 The rule was changed after seeing synthetic results only.
+
+## 2026-12-08: Every terrain class has winners of its own
+
+`reports/terrain_signature.md`, 1,676 finishes of 2010 to 2018, none left out. All ten pairs of
+classes are distinct: no shuffle went as low as the observed count. No ratio is over 0.8, so no
+merge is to be tried. The first rule, with its bound of 0.8, would have found the same.
+
+| Pair | Ratio |
+|---|---|
+| flat, time trial | 0.06 |
+| flat, mountain | 0.08 |
+| mountain, cobbles | 0.19 |
+| mountain, time trial | 0.38 |
+| hilly, time trial | 0.41 |
+| time trial, cobbles | 0.47 |
+| hilly, cobbles | 0.52 |
+| flat, cobbles | 0.54 |
+| flat, hilly | 0.62 |
+| hilly, mountain | 0.73 |
+
+Cobbles come out distinct although the synthetic peloton found its pairs only 1 to 3 times in 5.
+Without the two main winners of each pair, no ratio rises above 0.75.
+
+What this does not show:
+
+- The shuffle takes any rider as able to win any finish of the season and tier, while riders choose
+  their races. Part of a difference may come from who starts rather than from who is stronger on
+  the terrain.
+- Only winners are counted, nothing of the places behind them.
+- Different winners do not show that ratings by class forecast better. Criterion C2 tests that on
+  2019.

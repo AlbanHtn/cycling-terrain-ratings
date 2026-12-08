@@ -48,3 +48,7 @@ Each finish also gets a terrain class (flat, hilly, mountain, individual time tr
 none. Stages take the type their Wikipedia page announces; those types are published in
 `terrain/wikipedia_stage_types.csv` under [CC BY-SA 4.0](terrain/LICENSE.md). One-day races take the
 class of a catalogue written by hand, `src/cycling_ratings/one_day_races.csv`.
+
+`make staging` ends with `reports/terrain_signature.md`: whether each class has winners of its own,
+on the seasons 2010 to 2018. The measure is first run on a synthetic peloton, and stops there if it
+does not behave as expected.
