@@ -18,6 +18,7 @@ from cycling_ratings.evaluate import (
     score,
 )
 from cycling_ratings.forecasts import Forecast, Model, Tables, forecasts, replay_differences
+from cycling_ratings.frozen import check_inputs, check_numbers
 from cycling_ratings.ratings.elo import SETTING, TERRAIN_SETTING, Elo
 from cycling_ratings.ratings.points import PointsRanking, Uniform
 from cycling_ratings.splits import SPLIT_SEASONS, load_seasons
@@ -362,11 +363,14 @@ def render(evaluation: Evaluation, replayed: int) -> str:
 
 
 def main() -> None:
+    check_inputs(TABLES_PATH)
     tables = read_tables(TABLES_PATH, EVALUATED.stop - 1)
     wanted = wanted_finishes(tables, EVALUATED)
     sample = sorted(np.random.default_rng(0).choice(wanted, REPLAYED, replace=False).tolist())
     check_replay(tables, MODELS, sample)
-    report = render(evaluate(tables, EVALUATED), len(sample))
+    evaluation = evaluate(tables, EVALUATED)
+    check_numbers(evaluation.numbers)
+    report = render(evaluation, len(sample))
     REPORT_PATH.write_text(report, encoding="utf-8", newline="\n")
     print(f"{REPORT_PATH.as_posix()} written")
 
