@@ -9,7 +9,7 @@ import pytest
 from cycling_ratings.eval_report import MODELS, check_replay, evaluate, read_tables, render
 from cycling_ratings.evaluate import top10_probabilities
 from cycling_ratings.forecasts import Tables, forecasts
-from cycling_ratings.ratings.elo import Elo, Setting
+from cycling_ratings.ratings.elo import SETTING, Elo, Setting
 
 RIDERS = [f"r{number:02d}" for number in range(15)]
 
@@ -57,6 +57,11 @@ WITH_ELO = MODELS | {"elo": partial(Elo, Setting(step=4))}
 @pytest.fixture(scope="module")
 def evaluation():
     return evaluate(make_tables(), range(2012, 2013), models=WITH_ELO)
+
+
+def test_the_elo_scored_is_the_one_whose_setting_was_chosen():
+    assert list(MODELS) == ["reference", "elo", "floor"]
+    assert MODELS["elo"]().setting == SETTING
 
 
 def test_every_model_is_scored_on_the_same_finishes(evaluation):
@@ -144,10 +149,12 @@ def test_a_finish_left_out_is_counted():
         rider_id=pl.when(winner).then(pl.lit("stranger")).otherwise("rider_id")
     )
 
-    found = evaluate(Tables(tables.races, tables.finishes, results), range(2012, 2013))
+    found = evaluate(
+        Tables(tables.races, tables.finishes, results), range(2012, 2013), models=WITH_ELO
+    )
 
     assert found.left_out == {("later_stage", "winner outside the field"): 1}
-    assert found.scores.height == 34
+    assert found.scores.height == 3 * 17
 
 
 def test_seasons_after_the_last_one_asked_are_never_read(tmp_path):

@@ -17,6 +17,7 @@ make test
 make data
 make audit
 make staging
+make ratings
 make eval
 ```
 
@@ -54,6 +55,10 @@ class of a catalogue written by hand, `src/cycling_ratings/one_day_races.csv`.
 on the seasons 2010 to 2018. The measure is first run on a synthetic peloton, and stops there if it
 does not behave as expected.
 
+`make ratings` chooses the settings of a multi-rider Elo, first on a synthetic peloton whose
+strengths are known, then on the seasons 2012 to 2018, into `reports/elo_settings.md`.
+
 `make eval` scores, on the seasons 2012 to 2018, a points ranking over the last 12 months (the
-reference every model has to beat) and a uniform floor, into `reports/eval_dev.md`. It first checks
-that forecasts do not change when everything unknown at their date is removed from the tables.
+reference every model has to beat), that Elo and a uniform floor, into `reports/eval_dev.md`. It
+first checks that no forecast changes when everything unknown at its date is removed from the
+tables.

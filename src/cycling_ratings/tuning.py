@@ -15,7 +15,7 @@ import polars as pl
 from cycling_ratings.eval_report import EVALUATED, rankings_of, read_tables, wanted_finishes
 from cycling_ratings.evaluate import fit_scale, fitting_sample, winner_probabilities
 from cycling_ratings.forecasts import Finish, Model, Tables, forecasts
-from cycling_ratings.ratings.elo import Elo, Setting
+from cycling_ratings.ratings.elo import SETTING, Elo, Setting
 from cycling_ratings.ratings.points import PointsRanking
 from cycling_ratings.staging.__main__ import TABLES_PATH
 from cycling_ratings.synthetic import (
@@ -219,6 +219,8 @@ def main() -> None:
     report = render(peloton, verdict, best, scores, *baselines(tables, fitting, rankings))
     REPORT_PATH.write_text(report, encoding="utf-8", newline="\n")
     print(f"{REPORT_PATH.as_posix()} written, best setting {best}")
+    if best != SETTING:
+        raise RuntimeError(f"make eval uses {SETTING}, to be changed in ratings/elo.py")
 
 
 if __name__ == "__main__":

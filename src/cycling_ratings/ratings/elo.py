@@ -22,6 +22,10 @@ class Setting:
     half_life: int | None = None
 
 
+# for real races, chosen on 2012 to 2018 by `make ratings`
+SETTING = Setting(step=2, places=3, half_life=730)
+
+
 class Elo:
     """The log strength of a rider is their rating, before beta."""
 

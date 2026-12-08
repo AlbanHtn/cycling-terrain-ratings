@@ -3,6 +3,7 @@
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -17,6 +18,7 @@ from cycling_ratings.evaluate import (
     score,
 )
 from cycling_ratings.forecasts import Forecast, Model, Tables, forecasts, replay_differences
+from cycling_ratings.ratings.elo import SETTING, Elo
 from cycling_ratings.ratings.points import PointsRanking, Uniform
 from cycling_ratings.splits import SPLIT_SEASONS, load_seasons
 from cycling_ratings.staging.__main__ import TABLES_PATH
@@ -33,7 +35,11 @@ GROUPS = {
 }
 REFERENCE, FLOOR = "reference", "floor"
 # every model that is scored; the reference first and the floor last
-MODELS: dict[str, Callable[[], Model]] = {REFERENCE: PointsRanking, FLOOR: Uniform}
+MODELS: dict[str, Callable[[], Model]] = {
+    REFERENCE: PointsRanking,
+    "elo": partial(Elo, SETTING),
+    FLOOR: Uniform,
+}
 BINS = (0.0, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0)
 SCORES = {
     "model": pl.String,
