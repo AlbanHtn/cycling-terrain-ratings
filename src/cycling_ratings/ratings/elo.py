@@ -77,7 +77,9 @@ class Elo:
             deviation_step = states[:, _DEVIATION_STEPS][:, column]
         strength = rating + deviation
 
-        expected = 1 / (1 + np.exp(strength[None, :] - strength[:, None]))
+        # a large step can set riders so far apart that this overflows: the expectation is then 0
+        with np.errstate(over="ignore"):
+            expected = 1 / (1 + np.exp(strength[None, :] - strength[:, None]))
         result = (ranks[:, None] < ranks[None, :]) + 0.5 * (ranks[:, None] == ranks[None, :])
         counted = ~np.eye(len(riders), dtype=bool)
         if self.setting.places is not None:

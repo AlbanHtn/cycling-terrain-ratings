@@ -1,3 +1,5 @@
+import warnings
+
 import numpy as np
 import pytest
 from test_eval_report import RIDERS as FIELD
@@ -178,6 +180,14 @@ def test_the_elo_by_terrain_recovers_the_strengths_of_the_pelotons_that_judge_it
     found = lowest_recoveries(TERRAIN_PELOTON_SETTING, RECOVERY_SEEDS, TERRAIN_SD)
 
     assert min(found) >= RECOVERY_THRESHOLD
+
+
+def test_the_largest_step_of_the_terrain_grid_runs_without_a_warning():
+    largest = max(TERRAIN_GRID, key=lambda setting: (setting.rho, setting.step))
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        lowest_recoveries(largest, range(1), TERRAIN_SD)
 
 
 def test_the_terrain_grid_has_500_settings_and_holds_the_global_search():
