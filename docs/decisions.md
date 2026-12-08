@@ -962,3 +962,23 @@ shows it.
 The run itself had stopped in the fit of beta: far from the minimum, Newton's method went back and
 forth. The search now stays on the side the gradient points to. It stopped on the 106th setting,
 whose ratings reach 80 in absolute value: a large step overshoots when a result is a surprise.
+
+## 2026-12-08: What the global Elo scores on 2012 to 2018
+
+The search reads 3 places, with a step of 2 and a half-life of 730 days, among 100 settings: the 80
+of the grid, and 20 that read one place, added because the best of the first 80 read 3, the end of
+its list (`reports/elo_settings.md`). Its beta is 1.836, multiplied by 0.638 for the top 10. 2019
+was not computed.
+
+On the 1,265 stages with an earlier stage (`reports/eval_dev.md`):
+
+- log loss of the winner 4.053, against 4.094 for the reference: -0.042, 95% interval -0.087 to
+  +0.004. Not distinguishable, although the Elo is the best of 100 settings on these very finishes;
+- Brier score of the top 10 0.0580 against 0.0575: worse, +0.0005, interval +0.0002 to +0.0008.
+
+The setting is chosen on winners. Nothing was tried to choose it on the top 10.
+
+How far down the finish is read matters most. The best log loss with 1 place is 4.13, with 3 places
+4.05, with 10 places 4.08, with 20 places 4.18, and with every place 4.57, worse than the reference.
+The synthetic peloton gives the model the whole order and so checks a rule that real races turn out
+not to use: there, every place carries the same strength.
