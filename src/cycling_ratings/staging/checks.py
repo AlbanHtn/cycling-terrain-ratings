@@ -51,6 +51,7 @@ SCHEMAS = {
             "finish_id": pa.Column(pl.String),
             "rider_id": pa.Column(pl.String),
             "rank": pa.Column(pl.Int64, pa.Check.in_range(1, 1000)),
+            "restored": pa.Column(pl.Boolean),
             "team": pa.Column(pl.String, nullable=True),
         },
         unique=["finish_id", "rider_id"],

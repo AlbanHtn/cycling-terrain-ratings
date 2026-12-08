@@ -21,8 +21,8 @@ from cycling_ratings.stages import (
     match_stages,
     standings,
 )
+from cycling_ratings.staging.restore import NOT_CLASSIFIED, restored_rows
 
-NOT_CLASSIFIED = ("DNF", "DNS", "DSQ", "DQ", "OTL")
 RACES = {
     "edition_id": pl.String,
     "year": pl.Int64,
@@ -145,6 +145,24 @@ def _races_and_finishes(
     return races, finishes
 
 
+def _restored(history: pl.DataFrame, finishes: list[dict]) -> pl.DataFrame:
+    """The rows of the file to repeat in the stages that lack them, with the stage of each."""
+    stages: dict[tuple, list[dict]] = {}
+    for finish in finishes:
+        if finish.get("stage_order"):
+            stages.setdefault((finish["year"], finish["competition"]), []).append(finish)
+    columns = ["row", "rank", "fullname", "result", "points", "discipline"]
+    pairs = []
+    for key, group in history.group_by(EDITION):
+        if key in stages:
+            rows = group.select(columns).with_columns(pl.col("rank").cast(pl.Int64, strict=False))
+            pairs += restored_rows(rows.to_dicts(), stages[key])
+    wanted = pl.DataFrame(
+        pairs, schema={"finish_id": pl.String, "row": history.schema["row"]}, orient="row"
+    )
+    return wanted.join(history, on="row")
+
+
 def _drop(rows: pl.DataFrame, unwanted: pl.Expr, reason: str, excluded: Counter) -> pl.DataFrame:
     for (year,), group in rows.filter(unwanted).group_by("year"):
         excluded[year, reason] += group.height
@@ -171,14 +189,20 @@ def build(
         history.sort("row")
         .join_asof(spans, left_on="row", right_on="first_row", strategy="backward")
         .filter(pl.col("row") < pl.col("first_row") + pl.col("riders"))
-        .with_columns(pl.col("rank").cast(pl.Int64, strict=False))
+        .with_columns(restored=pl.lit(False))
+    )
+    restored = _restored(history, finishes).with_columns(restored=pl.lit(True))
+    rows = pl.concat([rows, restored], how="diagonal").with_columns(
+        pl.col("rank").cast(pl.Int64, strict=False)
     )
     rows = _drop(rows, pl.col("result").is_in(NOT_CLASSIFIED), "did not finish", excluded)
     position = pl.col("rank").is_between(1, 1000).fill_null(False)
     rows = _drop(rows, ~position, "rank is not a position", excluded)
     rows, riders = identify_riders(rows, aliases)
     rows = _drop(rows, pl.col("rider_id").is_null(), "rider unknown", excluded)
+    # A restored row that is another spelling of a listed rider goes, not the listed one.
     twice = pl.struct("finish_id", "rider_id").is_duplicated()
+    rows = rows.filter(~(pl.col("restored") & twice))
     rows = _drop(rows, twice, "listed twice", excluded)
 
     teams = {team: unescape(team) for team in rows["team"].unique() if team not in (None, "NA")}
@@ -186,6 +210,7 @@ def build(
         "finish_id",
         "rider_id",
         "rank",
+        "restored",
         pl.col("team").replace_strict(teams, default=None, return_dtype=pl.String),
     ).sort("finish_id", "rank", "rider_id")
     counts = dict(results.group_by("finish_id").len().iter_rows())

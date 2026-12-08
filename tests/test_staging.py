@@ -215,3 +215,25 @@ def test_the_report_gives_the_verdict_on_places_one_to_twenty(built):
     assert "0.0% (0 of 4), under the 95% of A4: NO-GO" in render(short)
     assert "100.0% (1 of 1), at least the 95% of A4: GO" in render(full)
     assert "| 3 | 1 | 0.0% |" in render(short)
+
+
+def holed_tour():
+    """The third place of the last stage is a row the file already holds."""
+    first, second, third = tour()
+    for block in (first, third):
+        for row in block[1:]:
+            row["result"] = "+00"
+    first[2]["fullname"] = "Dina DELTA"
+    del third[2]
+    return [first, second, third]
+
+
+def test_a_missing_row_is_restored_and_marked(built):
+    staging = built(*holed_tour())
+
+    restored = staging.results.filter(pl.col("restored"))
+    assert restored.select("finish_id", "rider_id", "rank").rows() == [
+        ("2015-tour-a-03", "delta-dina-fra", 3)
+    ]
+    assert staging.finishes.filter(pl.col("finish_id") == "2015-tour-a-03")["riders"].item() == 12
+    validate(staging)
