@@ -926,3 +926,16 @@ On real races, once the peloton is passed:
 
 On 2012 to 2018 the Elo is therefore the best of at least 144 settings, while the reference has two
 fitted numbers. Only 2019 puts them on equal terms.
+
+## 2026-12-08: The global Elo passes the synthetic peloton
+
+The grid was run on seeds 100 to 104. All 35 settings have a lowest Spearman correlation of 0.997:
+the peloton does not tell them apart. The written rule picks `v0` = 0.5 and `m` = 1 on differences
+in the fourth decimal.
+
+With that setting alone, the lowest correlation over the classes is 0.998, 0.997, 0.997, 0.998 and
+0.997 on seeds 0 to 4, against the 0.9 asked. C5 is met for the global Elo, at the first attempt.
+
+This says that the update is not broken, and no more. Without terrain, 600 finishes ranking 150
+riders each leave little to get wrong, and a mean place would pass too. It says nothing about the
+settings real races need, nor about the variance of a rider.
