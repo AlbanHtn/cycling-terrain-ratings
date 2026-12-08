@@ -256,6 +256,7 @@ def test_the_report_gives_each_class_its_winners_and_verdict():
     assert "| flat | mountain | 8 / 8 | 0 |" in report
     assert "2 left out" in report
     assert "| Flat | 8 | 1 | Ann A (8) |" in report
+    assert "## What this does not show" in report
 
 
 def test_no_real_winner_is_read_when_the_synthetic_check_fails(tmp_path, monkeypatch):

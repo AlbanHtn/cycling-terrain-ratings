@@ -47,3 +47,11 @@ A class has winners of its own when all its pairs are distinct.
 | Mountain | 306 | 144 | Vincenzo NIBALI (13), Joaquim RODRIGUEZ OLIVER (12), Christopher FROOME (11) | 4 of 4 | yes |
 | Time trial | 155 | 66 | Tony MARTIN (20), Fabian CANCELLARA (12), Rohan DENNIS (11) | 4 of 4 | yes |
 | Cobbles | 50 | 24 | Fabian CANCELLARA (7), Peter SAGAN (6), Greg VAN AVERMAET (5) | 4 of 4 | yes |
+
+## What this does not show
+
+- Riders choose their races, while the shuffle takes any rider as able to win any finish of the season and tier. Part of a difference may come from who starts.
+- Form is not separated from terrain, and a race won again in a later season counts like any other couple. Cobbled races all fall within a few weeks of spring.
+- Distinct does not mean far apart: the ratio says how far.
+- Only winners are counted, nothing of the places behind them.
+- Different winners do not show that ratings by class forecast better.

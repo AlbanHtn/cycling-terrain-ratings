@@ -295,6 +295,16 @@ def render(
             ["Class", "Finishes", "Winners", "Most wins", "Pairs distinct", "Winners of its own"],
             _class_rows(rows, table, riders),
         ),
+        "",
+        "## What this does not show",
+        "",
+        "- Riders choose their races, while the shuffle takes any rider as able to win any finish "
+        "of the season and tier. Part of a difference may come from who starts.",
+        "- Form is not separated from terrain, and a race won again in a later season counts like "
+        "any other couple. Cobbled races all fall within a few weeks of spring.",
+        "- Distinct does not mean far apart: the ratio says how far.",
+        "- Only winners are counted, nothing of the places behind them.",
+        "- Different winners do not show that ratings by class forecast better.",
     ]
     return "\n".join(lines) + "\n"
 
