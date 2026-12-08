@@ -1029,3 +1029,60 @@ Completes "Two things the data cannot undo", before any old revision is read.
   class.
 - Only the types are read: no standing of any season.
 - With fewer than 30 stages compared, the work stops to look at what the check can say.
+
+## 2026-12-08: The Elo by terrain
+
+Written before the model is coded or run. It uses the mechanism of "The global Elo".
+
+A rider has a rating `r` with a step `u`, and for each of the five classes a deviation `d` with a
+step `t`. A new rider has `r` and every `d` at 0, `u` at the step of the setting and every `t` at
+`rho` times that step.
+
+- In a finish of a class, the strength of a rider is `r + d` of that class, and `g` and `h` are
+  summed over the counted duels as before. With `w = 1 / (field - 1)` and `V = u + t`:
+  `r` becomes `r + u w g / (1 + V w h)`, `d` becomes `d + t w g / (1 + V w h)`,
+  `u` becomes `u (1 + t w h) / (1 + V w h)` and `t` becomes `t (1 + u w h) / (1 + V w h)`.
+- This is the update of the global Elo applied to the strength, shared between its two parts in
+  proportion to their steps. The covariance it creates between them is dropped.
+- A finish without a class updates `r` and `u` alone, with expected results from `r`.
+- The forecast of a class is beta times `r + d`; of a finish without a class, beta times `r`.
+- The half-life ages `r`, every `d` and every step from the last finish of the rider, whatever its
+  class: one clock per rider.
+- With `rho` at 0 the deviations stay at 0, and the model is the global Elo to the last bit.
+
+Rejected:
+
+- Sharing one step between the rating and the deviations. Finishes without a class would then move a
+  rider less than in the global Elo, and not at all if the whole step went to the deviations.
+- A rating per class learnt apart and mixed with the global one: further from the planned model, a
+  global rating plus a deviation.
+
+## 2026-12-08: The grids of the Elo by terrain
+
+Written before the first run.
+
+On the synthetic peloton, with deviations by class and the rules of "How a model may pass the
+synthetic peloton":
+
+- steps: the 11 from 0.25 to 256 of the global Elo; `rho`: 0, 0.25, 1, 4;
+- every place is read and there is no half-life: 44 settings;
+- between exact ties, the smallest `rho`, then the smallest step;
+- a failure on seeds 0 to 4 stops the work before real races;
+- the same pelotons are also run with the setting chosen on real races, which reads fewer places.
+  That figure decides nothing.
+
+On real races:
+
+- places 1, 3, 10, 20 and every place; steps 0.5, 2, 8, 32 and 128; half-lives of 180, 365, 730 and
+  1,460 days, and none. These are the lists on which the search of the global Elo ended;
+- `rho`: 0, 0.25, 1, 4: 500 settings in all;
+- the lowest log loss of the winner on the stages with an earlier stage of 2012 to 2018, beta being
+  fitted for each; between exact ties, the smallest `rho`;
+- the lists are widened by the rule of the global Elo. A best `rho` of 4 adds 16, and nothing lies
+  below 0.
+
+At `rho` = 0 the search is the one of the global Elo again. If the best setting is there, the
+deviations bring nothing on these seasons, and that is recorded.
+
+On 2012 to 2018 the Elo by terrain is the best of at least 500 settings, the global Elo of 125.
+Only 2019 puts them on close to equal terms.
