@@ -22,6 +22,7 @@ from cycling_ratings.stages import (
     standings,
 )
 from cycling_ratings.staging.restore import NOT_CLASSIFIED, restored_rows
+from cycling_ratings.terrain import one_day_terrain, stage_terrain
 
 RACES = {
     "edition_id": pl.String,
@@ -41,7 +42,17 @@ FINISHES = {
     "listed_index": pl.Int64,
     "stage_check": pl.String,
     "discipline": pl.String,
+    "terrain": pl.String,
+    "terrain_source": pl.String,
     "riders": pl.Int64,
+}
+STAGE_TYPES = {
+    "edition_id": pl.String,
+    "listed_index": pl.Int64,
+    "stage_label": pl.String,
+    "terrain": pl.String,
+    "page": pl.String,
+    "revision": pl.Int64,
 }
 EXCLUDED = {"year": pl.Int64, "reason": pl.String, "count": pl.Int64}
 PAGE_PLACES = {"finish_id": pl.String, "place": pl.Int64, "name": pl.String}
@@ -53,6 +64,8 @@ class Staging:
     finishes: pl.DataFrame
     results: pl.DataFrame
     riders: pl.DataFrame
+    # The types of the stage lists, which are published under the licence of Wikipedia.
+    stage_types: pl.DataFrame
     excluded: pl.DataFrame
     # What Wikipedia gives as the first riders of a stage; a check, never an input.
     page_places: pl.DataFrame
@@ -90,10 +103,11 @@ def _races_and_finishes(
     history: pl.DataFrame,
     table: dict[str, list[str]],
     pages: dict[str, Page | None],
+    catalogue: dict[str, str],
     excluded: Counter,
-) -> tuple[list[dict], list[dict], list[dict]]:
-    """One row per edition, one per kept finish with the standing it comes from, and the places
-    that the result tables of the pages give the stages."""
+) -> tuple[list[dict], list[dict], list[dict], list[dict]]:
+    """One row per edition, one per kept finish with the standing it comes from, the places that
+    the result tables of the pages give the stages, and the types of the stage lists."""
     lazy = history.lazy()
     editions = (
         lazy.group_by(EDITION)
@@ -114,7 +128,9 @@ def _races_and_finishes(
         .collect()
         .group_by(EDITION)
     }
-    races, finishes, written = [], [], []
+    one_day = editions.filter(pl.col("kind") == "one_day")["competition"]
+    classics = one_day_terrain([unescape(name) for name in one_day], catalogue)
+    races, finishes, written, types = [], [], [], []
     for edition in editions.to_dicts():
         year, competition = key = edition["year"], edition["competition"]
         candidates = [pages[title] for title in titles[key] if pages.get(title)]
@@ -134,9 +150,31 @@ def _races_and_finishes(
         )
         if edition["kind"] == "one_day":
             for standing in whole.get(key, []):
-                finishes.append({**standing, "finish_id": edition_id, "edition_id": edition_id})
+                finishes.append(
+                    {
+                        **standing,
+                        "finish_id": edition_id,
+                        "edition_id": edition_id,
+                        "terrain": classics[unescape(competition)],
+                        "terrain_source": "catalogue",
+                    }
+                )
             continue
-        listed = next(filter(None, (stage_list(page.text) for page in candidates)), [])
+        page, listed = next(
+            ((page, stages) for page in candidates if (stages := stage_list(page.text))), (None, [])
+        )
+        types += [
+            {
+                "edition_id": edition_id,
+                "listed_index": index,
+                "stage_label": stage.label,
+                "terrain": stage.terrain,
+                "page": page.title,
+                "revision": page.revid,
+            }
+            for index, stage in enumerate(listed)
+            if stage.terrain
+        ]
         tables = next(filter(None, (stage_results(page.text) for page in candidates)), {})
         for order, standing in enumerate(_stages(found.get(key, []), listed, excluded), start=1):
             label = standing.get("stage_label")
@@ -144,15 +182,21 @@ def _races_and_finishes(
                 {"finish_id": f"{edition_id}-{order:02d}", "place": place, "name": name}
                 for place, name in tables.get(stage_number(label) if label else None, {}).items()
             ]
+            index = standing.get("listed_index")
+            terrain, source = stage_terrain(
+                None if index is None else listed[index].terrain, standing["discipline"]
+            )
             finishes.append(
                 {
                     **standing,
                     "finish_id": f"{edition_id}-{order:02d}",
                     "edition_id": edition_id,
                     "stage_order": order,
+                    "terrain": terrain,
+                    "terrain_source": source,
                 }
             )
-    return races, finishes, written
+    return races, finishes, written, types
 
 
 def _restored(history: pl.DataFrame, finishes: list[dict]) -> pl.DataFrame:
@@ -184,10 +228,13 @@ def build(
     table: dict[str, list[str]],
     pages: dict[str, Page | None],
     aliases: dict[tuple[str, str], str],
+    catalogue: dict[str, str],
 ) -> Staging:
     """`history` is the scope of past seasons as `read_history` gives it."""
     excluded: Counter = Counter()
-    races, finishes, written = _races_and_finishes(history, table, pages, excluded)
+    races, finishes, written, types = _races_and_finishes(
+        history, table, pages, catalogue, excluded
+    )
 
     every = standings(history.lazy()).select("standing", "first_row", "riders").collect()
     kept = pl.DataFrame(
@@ -234,6 +281,7 @@ def build(
         riders=riders.filter(pl.col("rider_id").is_in(results["rider_id"].unique().implode())).sort(
             "rider_id"
         ),
+        stage_types=pl.DataFrame(types, schema=STAGE_TYPES).sort("edition_id", "listed_index"),
         excluded=pl.DataFrame(
             [
                 {"year": year, "reason": reason, "count": count}

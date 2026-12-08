@@ -6,6 +6,7 @@ import polars as pl
 from cycling_ratings.ingest.scope import ROAD_DISCIPLINES
 from cycling_ratings.stages import MIN_RIDERS
 from cycling_ratings.staging.build import Staging
+from cycling_ratings.terrain import CLASSES, SOURCES
 
 # Two stages can be run on one day.
 EXTRA_STAGES = 1
@@ -42,6 +43,8 @@ SCHEMAS = {
                 pl.String, pa.Check.isin(["name", "position", "unlisted"]), nullable=True
             ),
             "discipline": pa.Column(pl.String, pa.Check.isin(list(ROAD_DISCIPLINES))),
+            "terrain": pa.Column(pl.String, pa.Check.isin(list(CLASSES)), nullable=True),
+            "terrain_source": pa.Column(pl.String, pa.Check.isin(list(SOURCES))),
             "riders": pa.Column(pl.Int64, pa.Check.ge(MIN_RIDERS)),
         },
         strict=True,
@@ -64,6 +67,18 @@ SCHEMAS = {
             "country": pa.Column(pl.String, pa.Check.str_matches(r"^[A-Z]{3}$")),
             "birth_year": pa.Column(pl.Int64, pa.Check.in_range(1950, 2005), nullable=True),
         },
+        strict=True,
+    ),
+    "stage_types": pa.DataFrameSchema(
+        {
+            "edition_id": pa.Column(pl.String),
+            "listed_index": pa.Column(pl.Int64, pa.Check.ge(0)),
+            "stage_label": pa.Column(pl.String),
+            "terrain": pa.Column(pl.String, pa.Check.isin(list(CLASSES))),
+            "page": pa.Column(pl.String),
+            "revision": pa.Column(pl.Int64),
+        },
+        unique=["edition_id", "listed_index"],
         strict=True,
     ),
 }
@@ -103,6 +118,12 @@ def _across(staging: Staging) -> list[str]:
     winners = results.filter(pl.col("rank") == 1)
     report(
         "finishes without a winner", finishes.join(winners, on="finish_id", how="anti"), "finish_id"
+    )
+
+    report(
+        "finishes with a class and no source, or the reverse",
+        finishes.filter(pl.col("terrain").is_null() != (pl.col("terrain_source") == "none")),
+        "finish_id",
     )
 
     per_edition = (

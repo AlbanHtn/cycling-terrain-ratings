@@ -15,6 +15,13 @@ A4_THRESHOLD = 0.95
 LATE_STAGE = 8
 # Share of the places both list that must agree for a result table to be that of the stage.
 SAME_STAGE = 0.7
+TERRAIN_COLUMNS = {
+    "flat": "Flat",
+    "hilly": "Hilly",
+    "mountain": "Mountain",
+    "itt": "Time trial",
+    "cobbles": "Cobbles",
+}
 
 
 def _table(header: list[str], rows: list) -> list[str]:
@@ -72,6 +79,33 @@ def _a4(places: pl.DataFrame) -> str:
 
 def _complete_share(staging: Staging) -> float:
     return _places(staging)["complete"].mean()
+
+
+def _terrain(staging: Staging) -> list[str]:
+    finishes = staging.finishes.join(staging.races, on="edition_id")
+    terrain = pl.col("terrain")
+    by_season = (
+        finishes.group_by("year")
+        .agg(
+            *((terrain == name).sum().alias(name) for name in TERRAIN_COLUMNS),
+            terrain.is_null().sum().alias("none"),
+        )
+        .sort("year")
+        .rows()
+    )
+    dated = finishes.filter(pl.col("start_date").is_not_null())
+    sources = finishes.group_by("terrain_source").len().sort("terrain_source").rows()
+    return [
+        "## Terrain",
+        "",
+        "Finishes by class. A finish without a class updates the global rating only.",
+        "",
+        *_table(["Season", *TERRAIN_COLUMNS.values(), "No class"], by_season),
+        "",
+        *_table(["Source of the class", "Finishes"], sources),
+        "",
+        f"Of {dated.height} dated finishes, {dated['terrain'].is_null().sum()} have no class.",
+    ]
 
 
 def _same_rider(listed: str, written: str) -> bool:
@@ -172,7 +206,9 @@ def render(staging: Staging) -> str:
         "",
         *_table(["Reason", "Count"], left_out),
         "",
-        f"Stages not tied to a listed stage, and so without a type: {untied} of {stages.height}.",
+        f"Stages not tied to a listed stage: {untied} of {stages.height}.",
+        "",
+        *_terrain(staging),
         "",
         "## Places 1 to 20",
         "",

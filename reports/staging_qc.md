@@ -40,7 +40,34 @@ Whole standings for the stage list and the running totals, single rows otherwise
 | not in the stage list | 17 |
 | running total | 17 |
 
-Stages not tied to a listed stage, and so without a type: 227 of 2206.
+Stages not tied to a listed stage: 227 of 2206.
+
+## Terrain
+
+Finishes by class. A finish without a class updates the global rating only.
+
+| Season | Flat | Hilly | Mountain | Time trial | Cobbles | No class |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2010 | 37 | 37 | 23 | 16 | 4 | 72 |
+| 2011 | 30 | 34 | 21 | 15 | 5 | 83 |
+| 2012 | 41 | 40 | 26 | 17 | 5 | 78 |
+| 2013 | 44 | 48 | 30 | 15 | 6 | 49 |
+| 2014 | 64 | 62 | 36 | 14 | 6 | 10 |
+| 2015 | 51 | 81 | 36 | 15 | 6 | 17 |
+| 2016 | 79 | 111 | 40 | 25 | 6 | 33 |
+| 2017 | 79 | 119 | 40 | 20 | 6 | 44 |
+| 2018 | 92 | 116 | 54 | 18 | 6 | 41 |
+| 2019 | 90 | 124 | 47 | 21 | 6 | 12 |
+| 2020 | 51 | 71 | 37 | 11 | 3 | 0 |
+
+| Source of the class | Finishes |
+| --- | --- |
+| catalogue | 370 |
+| discipline | 24 |
+| none | 439 |
+| stage list | 1743 |
+
+Of 2558 dated finishes, 430 have no class.
 
 ## Places 1 to 20
 

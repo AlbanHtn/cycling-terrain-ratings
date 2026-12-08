@@ -16,8 +16,11 @@ from cycling_ratings.riders import read_aliases
 from cycling_ratings.staging.build import build
 from cycling_ratings.staging.checks import validate
 from cycling_ratings.staging.report import render
+from cycling_ratings.terrain import read_catalogue
 
 TABLES_PATH = Path("data/staging")
+# Derived from Wikipedia: versioned, apart from the code and under its own licence.
+STAGE_TYPES_PATH = Path("terrain/wikipedia_stage_types.csv")
 REPORT_PATH = Path("reports/staging_qc.md")
 
 
@@ -27,13 +30,16 @@ def main() -> None:
     by_edition = edition_titles(history_editions(), table)
     titles = season_titles() + [title for names in by_edition.values() for title in names]
     history = read_history(RAW_PATH, SEASONS).collect(engine="streaming")
-    staging = build(history, table, collect_pages(titles), read_aliases())
+    staging = build(history, table, collect_pages(titles), read_aliases(), read_catalogue())
     validate(staging)
     TABLES_PATH.mkdir(parents=True, exist_ok=True)
     for name in ("races", "finishes", "results", "riders"):
         getattr(staging, name).write_parquet(TABLES_PATH / f"{name}.parquet")
+    STAGE_TYPES_PATH.parent.mkdir(exist_ok=True)
+    staging.stage_types.write_csv(STAGE_TYPES_PATH, line_terminator="\n")
     REPORT_PATH.write_text(render(staging), encoding="utf-8", newline="\n")
-    print(f"{TABLES_PATH.as_posix()}/ and {REPORT_PATH.as_posix()} written")
+    written = [f"{TABLES_PATH.as_posix()}/", STAGE_TYPES_PATH.as_posix(), REPORT_PATH.as_posix()]
+    print(", ".join(written) + " written")
 
 
 if __name__ == "__main__":

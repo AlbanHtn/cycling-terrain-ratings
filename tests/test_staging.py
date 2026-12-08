@@ -36,6 +36,8 @@ TABLE = {
     "Tour C": ["Tour C"],
 }
 
+CATALOGUE = {"Classic B": "cobbles"}
+
 PAGES = {
     "2015 Tour A": Page("2015 Tour A", 1, TOUR_PAGE),
     "2015 Classic B": Page("2015 Classic B", 2, CLASSIC_PAGE),
@@ -72,7 +74,7 @@ def built(make_results):
     def run(*standings):
         rows = [row for block in standings for row in block]
         history = in_scope(make_results(*rows).with_row_index("row")).collect()
-        return build(history, TABLE, PAGES, aliases={})
+        return build(history, TABLE, PAGES, aliases={}, catalogue=CATALOGUE)
 
     return run
 
@@ -123,6 +125,39 @@ def test_stages_are_numbered_in_order_and_tied_to_the_listed_stages(built):
         ("2015-tour-a-01", 1, "1", "name"),
         ("2015-tour-a-02", 2, "2", "position"),
         ("2015-tour-a-03", 3, "3", "name"),
+    ]
+
+
+def test_each_finish_has_a_class_or_is_marked_without_one(built):
+    time_trial = stage("Zed OTHER", competition="Tour C")
+    for row in time_trial:
+        row["discipline"] = "Individual Time Trial"
+
+    staging = built(
+        *tour(),
+        standing("Ann ALPHA", "Classic B", ONE_DAY),
+        time_trial,
+        stage("Carl GAMMA", competition="Tour C"),
+    )
+
+    assert staging.finishes.select("finish_id", "terrain", "terrain_source").rows() == [
+        ("2015-classic-b", "cobbles", "catalogue"),
+        ("2015-tour-a-01", "flat", "stage list"),
+        ("2015-tour-a-02", "hilly", "stage list"),
+        ("2015-tour-a-03", "hilly", "stage list"),
+        ("2015-tour-c-01", "itt", "discipline"),
+        ("2015-tour-c-02", None, "none"),
+    ]
+    validate(staging)
+
+
+def test_the_listed_types_are_kept_apart_with_their_page_and_revision(built):
+    staging = built(stage("Ann ALPHA"))
+
+    assert staging.stage_types.rows() == [
+        ("2015-tour-a", 0, "1", "flat", "2015 Tour A", 1),
+        ("2015-tour-a", 1, "2", "hilly", "2015 Tour A", 1),
+        ("2015-tour-a", 2, "3", "hilly", "2015 Tour A", 1),
     ]
 
 
@@ -187,6 +222,9 @@ def test_sound_tables_pass_the_checks(built):
         ("races", lambda t: t.with_columns(end_date=pl.lit(date(2015, 4, 1))), "races"),
         ("races", lambda t: t.with_columns(end_date=pl.lit(date(2015, 5, 1))), "days"),
         ("riders", lambda t: t.with_columns(country=pl.lit("France")), "riders"),
+        ("finishes", lambda t: t.with_columns(terrain=pl.lit("gravel")), "finishes"),
+        ("finishes", lambda t: t.with_columns(terrain=pl.lit(None, pl.String)), "class"),
+        ("stage_types", lambda t: pl.concat([t, t.head(1)]), "stage_types"),
     ],
 )
 def test_a_broken_table_is_refused(built, table, change, message):
@@ -205,6 +243,8 @@ def test_the_report_counts_what_is_kept_and_what_is_left_out(built):
     assert "| 2015 | 2 | 0 | 1 | 2 | 1 | 0 | 48 |" in report
     assert "| not in the stage list | 1 |" in report
     assert "| first | one_day | 1 | 0.0% |" in report
+    assert "| 2015 | 1 | 2 | 0 | 0 | 1 | 0 |" in report
+    assert "Of 4 dated finishes, 0 have no class." in report
     assert render(staging) == report
 
 
@@ -253,7 +293,8 @@ def test_the_report_checks_the_restored_rows_against_the_stage_results(built, ma
     )
     rows = [row for block in holed_tour() for row in block]
     history = in_scope(make_results(*rows).with_row_index("row")).collect()
-    staging = build(history, TABLE, {**PAGES, "2015 Tour A": Page("", 1, page)}, aliases={})
+    pages = {**PAGES, "2015 Tour A": Page("", 1, page)}
+    staging = build(history, TABLE, pages, aliases={}, catalogue=CATALOGUE)
 
     report = render(staging)
 
