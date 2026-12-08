@@ -32,7 +32,11 @@ class Peloton:
     results: pl.DataFrame
 
 
-def draw_peloton(rng: np.random.Generator, terrain_sd: float = TERRAIN_SD) -> Peloton:
+def draw_peloton(
+    rng: np.random.Generator,
+    terrain_sd: float = TERRAIN_SD,
+    finishes_per_class: dict[str, int] = FINISHES_PER_CLASS,
+) -> Peloton:
     """Strengths that do not change over time, and the finishes they produce.
 
     With `terrain_sd` at 0 every rider is as strong on each class as overall.
@@ -40,7 +44,7 @@ def draw_peloton(rng: np.random.Generator, terrain_sd: float = TERRAIN_SD) -> Pe
     riders = np.array([f"rider-{number:03d}" for number in range(RIDERS)])
     overall = rng.normal(0.0, OVERALL_SD, RIDERS)
     by_class = overall[:, None] + rng.normal(0.0, terrain_sd, (RIDERS, len(CLASSES)))
-    counts = [FINISHES_PER_CLASS[terrain] for terrain in CLASSES]
+    counts = [finishes_per_class[terrain] for terrain in CLASSES]
     terrains = rng.permutation(np.repeat(CLASSES, counts)).tolist()
 
     finish_ids = [f"finish-{number:04d}" for number in range(len(terrains))]

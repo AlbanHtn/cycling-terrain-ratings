@@ -20,3 +20,4 @@ audit:
 
 staging:
 	uv run python -m cycling_ratings.staging
+	uv run python -m cycling_ratings.signature
