@@ -1211,3 +1211,37 @@ are confirmed (57%).
 
 The rule written for 2019 stands. Whether the 5% bound should now send the question back to scoping
 is open, and is to be settled before 2019 is computed.
+
+## 2026-12-08: What a review of the Elo by terrain settled
+
+An independent reading found no leak in the code and recomputed the figures. It found conclusions
+that went further than the work.
+
+"Stage types hold, by one stage" says too much. The written rule was applied, but:
+
+- of the 49 sampled pages that existed before their race, 9 types were not confirmed: 2 had changed
+  and 7 were not announced yet, so they were written after the start, where a result could have
+  entered them;
+- 2 changes in 42 give a 95% interval of 0.6% to 16% (exact binomial);
+- the sample covers the first tier of 2015 to 2019 only. The comparison of 2019 since made shows far
+  more changes.
+
+What the gain rests on (`reports/terrain_checks.md`, in sample, deciding nothing):
+
+- dealing the classes again among the finishes of a season, or of an edition, does worse than one
+  rating for all classes: what helps is the class of each stage, not the make-up of a race. The
+  3.820 against 4.164, 4.165 and 4.149 recorded above are those lines;
+- telling flat from hilly is worth at most 0.086 of the 0.233; time trials and mountain stages alone
+  already give 3.910;
+- none of this says that a class was known before the start.
+
+Limits now written down:
+
+- A stage takes its class from the listed stage its winner points to, with a matching that reads
+  the whole list of the edition, later stages included. The replay does not cover this path. The
+  stages matched by place in the list gain as much as those matched by name.
+- With one clock per rider, a rider who races often keeps the deviation of a class they no longer
+  race, and its step does not grow back.
+- C5 is not passed at the setting used on real races. The gain shows that classes help to forecast,
+  not that the deviations of a rider are well estimated: nothing is to be claimed about them without
+  saying so.
