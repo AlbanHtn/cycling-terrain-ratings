@@ -1192,3 +1192,22 @@ Nothing may change once 2019 is read. A run stops if one of these differs:
 
 The calibration slope, which C4 reads on 2021, is given with a 95% interval that resamples whole
 editions, 10,000 times with seed 0, for the reference and the models.
+
+## 2026-12-08: Many stage types of 2019 changed after the races
+
+`reports/stage_type_revisions_2019.md`: of the 210 classed stages of 2019 with an earlier stage, 119
+are confirmed (57%).
+
+| Tier | Stages | Confirmed | Changed | No type before | No revision before |
+| --- | --- | --- | --- | --- | --- |
+| first | 137 | 98 | 16 | 23 | 0 |
+| second | 73 | 21 | 2 | 7 | 43 |
+
+- Where an old revision gives a type, 18 of 137 differ (13%), and 16 of 114 in the first tier (14%).
+  This is well above the 2 of 42 found on the sample of 2015 to 2019, which passed the 5% bound.
+- The rows were read again: same stage, same course, another type. The changes go both ways: 5 from
+  hilly to flat, 5 from flat to hilly, 5 from mountain to hilly, 3 from hilly to mountain.
+- Whether they follow the results was not looked at: no standing of 2019 may be read yet.
+
+The rule written for 2019 stands. Whether the 5% bound should now send the question back to scoping
+is open, and is to be settled before 2019 is computed.
