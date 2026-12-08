@@ -1086,3 +1086,20 @@ deviations bring nothing on these seasons, and that is recorded.
 
 On 2012 to 2018 the Elo by terrain is the best of at least 500 settings, the global Elo of 125.
 Only 2019 puts them on close to equal terms.
+
+## 2026-12-08: Stage types hold, by one stage
+
+`reports/stage_type_revisions.md`: of 50 stages, 42 are compared and 2 have changed class (4.8%),
+under the 5% that would send the question back to scoping. A third change would have: 7.1%. The
+project goes on with the types read today.
+
+- Both changes go from hilly, before the race, to flat today. A type edited after a bunch sprint
+  would carry the result into the class, which two cases cannot show or rule out. No result was
+  read to look into it.
+- 7 stages have no type before the race: those revisions are short pages that announce none for
+  any stage. One page did not exist yet.
+- The reader of old revisions gives the type of the table for all 713 stages the sample is drawn
+  from, on the revisions read today.
+
+The check covers the first tier of 2015 to 2019 only, not the earlier pages, whose types are also
+fewer.
