@@ -616,3 +616,34 @@ What follows from the result:
 
 Rejected: predicting winners from their earlier wins by class, which is already a model and what
 criterion C2 tests; comparing the age or country of winners, which says little about terrain.
+
+## 2026-12-08: The verdict on a pair of classes drops its ratio
+
+The measure above failed its check on the synthetic peloton, before any real winner was read.
+
+- Without strengths by class, no pair came out distinct for seeds 0 to 4, as required.
+- With them, flat and hilly, flat and mountain, hilly and mountain came out distinct in 3, 4 and 3
+  of the five pelotons, where five were required.
+
+The p-values of those pairs were under 0.05 every time: the bound of 0.8 on the ratio rejected the
+rest. A strong rider wins on every class, so classes that really differ still share many winners.
+Over 20 seeds, with a throwaway script, the ratio of the three pairs had a median of 0.75 to 0.77
+and ran from 0.54 to 0.98. How low it goes depends on the spread of strengths by class, which on
+the synthetic peloton is a round figure, not an estimate. A bound of 0.9 fails the check too.
+
+The rule is now:
+
+| Verdict on a pair | Condition |
+|---|---|
+| distinct | corrected p under 0.05 |
+| not shown | otherwise |
+
+The ratio is reported as the size of the difference. For a distinct pair whose ratio is over 0.8,
+the next phase also tries the model with the two classes merged, and 2019 decides. The synthetic
+check asks the same two things as before.
+
+Over the 20 seeds, one pair came out distinct once without strengths by class (mountain and
+cobbles). With them, the three pairs above were distinct 18 to 20 times, the pairs with cobbles 7
+to 12 times only: a cobbled pair that is not shown says little.
+
+The rule was changed after seeing synthetic results only.
