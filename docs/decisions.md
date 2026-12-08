@@ -724,7 +724,7 @@ Reference:
   without points are all tied. The probability of winning is proportional to rank to the power of
   minus theta.
 - One theta, chosen on the first group of 2012 to 2018 by the log loss of the winner, serves both
-  groups.
+  groups. (For the top 10, "The reference takes a second theta for the top 10" replaces it.)
 
 Floor: the same probability for every rider of the field.
 
@@ -835,3 +835,25 @@ Settled before any model exists, so that models and the reference compete on equ
 - The second number is a multiple of beta, found by the search used for the reference, between the
   same bounds.
 - The floor has none: every rider is equal in it.
+
+## 2026-12-08: What a review of the evaluation settled
+
+An independent reading found no leak in the forecasts. Written before any model exists.
+
+- C1, C2 and C4 are decided by the figure, as planned. Each is given with its 95% interval,
+  resampling whole editions, and a difference whose interval holds 0 is called not
+  distinguishable. C3 keeps its own rule.
+- The second number for the top 10 is a calibration step. C4 therefore reads how well that
+  calibration holds, not what the ratings give on their own. It is not met by construction: the
+  reference, calibrated this way, has a slope of 1.17 on the seasons that served to fit it.
+- Correction: where every rider of a field is equal, as in the floor, the top 10 is computed
+  exactly, not drawn.
+- The Spearman correlation describes and decides nothing: it is read among the riders who finished
+  in the first 20, and the floor has none.
+- The replay applies the same rule of dates as the forecasts, so a wrong date stays unseen. The
+  staging checks bound this only in part: a stage race cannot have more stages than days plus one,
+  and the two sources of dates agree for 547 of 549 editions.
+- Only the reference has been replayed. Every model is replayed before it is scored.
+
+Rejected: requiring the intervals of C1 and C2 to exclude 0. With about 220 finishes in 2019,
+ratings by terrain could be dropped although they help a little.
