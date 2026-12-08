@@ -1288,3 +1288,35 @@ Decided after the measure on 2012 to 2018 and before any score on 2019. The clas
 built, and C2 is also given on the stages whose type is confirmed; if the two differences have
 different signs, the question goes back to scoping, as written in "What is fixed before 2019 is
 computed".
+
+## 2026-12-08: What is added before 2019 is computed
+
+Written before any forecast of 2019. Everything here decides nothing.
+
+The four sensitivities of "How forecasts are evaluated" are read as follows, with the settings and
+the numbers fixed on 2012 to 2018, none being fitted again:
+
+- Without the finishes with an empty place among the first ten: those where a rank from 1 to 10 is
+  held by no row, a tie leaving one empty. Only the finishes scored change.
+- Without the unlisted finishes and those that follow a missing stage: a stage follows a missing one
+  when the list of its page has a stage between it and the previous kept one. A stage whose place in
+  the list is unknown is not counted so. Only the finishes scored change.
+- Without restored rows: they are removed from the history, the fields and the results. A finish
+  whose winner was restored is then left out.
+- Without the unlisted stages in the history: no model learns from them. Fields and finishes scored
+  do not change.
+
+Four sensitivities are added, which the review of the Elo by terrain had proposed:
+
+- flat and hilly merged into one class;
+- time trials and mountain stages alone, the other finishes having no class;
+- the classes dealt again at random within each edition, seeds 0, 1 and 2;
+- the first and the second tier apart: C1 and C2 on the forecasts as they are.
+
+For the first three the classes change throughout the history. The Elo by terrain keeps its
+setting and gets a beta of its own, chosen on 2012 to 2018 as in `reports/terrain_checks.md`, and
+is compared with the global Elo on the log loss of the winner alone.
+
+All eight are given for 2019 and for 2012 to 2018, where they are in sample, on the stages with an
+earlier stage. The code of the 2019 run is committed before its first run, and any change made to it
+afterwards is recorded here.
