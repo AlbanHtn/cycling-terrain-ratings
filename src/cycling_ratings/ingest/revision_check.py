@@ -1,7 +1,7 @@
 """Whether the stage types read today are those announced before the races.
 
-The rules are in docs/decisions.md, "How the revisions are compared" and "What is fixed before
-2019 is computed".
+The rules are in docs/decisions.md, "How the revisions are compared", "What is fixed before 2019
+is computed" and "How the types announced before the races are measured on 2012 to 2018".
 """
 
 from collections.abc import Sequence
@@ -19,6 +19,9 @@ REPORT_PATH = Path("reports/stage_type_revisions.md")
 REPORT_2019_PATH = Path("reports/stage_type_revisions_2019.md")
 # derived from Wikipedia, hence next to the stage types and under the same licence
 CONFIRMED_PATH = Path("terrain/stage_types_before_start_2019.csv")
+REPORT_EARLIER_PATH = Path("reports/stage_type_revisions_2010_2018.md")
+EARLIER_PATH = Path("terrain/stage_types_before_start_2010_2018.csv")
+EARLIER_SEASONS = range(2010, 2019)
 SEASONS = range(2015, 2020)
 SIZE = 50
 MIN_COMPARED = 30
@@ -69,11 +72,24 @@ def judging_stages(
     finishes: pl.DataFrame, races: pl.DataFrame, types: pl.DataFrame
 ) -> pl.DataFrame:
     """The classed stages of 2019 that have an earlier stage: those C2 is read on."""
-    editions = races.filter((pl.col("year") == 2019) & pl.col("start_date").is_not_null())
+    later = finishes.filter((pl.col("stage_order") >= 2) & pl.col("terrain").is_not_null())
+    return _with_pages(later, races.filter(pl.col("year") == 2019), types)
+
+
+def earlier_stages(
+    finishes: pl.DataFrame, races: pl.DataFrame, types: pl.DataFrame
+) -> pl.DataFrame:
+    """The stages of 2010 to 2018 whose class comes from a stage list."""
+    listed = finishes.filter(pl.col("terrain_source") == "stage list")
+    return _with_pages(listed, races.filter(pl.col("year").is_in(list(EARLIER_SEASONS))), types)
+
+
+def _with_pages(finishes: pl.DataFrame, races: pl.DataFrame, types: pl.DataFrame) -> pl.DataFrame:
+    """The finishes of the dated editions, with the page their stage was read on."""
+    editions = races.filter(pl.col("start_date").is_not_null())
     return (
-        finishes.filter((pl.col("stage_order") >= 2) & pl.col("terrain").is_not_null())
-        .select("finish_id", "edition_id", "listed_index", "terrain", "terrain_source")
-        .join(editions.select("edition_id", "tier", "start_date"), on="edition_id")
+        finishes.select("finish_id", "edition_id", "listed_index", "terrain", "terrain_source")
+        .join(editions.select("edition_id", "year", "tier", "start_date"), on="edition_id")
         .join(
             types.select("edition_id", "listed_index", "stage_label", "page", "revision"),
             on=["edition_id", "listed_index"],
@@ -191,6 +207,35 @@ def render_2019(found: pl.DataFrame) -> str:
     return "\n\n".join(parts) + "\n"
 
 
+def render_earlier(found: pl.DataFrame, agreeing: int) -> str:
+    rows = []
+    for (year, tier), group in found.group_by("year", "tier"):
+        outcomes = group["outcome"].to_list()
+        counted = [len(outcomes)] + [
+            outcomes.count(outcome) for outcome in ("same", "changed", "no type", "no revision")
+        ]
+        rows.append([str(year), tier, *map(str, counted)])
+    outcomes = found["outcome"].to_list()
+    changed = outcomes.count("changed")
+    both = changed + outcomes.count("same")
+    share = f"{changed / both:.1%}" if both else "-"
+    parts = [
+        "# Stage types of 2010 to 2018 before and after the races",
+        "Source: English Wikipedia, revisions of race pages (CC BY-SA 4.0). The rules are in "
+        '`docs/decisions.md`, "How the types announced before the races are measured on 2012 to '
+        '2018". Written by `uv run python -m cycling_ratings.ingest.revision_check`.',
+        f"The stages that take their class from a stage list. {changed} of the {both} stages "
+        f"compared changed ({share}). Stage by stage in `{EARLIER_PATH.as_posix()}`.",
+        "Check of the reader used on old revisions: on the revisions read today, it gives the "
+        f"type of the table for {agreeing} of the {found.height} stages.",
+        _table(
+            ["Season", "Tier", "Stages", "Same", "Changed", "No type before", "No revision before"],
+            sorted(rows),
+        ),
+    ]
+    return "\n\n".join(parts) + "\n"
+
+
 def agreement_today(sample: pl.DataFrame, cache: Path = CACHE) -> int:
     """The stages for which the reader of old revisions finds the type of the table in the
     revision the table was read from."""
@@ -201,9 +246,9 @@ def agreement_today(sample: pl.DataFrame, cache: Path = CACHE) -> int:
     return agreeing
 
 
-def read_types_and_races() -> tuple[pl.DataFrame, pl.DataFrame]:
+def read_types_and_races(seasons: range = SEASONS) -> tuple[pl.DataFrame, pl.DataFrame]:
     types = pl.read_csv(STAGE_TYPES_PATH, schema_overrides={"stage_label": pl.String})
-    races = load_seasons(pl.scan_parquet(TABLES_PATH / "races.parquet"), SEASONS).collect()
+    races = load_seasons(pl.scan_parquet(TABLES_PATH / "races.parquet"), seasons).collect()
     return types, races
 
 
@@ -230,6 +275,16 @@ def main() -> None:
     ).write_csv(CONFIRMED_PATH, line_terminator="\n")
     REPORT_2019_PATH.write_text(render_2019(found), encoding="utf-8", newline="\n")
     print(f"{REPORT_2019_PATH.as_posix()} and {CONFIRMED_PATH.as_posix()} written")
+
+    _, races = read_types_and_races(EARLIER_SEASONS)
+    stages = earlier_stages(finishes, races, types)
+    found = confirm(stages, _before(stages))
+    found.select("finish_id", "terrain", "before", "old_revision", "outcome").write_csv(
+        EARLIER_PATH, line_terminator="\n"
+    )
+    report = render_earlier(found, agreement_today(stages))
+    REPORT_EARLIER_PATH.write_text(report, encoding="utf-8", newline="\n")
+    print(f"{REPORT_EARLIER_PATH.as_posix()} and {EARLIER_PATH.as_posix()} written")
 
 
 if __name__ == "__main__":

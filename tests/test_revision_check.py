@@ -7,9 +7,11 @@ from cycling_ratings.ingest.revision_check import (
     agreement_today,
     compare,
     confirm,
+    earlier_stages,
     judging_stages,
     render,
     render_2019,
+    render_earlier,
     sample_stages,
     verdict,
 )
@@ -252,4 +254,44 @@ def test_the_report_of_2019_counts_each_tier():
     assert "| first | 2 | 1 | 0 | 1 | 0 | 0 |" in report
     assert "| second | 1 | 1 | 1 | 0 | 0 | 0 |" in report
     assert "| a-03 | flat | hilly | 9 |" in report
+    assert "CC BY-SA" in report
+
+
+def stages_before_2019():
+    editions = races(a=(2010, "first"), b=(2018, "second"), c=(2019, "first"), d=(2012, "first"))
+    editions = editions.with_columns(
+        start_date=pl.when(pl.col("edition_id") != "d").then("start_date")
+    )
+    ran = finishes(
+        ("a-01", "a", 1, 0, "flat", "stage list"),
+        ("a-02", "a", 2, 1, "flat", "stage list"),
+        ("b-01", "b", 1, None, "itt", "discipline"),
+        ("b-02", "b", 2, 1, "flat", "stage list"),
+        ("c-01", "c", 1, 0, "flat", "stage list"),
+        ("d-01", "d", 1, 0, "flat", "stage list"),
+    )
+    return earlier_stages(ran, editions, types(["a", "b", "c", "d"], stages=3))
+
+
+def test_every_listed_stage_of_a_dated_edition_of_2010_to_2018_is_compared():
+    stages = stages_before_2019()
+
+    assert stages["finish_id"].to_list() == ["a-01", "a-02", "b-02"]
+    assert stages["start_date"].to_list()[0] == date(2010, 7, 1)
+    assert stages["page"].to_list() == ["page of a", "page of a", "page of b"]
+
+
+def test_the_report_of_the_earlier_seasons_counts_each_season():
+    old = table(COURSE, "| 1 || a || b || || Flat ||", "| 2 || a || b || || Hilly ||")
+    before = {
+        ("page of a", date(2010, 7, 1)): Page("page of a", 9, old),
+        ("page of b", date(2018, 7, 1)): None,
+    }
+
+    report = render_earlier(confirm(stages_before_2019(), before), agreeing=3)
+
+    assert "| 2010 | first | 2 | 1 | 1 | 0 | 0 |" in report
+    assert "| 2018 | second | 1 | 0 | 0 | 0 | 1 |" in report
+    assert "1 of the 2 stages compared changed (50.0%)" in report
+    assert "3 of the 3 stages" in report
     assert "CC BY-SA" in report
