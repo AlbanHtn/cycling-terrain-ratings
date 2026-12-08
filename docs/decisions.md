@@ -800,3 +800,18 @@ it on those stages, and its calibration slope is 0.76. Theta is fitted on winner
 does not serve the winner and the top 10 alike. On individual time trials its Brier score is worse
 than the floor. This makes the Brier half of criterion C3 easier to pass for a model. Nothing was
 changed.
+
+## 2026-12-08: The reference takes a second theta for the top 10
+
+Decided after the figures above were seen, and written before the second number is computed. It
+can only make the reference harder to beat.
+
+- The probability of winning keeps theta. The probabilities of the top 10 use the same ranks with a
+  theta of their own, in both groups.
+- It is the one with the lowest Brier score of the top 10 on the stages with an earlier stage of
+  2012 to 2018, found by golden-section search between 0.1 and 1.5 to within 0.01, with 1,000 draws
+  a finish. The report still uses 10,000.
+- Both numbers are chosen on 2012 to 2018 whatever season is scored.
+
+Whether the models get a second number of their own is to be settled before the first one is
+scored.
