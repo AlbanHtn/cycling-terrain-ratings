@@ -431,3 +431,29 @@ field of the next forecast, so that field is missing them too. The 2021 season w
 
 Nothing is repaired. Restoring a missing row from the earlier one is possible in principle, but
 needs a rule and a way to measure how often it is right.
+
+## 2026-12-08: Missing rows are restored, and A4 is passed over
+
+The cause supposed above holds. The cached pages of 618 stages give their first ten riders, and
+agree with the file for 99.3% of the places both list. They show 122 places the file lacks, and the
+rule below puts the right rider back in 99 of them.
+
+Rule: a missing place of a stage takes the only rider who has, earlier in the file and in the same
+race, a row at that place with the same discipline, the points that the earlier stages give the
+place, and a gap between those of the neighbouring places, without being listed in the stage
+already. With two such riders, or none, the place stays empty. Nothing after the stage is read, so
+a forecast learns nothing it could not have known. Restored rows are marked in the results table.
+
+A4 is not met even so, since places two riders could take stay empty, as do those of disqualified
+riders. Its threshold stays and the project goes on.
+
+The rule was adjusted while looking at those 122 places, a few of them from 2020: its record on
+them flatters it. `reports/staging_qc.md` gives it again at every build.
+
+Rejected:
+
+- Choosing between two riders with the next stage: A4 would reach 88% only, 2 of 104 filled places
+  were wrong, and the field of the next forecast would have learnt who rode that stage.
+- Filling places from Wikipedia: it lists the first ten of 618 stages out of 2,206, and is the only
+  outside check of the rule.
+- Leaving the gaps: the riders lost are mostly sprinters, who take the same places again.
