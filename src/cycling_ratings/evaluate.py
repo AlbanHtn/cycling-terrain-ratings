@@ -126,7 +126,7 @@ def fit_scale(scores: Sequence[np.ndarray], winners: Sequence[int]) -> float:
 
     `winners` holds the position of the winner in each array of scores.
     """
-    scale = 1.0
+    scale, low, high = 1.0, -np.inf, np.inf
     for _ in range(100):
         gradient = curvature = 0.0
         for values, winner in zip(scores, winners, strict=True):
@@ -134,10 +134,16 @@ def fit_scale(scores: Sequence[np.ndarray], winners: Sequence[int]) -> float:
             mean = probabilities @ values
             gradient += mean - values[winner]
             curvature += probabilities @ (values - mean) ** 2
+        # the loss is convex: the sign of the gradient says on which side the minimum lies
+        if gradient > 0:
+            high = scale
+        else:
+            low = scale
         step = float(np.clip(gradient / curvature, -1.0, 1.0))
-        scale -= step
         if abs(step) < 1e-8:
-            return scale
+            return scale - step
+        # where Newton leaves the interval, as it can far from the minimum, halve it
+        scale = scale - step if low < scale - step < high else (low + high) / 2
     raise RuntimeError("the scale did not converge")
 
 

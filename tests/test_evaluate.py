@@ -151,3 +151,12 @@ def test_a_best_scale_at_the_edge_of_the_search_is_refused():
 
     with pytest.raises(RuntimeError):
         fit_top10_scale(scores, outcomes, [f"finish-{number}" for number in range(20)])
+
+
+def test_the_scale_is_found_when_newton_alone_would_go_back_and_forth():
+    # one rider far above 99 others wins one finish in two: the scale is log(99) / 40
+    scores = [np.array([40.0] + [0.0] * 99)] * 2
+
+    scale = fit_scale(scores, [0, 1])
+
+    assert scale == pytest.approx(np.log(99) / 40)
