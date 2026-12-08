@@ -825,3 +825,13 @@ trials are now better than the floor.
 One number still does not give the right shape. The calibration slope goes from 0.76 to 1.17, so
 most probabilities are now too timid, while the highest stay too bold: where the reference says 0.5
 to 0.7, 42% make it.
+
+## 2026-12-08: Models get a second number for the top 10 too
+
+Settled before any model exists, so that models and the reference compete on equal terms.
+
+- Each model has beta, chosen by the log loss of the winner, and a second number for the top 10,
+  chosen by its Brier score, both on the stages with an earlier stage of 2012 to 2018.
+- The second number is a multiple of beta, found by the search used for the reference, between the
+  same bounds.
+- The floor has none: every rider is equal in it.
