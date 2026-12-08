@@ -16,3 +16,4 @@ data:
 
 audit:
 	uv run python -m cycling_ratings.ingest.report
+	uv run python -m cycling_ratings.ingest.calendar_audit

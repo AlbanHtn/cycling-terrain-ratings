@@ -3,8 +3,8 @@
 Before a one-day race or a stage starts, what is each rider's probability of winning, finishing on
 the podium or in the top 10, given the terrain?
 
-Data: [UCI race results](https://doi.org/10.17632/mkzht8948x) by Jesse Korf (CC BY 4.0) and stage
-types from [Wikipedia](https://en.wikipedia.org) (CC BY-SA 4.0).
+Data: [UCI race results](https://doi.org/10.17632/mkzht8948x) by Jesse Korf (CC BY 4.0) and race dates and
+stage types from [Wikipedia](https://en.wikipedia.org) (CC BY-SA 4.0).
 
 ## Run it
 
@@ -29,6 +29,11 @@ Without an account, download `results_2021_10_08.csv` in a browser from
 
 The file holds the 2021 results, which stay unread until the final evaluation.
 
+`make data` then reads the Wikipedia pages of the races of 2010 to 2019 through the MediaWiki API,
+at the revisions listed in `src/cycling_ratings/ingest/wikipedia_revisions.csv`, into
+`data/raw/wikipedia/`.
+
 `make audit` writes `reports/data_audit.md`, which checks what the file contains before anything is
 built on it. For 2021 it counts rows and reads race names and classes, never ranks, results or
-riders.
+riders. It also writes `reports/calendar_audit.md`: how far race dates, stages and stage types can
+be rebuilt.
