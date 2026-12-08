@@ -857,3 +857,72 @@ An independent reading found no leak in the forecasts. Written before any model 
 
 Rejected: requiring the intervals of C1 and C2 to exclude 0. With about 220 finishes in 2019,
 ratings by terrain could be dropped although they help a little.
+
+## 2026-12-08: The global Elo
+
+Written before the model is coded or run.
+
+[Weng and Lin](https://jmlr.org/papers/volume12/weng11a/weng11a.pdf) update a mean and a variance
+per player after each game, which would give the uncertainty the ratings need. Their free-for-all
+games have up to 8 players. Worked out from their update rules with their settings (sigma 25/3,
+beta 25/6), not run, for a field of 150 unknown riders:
+
+- full pairs (algorithm 1): the 149 duels of a rider count as independent. One finish takes the
+  winner from 25 to about 420 and cuts every variance down to its floor;
+- Plackett-Luce (algorithm 4): the scale of the performances grows with the square root of the
+  field, to about 114. A rider one sigma above another has 8% more weight, and a win moves the
+  winner by 0.6.
+
+Neither is used as published. The model is a hand-written Elo whose step is the variance of the
+rider, in which a finish counts for `m` duels, however large the field. A rider has a rating `r`
+and a variance `v`; a new one has 0 and `v0`.
+
+- The expected result of a duel is the logistic function of the difference of ratings.
+- A duel counts when the better placed of the two is within the first `P` places. A tie counts
+  half. Under Plackett-Luce this rule leaves the odds of a counted duel as they are, which counting
+  only the duels between two riders of the first `P` would not.
+- Over the counted duels of a rider, `g` sums result minus expectation and `h` sums expectation
+  times its complement. With `w = m / (field - 1)`, `v` becomes `v / (1 + v w h)`, then `r` becomes
+  `r + v w g`.
+- After `d` days without a finish, with a half-life of `H` days and `f = 2^(-d/H)`, `r` becomes
+  `r f` and `v` becomes `v0 - (v0 - v) f^2`: the rider drifts back to a new one.
+- Riders not classified are not updated. Tiers and kinds of race weigh the same.
+
+The log strength of a forecast is beta times the rating. The variance does not enter it, so that
+the probability of winning stays exact. It is an approximation that no check covers yet: C5 reads
+the ratings only.
+
+The ratings by terrain will use the same mechanism, so that C2 compares terrain and nothing else.
+
+Rejected: a step that shrinks with the number of races, with an uncertainty read from that number.
+Simpler, but the uncertainty would be a formula rather than an estimate, and inactivity would need
+a rule of its own.
+
+## 2026-12-08: The grids of the global Elo
+
+Written before the first run.
+
+On the synthetic peloton, with the rules of "How a model may pass the synthetic peloton":
+
+- `v0`: 0.25, 0.5, 1, 2, 4;
+- `m`: 1, 2, 4, 8, 16, 32, 64;
+- every place is read and there is no half-life: 35 settings;
+- between exact ties, the smallest `m`, then the smallest `v0`;
+- a failure on seeds 0 to 4 stops the work before real races.
+
+On real races, once the peloton is passed:
+
+- `P`: 3, 10, 20, every place;
+- `v0`: 0.25, 1, 4;
+- `m`: 2, 8, 32;
+- `H`: 180, 365, 730 days, none: 144 settings;
+- the setting with the lowest log loss of the winner on the stages with an earlier stage of 2012 to
+  2018, beta being fitted for each. One setting serves both groups;
+- when the best setting is at the end of a list, the next value is added on that side (`v0` and `m`
+  times or divided by 4, `P` of 1 below 3, `H` halved below 180 or doubled above 730) and the new
+  settings are run, until the best one is inside or at a natural end (every place, one place, no
+  half-life);
+- the second number for the top 10 is fitted for the chosen setting alone.
+
+On 2012 to 2018 the Elo is therefore the best of at least 144 settings, while the reference has two
+fitted numbers. Only 2019 puts them on equal terms.
