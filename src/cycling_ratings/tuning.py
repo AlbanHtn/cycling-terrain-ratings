@@ -61,6 +61,10 @@ PELOTON_DAY = date(2000, 1, 1)
 
 
 def elo_ratings(peloton: Peloton, setting: Setting) -> pl.DataFrame:
+    return model_ratings(peloton, Elo(setting))
+
+
+def model_ratings(peloton: Peloton, model: Model) -> pl.DataFrame:
     """The ratings on each class after all the finishes of a peloton."""
     rankings = {
         finish_id: tuple(zip(riders, ranks, strict=True))
@@ -68,7 +72,6 @@ def elo_ratings(peloton: Peloton, setting: Setting) -> pl.DataFrame:
         .agg("rider_id", "rank")
         .iter_rows()
     }
-    model = Elo(setting)
     for finish_id, terrain in peloton.finishes.iter_rows():
         model.update(
             Finish(finish_id, PELOTON_DAY, "first", "one_day", terrain, rankings[finish_id])
