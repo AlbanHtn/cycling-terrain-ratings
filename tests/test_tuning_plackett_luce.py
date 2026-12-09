@@ -15,6 +15,8 @@ from cycling_ratings.tuning_plackett_luce import (
     Races,
     choose,
     peloton_ratings,
+    recall,
+    remember,
     render,
     score_in_parallel,
     score_on_races,
@@ -182,3 +184,59 @@ def test_the_report_gives_the_reference_the_floor_and_the_elos_next_to_the_setti
     assert "Elo by terrain 3.8200" in report
     assert "4 of 5 under 0.9" in report
     assert "| 1 | 10 | 1 | 1460 | 3.9000 | 1.100 |" in report
+
+
+def _tables_on_disk(tmp_path):
+    tables = make_tables()
+    for name in ("races", "finishes", "results"):
+        getattr(tables, name).write_parquet(tmp_path / f"{name}.parquet")
+    return tables
+
+
+def test_a_score_written_to_the_cache_is_read_back_with_its_setting(tmp_path):
+    cache = tmp_path / "scores.jsonl"
+    setting = Setting(prior=0.25, places=None, half_life=730, rho=4)
+
+    remember(cache, 2018, setting, (3.5, 0.9))
+
+    assert recall(cache, 2018) == {setting: (3.5, 0.9)}
+
+
+def test_a_line_from_another_season_or_another_model_or_cut_short_is_not_read(tmp_path):
+    cache = tmp_path / "scores.jsonl"
+    kept = Setting(prior=1)
+    remember(cache, 2018, kept, (3.5, 0.9))
+    remember(cache, 2017, Setting(prior=2), (3.0, 1.0))
+    with cache.open("a", encoding="utf-8") as lines:
+        lines.write('{"code": "another", "season": 2018, "setting": [4, null, null, 0]')
+        lines.write(', "loss": 1.0, "beta": 1.0}' + chr(10))
+        lines.write('{"code": "cut sho')
+
+    assert recall(cache, 2018) == {kept: (3.5, 0.9)}
+
+
+def test_a_setting_already_in_the_cache_is_not_scored_again(tmp_path):
+    _tables_on_disk(tmp_path)
+    cache = tmp_path / "scores.jsonl"
+    cached, new = Setting(prior=1), Setting(prior=2, places=3, rho=1)
+    remember(cache, 2012, cached, (99.0, 99.0))
+
+    found = score_in_parallel([cached, new], tmp_path, 2012, workers=2, cache=cache)
+
+    assert found[0] == (99.0, 99.0)
+    assert found[1][0] < 10
+    assert recall(cache, 2012)[new] == found[1]
+
+
+def test_each_setting_scored_is_reported_with_the_count_and_the_log_loss(tmp_path):
+    _tables_on_disk(tmp_path)
+    lines = []
+    settings = [Setting(prior=1), Setting(prior=2)]
+
+    found = score_in_parallel(
+        settings, tmp_path, 2012, workers=2, cache=tmp_path / "s.jsonl", log=lines.append
+    )
+
+    assert len(lines) == 2
+    assert all(line.startswith(("1/2", "2/2")) for line in lines)
+    assert f"{found[0][0]:.4f}" in lines[0] + lines[1]

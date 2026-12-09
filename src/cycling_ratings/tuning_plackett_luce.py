@@ -3,9 +3,12 @@
 The grids and the rules are in docs/decisions.md, "The Plackett-Luce rating".
 """
 
+import hashlib
+import json
 import os
+import time
 from collections.abc import Callable, Sequence
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import dataclass
 from functools import partial
 from itertools import product
@@ -14,8 +17,10 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 
+from cycling_ratings import evaluate, forecasts
 from cycling_ratings.eval_report import EVALUATED, rankings_of, read_tables, wanted_finishes
 from cycling_ratings.forecasts import Tables
+from cycling_ratings.ratings import plackett_luce
 from cycling_ratings.ratings.elo import SETTING, TERRAIN_SETTING
 from cycling_ratings.ratings.plackett_luce import PlackettLuce, Setting
 from cycling_ratings.staging.__main__ import TABLES_PATH
@@ -38,6 +43,7 @@ from cycling_ratings.tuning import (
 from cycling_ratings.tuning import score_on_races as score_elo_on_races
 
 REPORT_PATH = Path("reports/plackett_luce_settings.md")
+CACHE_PATH = Path("data/plackett_luce_scores.jsonl")
 
 PRIORS = (0.25, 0.5, 1, 2, 4, 8, 16, 32, 64)
 RHOS = (0, 0.25, 1, 4)
@@ -139,13 +145,71 @@ def _score(setting: Setting) -> tuple[float, float]:
     return score_on_races(_races[0], setting, *_races[1:])
 
 
+def _code_fingerprint() -> str:
+    """What the score of a setting depends on, so that a cached score is not read after a change."""
+    digest = hashlib.sha256()
+    for module in (plackett_luce, forecasts, evaluate):
+        digest.update(Path(module.__file__).read_bytes())
+    return digest.hexdigest()
+
+
+def remember(cache: Path, last_season: int, setting: Setting, score: tuple[float, float]) -> None:
+    line = {
+        "code": _code_fingerprint(),
+        "season": last_season,
+        "setting": [setting.prior, setting.places, setting.half_life, setting.rho],
+        "loss": score[0],
+        "beta": score[1],
+    }
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    with cache.open("a", encoding="utf-8", newline="\n") as lines:
+        lines.write(json.dumps(line) + "\n")
+
+
+def recall(cache: Path, last_season: int) -> dict[Setting, tuple[float, float]]:
+    """The scores written by this code on these seasons; other or cut-short lines are skipped."""
+    if not cache.exists():
+        return {}
+    code, found = _code_fingerprint(), {}
+    for text in cache.read_text(encoding="utf-8").splitlines():
+        try:
+            line = json.loads(text)
+        except json.JSONDecodeError:
+            continue
+        if line["code"] == code and line["season"] == last_season:
+            found[Setting(*line["setting"])] = (line["loss"], line["beta"])
+    return found
+
+
 def score_in_parallel(
-    settings: Sequence[Setting], path: Path, last_season: int, workers: int | None = None
+    settings: Sequence[Setting],
+    path: Path,
+    last_season: int,
+    workers: int | None = None,
+    cache: Path | None = None,
+    log: Callable[[str], None] | None = None,
 ) -> list[tuple[float, float]]:
-    """Each setting is scored alone, so the processes agree with one process."""
+    """Each setting is scored alone, so the processes agree with one process.
+
+    With a cache, a setting scored by an earlier run is not scored again, and each score is written
+    as soon as it is known.
+    """
+    log = log or partial(print, flush=True)
+    found = recall(cache, last_season) if cache is not None else {}
+    todo = [setting for setting in dict.fromkeys(settings) if setting not in found]
     workers = workers or max(1, (os.cpu_count() or 2) - 1)
-    with ProcessPoolExecutor(workers, initializer=_load, initargs=(path, last_season)) as pool:
-        return list(pool.map(_score, settings))
+    if todo:
+        start = time.time()
+        with ProcessPoolExecutor(workers, initializer=_load, initargs=(path, last_season)) as pool:
+            futures = {pool.submit(_score, setting): setting for setting in todo}
+            for done, future in enumerate(as_completed(futures), 1):
+                setting, score = futures[future], future.result()
+                found[setting] = score
+                if cache is not None:
+                    remember(cache, last_season, setting, score)
+                seconds = time.time() - start
+                log(f"{done}/{len(todo)} {setting} {score[0]:.4f} after {seconds:.0f} s")
+    return [found[setting] for setting in settings]
 
 
 @dataclass
@@ -248,7 +312,8 @@ def main() -> None:
 
     last_season = EVALUATED.stop - 1
     best, found = search(
-        REAL_AXES, partial(score_in_parallel, path=TABLES_PATH, last_season=last_season)
+        REAL_AXES,
+        partial(score_in_parallel, path=TABLES_PATH, last_season=last_season, cache=CACHE_PATH),
     )
     tables = read_tables(TABLES_PATH, last_season)
     fitting = wanted_finishes(tables, EVALUATED)
