@@ -1437,3 +1437,93 @@ What this does not give: the author of Plackett-Luce has read the 2019 results o
 design is not independent of them even though nothing is tuned on 2019. Its forecasts share the
 history and the fields of the Elo by terrain, so the difference is a paired one and may well be
 small.
+
+## 2026-12-09: The Plackett-Luce rating
+
+Written before the model is coded or run. "When Plackett-Luce is kept" says when it is retained;
+this says what it is. It uses the mechanism of "The Elo by terrain", so that the two differ in how a
+finish is read and nothing else.
+
+A rider has a rating `r` with a variance `a`, and for each of the five classes a deviation `d` with a
+variance `b`. A new rider has `r` and every `d` at 0, `a` at `v` and every `b` at `rho` times `v`.
+`v` is the variance, in units of log strength, that a rider is given before any finish.
+
+Between two finishes of a rider, after `n` days and with a half-life of `H` days, `f = 2^(-n/H)`:
+`r` and every `d` become `f` times themselves, `a` becomes `v - (v - a) f^2` and each `b` becomes
+`rho v - (rho v - b) f^2`. This is a rating that drifts back to 0 with a variance that grows back to
+its prior, one clock per rider, as in the Elo. There is no decay without a half-life.
+
+A finish is read as follows. Its `n` classified riders have the strength `s = r + d` of its class,
+or `s = r` when it has none. The log likelihood of its first `K` places is
+
+    sum over riders i with rank <= K of: s_i - log( sum over riders j with rank >= rank_i of exp(s_j) )
+
+Riders behind place `K` are in every sum and in no term of their own. Tied riders are given the
+same sum, which is Breslow's rule and needs no order between them. `K` is the places read, or every
+place.
+
+- The prior of `s_i` is a normal of mean `r + d` and variance `V = a + b`; without a class, of mean
+  `r` and variance `a`.
+- The new strengths are the mode of the likelihood times that prior, found by Newton's method. The
+  function is concave, so the mode is unique. The variance of each `s_i` is the diagonal of the
+  inverse of minus the second derivative at the mode (Laplace). The covariances between riders are
+  dropped, as in the Elo.
+- With `t = (mode of s_i) - (r + d)` and `W` the variance of `s_i`, the two parts take their share
+  of the change in proportion to their variances: `r` gains `(a / V) t` and `d` gains `(b / V) t`.
+  Their variances become `a b / V + (a / V)^2 W` and `a b / V + (b / V)^2 W`. A finish without a
+  class changes `r` and `a` alone, `r` becoming the mode and `a` its variance `W`. The covariance
+  between `r` and `d` that the finish creates is dropped.
+- A finish of fewer than two riders is not read. Riders not classified are not updated.
+- The log strength of a forecast is beta times `r + d` of the class, or times `r` without a class,
+  after the same decay. The variances do not enter it, so the probability of winning stays exact,
+  as for the Elo.
+- With `rho` at 0 the deviations stay at 0, and the model is the global one.
+
+What it changes from the Elo: the likelihood is that of the places read taken in order, not counted
+duels; the size of a step comes from `v` and from what the finish says, not from a setting of its
+own; and the variance has a scale, a log strength to the square. That scale is not checked against
+anything. Before the app shows an uncertainty, it has to be.
+
+Not the plan of the vision. § 4.3 has a MAP estimate over the whole history with weights in time
+and a Laplace approximation. This model takes the Laplace approximation finish by finish, and the
+past enters through the normal that summarises each rider, with the covariances dropped. It is an
+approximation of that estimate. Rejected:
+
+- A fit over all the history, run again after each finish: a stage has to know the stages before
+  it, which is the group that decides, and a refit over thousands of riders for each of about 5,000
+  finishes, for each setting, takes hours.
+- A fit run again from time to time: a stage would not see the stages of its own edition run since.
+
+Settings, written before the first run, on the rules of "How a model may pass the synthetic
+peloton" and "The grids of the Elo by terrain":
+
+- On the peloton: every place read and no half-life. `v`: 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64.
+  `rho`: 0, 0.25, 1, 4. Between exact ties, the smallest `rho`, then the smallest `v`. The
+  setting is chosen on seeds 100 to 104 among those with a `rho` above 0, and its verdict is read
+  on seeds 0 to 4. A failure stops the work before real races and Plackett-Luce is not scored.
+  If the setting chosen on real races has a `rho` of 0, the global model is also run on pelotons
+  without deviation by class, as for the global Elo.
+- The same pelotons are run with the setting chosen on real races, which reads fewer places. That
+  figure decides nothing.
+- On real races: places 1, 3, 10, 20 and every place; `v` 0.25, 1 and 4; half-lives of 180, 365,
+  730 and 1,460 days, and none; `rho` 0, 0.25, 1 and 4: 300 settings. One setting serves both
+  groups. It is the one with the lowest log loss of the winner on the stages with an earlier stage
+  of 2012 to 2018, beta being fitted for each; between exact ties, the smallest `rho`.
+- The lists are widened as for the Elo by terrain: `v` times or divided by 4 and `rho` times 4 where
+  the best is at an end, one place below 3, the half-life halved below 180 or doubled above 1,460,
+  until it is inside or at a natural end.
+- The grid may be cut for time before its first full run, if the cut is recorded here. A cut never
+  follows a result.
+- The second number for the top 10 is fitted for the chosen setting alone.
+- Beta is given with the setting. A model whose strengths are in log odds and well scaled has it
+  near 1; far from it says that `v` is wrong, and nothing more.
+
+Tests before real races: with `rho` at 0 the deviations stay at 0; the gradient at the mode is
+zero; for two riders with a prior variance `V`, every place read, the mode is `x` and `-x` with
+`x (1 + exp(2 x)) = V` (0.337 for `V` = 1); a rider who wins gains and one who loses falls; ties give
+the same result in either order; every forecast of the replay is the same to the last bit.
+
+Checked before this entry was written, on two riders with `V` = 1: the Newton mode meets that
+equation, ties in either order agree to 1e-16, and the Laplace variance of the winner is 0.846
+against 0.868 by numerical integration, its mean 0.337 against 0.363. The approximation is a few
+percent off on a finish of two riders; how far it is off on real fields has not been measured.
