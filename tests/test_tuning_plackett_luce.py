@@ -6,6 +6,7 @@ from cycling_ratings.terrain import CLASSES
 from cycling_ratings.tuning import PELOTON_CHOICE_SEEDS
 from cycling_ratings.tuning_plackett_luce import (
     PELOTON_GRID,
+    PELOTON_SETTING,
     choose,
     peloton_ratings,
     render,
@@ -69,3 +70,8 @@ def test_the_report_gives_the_chosen_setting_and_the_correlations_that_judge_it(
     assert "0.9500, 0.9400, 0.9600, 0.9500, 0.9500" in report
     assert "(0.9 asked)" in report
     assert "0.6000" in report
+
+
+def test_the_setting_recorded_from_the_peloton_is_in_the_grid_and_has_deviations():
+    assert PELOTON_SETTING in PELOTON_GRID
+    assert PELOTON_SETTING.rho > 0

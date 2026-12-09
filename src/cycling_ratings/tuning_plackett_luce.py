@@ -25,6 +25,8 @@ REPORT_PATH = Path("reports/plackett_luce_settings.md")
 PRIORS = (0.25, 0.5, 1, 2, 4, 8, 16, 32, 64)
 RHOS = (0, 0.25, 1, 4)
 PELOTON_GRID = [Setting(prior, rho=rho) for rho in RHOS for prior in PRIORS]
+# chosen on seeds 100 to 104 by the run of 2026-12-09, which passed on seeds 0 to 4
+PELOTON_SETTING = Setting(prior=0.5, rho=1)
 
 
 def peloton_ratings(peloton: Peloton, setting: Setting) -> pl.DataFrame:
@@ -80,6 +82,8 @@ def main() -> None:
     print(f"{REPORT_PATH.as_posix()} written, chosen {chosen}, verdict {verdict}")
     if min(verdict) < RECOVERY_THRESHOLD:
         raise SystemExit("the synthetic peloton is failed: Plackett-Luce stops before real races")
+    if chosen != PELOTON_SETTING:
+        raise RuntimeError(f"the synthetic peloton no longer gives what was recorded: {chosen}")
 
 
 if __name__ == "__main__":

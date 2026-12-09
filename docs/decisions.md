@@ -1527,3 +1527,23 @@ Checked before this entry was written, on two riders with `V` = 1: the Newton mo
 equation, ties in either order agree to 1e-16, and the Laplace variance of the winner is 0.846
 against 0.868 by numerical integration, its mean 0.337 against 0.363. The approximation is a few
 percent off on a finish of two riders; how far it is off on real fields has not been measured.
+
+## 2026-12-09: The Plackett-Luce rating passes the synthetic peloton
+
+`reports/plackett_luce_settings.md`, from the grid written in "The Plackett-Luce rating": 36
+settings, every place read, no half-life, on seeds 100 to 104.
+
+- Their lowest Spearman correlation goes from 0.6685 to 0.9658. Without deviations by class the best
+  is 0.6712, as for the Elo: the classes are what the peloton asks for.
+- The written rule picks a prior variance of 0.5 and a `rho` of 1.
+- With that setting alone, the lowest correlation over the classes is 0.9658, 0.9622, 0.9668, 0.9709
+  and 0.9588 on seeds 0 to 4, against the 0.9 asked. C5 is met for Plackett-Luce, at the first
+  attempt and with a first run that has not been repeated.
+
+What this says: the update is not broken and the classes are told apart, with every place read. It
+does not say that the setting needed on real races will pass. That one reads fewer places, and the
+Elos did not pass C5 there. The same pelotons are to be run with it once it is chosen, and the
+figure decides nothing. The report does not list the other settings, so how far the peloton tells
+them apart is not known.
+
+The run took 42 minutes, 14 seconds for each of the 185 peloton runs, in one process.
