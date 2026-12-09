@@ -149,7 +149,7 @@ def search(
     raise RuntimeError(f"the best setting is still at the end of a list: {best}")
 
 
-def _loss_and_scale(
+def loss_and_scale(
     tables: Tables, new_model: Callable[[], Model], fitting: list[str], rankings: dict
 ) -> tuple[float, float]:
     found = forecasts(tables, new_model, fitting)
@@ -166,12 +166,12 @@ def score_on_races(
     tables: Tables, setting: Setting, fitting: list[str], rankings: dict
 ) -> tuple[float, float]:
     """Log loss of the winner on the later stages, and the beta that gives it."""
-    return _loss_and_scale(tables, partial(Elo, setting), fitting, rankings)
+    return loss_and_scale(tables, partial(Elo, setting), fitting, rankings)
 
 
 def baselines(tables: Tables, fitting: list[str], rankings: dict) -> tuple[float, float]:
     """Log loss of the reference and of the floor on the same finishes."""
-    reference, _ = _loss_and_scale(tables, PointsRanking, fitting, rankings)
+    reference, _ = loss_and_scale(tables, PointsRanking, fitting, rankings)
     found = forecasts(tables, PointsRanking, fitting)
     scores = fitting_sample([found[finish] for finish in fitting], rankings)[0]
     return reference, float(np.mean([np.log(len(values)) for values in scores]))

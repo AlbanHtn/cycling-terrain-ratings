@@ -1,5 +1,9 @@
 import numpy as np
+import pytest
+from test_eval_report import RIDERS as FIELD
+from test_eval_report import make_tables
 
+from cycling_ratings.eval_report import rankings_of, wanted_finishes
 from cycling_ratings.ratings.plackett_luce import Setting
 from cycling_ratings.synthetic import RECOVERY_SEEDS, RIDERS, draw_peloton
 from cycling_ratings.terrain import CLASSES
@@ -7,9 +11,16 @@ from cycling_ratings.tuning import PELOTON_CHOICE_SEEDS
 from cycling_ratings.tuning_plackett_luce import (
     PELOTON_GRID,
     PELOTON_SETTING,
+    REAL_AXES,
+    Races,
     choose,
     peloton_ratings,
     render,
+    score_in_parallel,
+    score_on_races,
+    search,
+    settings_of,
+    widen,
 )
 
 
@@ -75,3 +86,99 @@ def test_the_report_gives_the_chosen_setting_and_the_correlations_that_judge_it(
 def test_the_setting_recorded_from_the_peloton_is_in_the_grid_and_has_deviations():
     assert PELOTON_SETTING in PELOTON_GRID
     assert PELOTON_SETTING.rho > 0
+
+
+def test_the_grid_of_real_races_has_every_product_of_the_one_written_down():
+    assert REAL_AXES == {
+        "places": (1, 3, 10, 20, None),
+        "prior": (0.25, 1, 4),
+        "half_life": (180, 365, 730, 1460, None),
+        "rho": (0, 0.25, 1, 4),
+    }
+    assert len(set(settings_of(REAL_AXES))) == 300
+
+
+def test_a_best_setting_inside_the_lists_or_at_a_natural_end_widens_nothing():
+    assert widen(REAL_AXES, Setting(prior=1, places=10, half_life=730, rho=1)) is None
+    assert widen(REAL_AXES, Setting(prior=1, places=None, half_life=None, rho=0)) is None
+    assert widen(REAL_AXES, Setting(prior=1, places=1, half_life=365, rho=0.25)) is None
+
+
+def test_a_best_setting_at_the_end_of_a_list_adds_the_next_value():
+    low = widen(REAL_AXES, Setting(prior=0.25, places=3, half_life=180, rho=1))
+    high = widen(REAL_AXES, Setting(prior=4, places=3, half_life=1460, rho=4))
+
+    assert low == REAL_AXES | {
+        "prior": (0.0625, 0.25, 1, 4),
+        "half_life": (90, 180, 365, 730, 1460, None),
+    }
+    assert high == REAL_AXES | {
+        "prior": (0.25, 1, 4, 16),
+        "half_life": (180, 365, 730, 1460, 2920, None),
+        "rho": (0, 0.25, 1, 4, 16),
+    }
+
+
+def test_the_search_goes_on_until_the_best_setting_is_inside():
+    # the best of all has a prior of 128, beyond the end of the first list
+    def score(settings):
+        return [(abs(np.log2(setting.prior) - 7), 1.0) for setting in settings]
+
+    best, scores = search(REAL_AXES, score)
+
+    assert best.prior == 64
+    assert {setting.prior for setting in scores} == {0.25, 1, 4, 16, 64, 256}
+
+
+def test_between_exact_ties_the_smallest_rho_is_taken():
+    best, _ = search(REAL_AXES, lambda settings: [(abs(s.prior - 1), 1.0) for s in settings])
+
+    assert best.rho == 0
+
+
+def test_a_setting_is_scored_on_the_later_stages_with_its_own_beta():
+    tables = make_tables()
+    fitting = wanted_finishes(tables, range(2012, 2013))
+    rankings = rankings_of(tables, fitting)
+
+    loss, beta = score_on_races(tables, Setting(prior=1, places=10, rho=1), fitting, rankings)
+
+    assert beta > 0
+    assert loss < np.log(len(FIELD))
+
+
+def test_settings_scored_in_several_processes_give_those_of_one_process(tmp_path):
+    tables = make_tables()
+    for name in ("races", "finishes", "results"):
+        getattr(tables, name).write_parquet(tmp_path / f"{name}.parquet")
+    settings = [Setting(prior=1), Setting(prior=2, places=3, rho=1)]
+    fitting = wanted_finishes(tables, range(2012, 2013))
+    rankings = rankings_of(tables, fitting)
+
+    several = score_in_parallel(settings, tmp_path, 2012, workers=2)
+
+    alone = [score_on_races(tables, setting, fitting, rankings) for setting in settings]
+    assert np.array(several) == pytest.approx(np.array(alone))
+
+
+def test_the_report_gives_the_reference_the_floor_and_the_elos_next_to_the_settings():
+    best = Setting(prior=1, places=10, half_life=1460, rho=1)
+    races = Races(
+        scores={best: (3.9, 1.1), Setting(prior=4): (4.5, 0.7)},
+        best=best,
+        used=[0.7, 0.8, 0.85, 0.95, 0.75],
+        reference=4.09,
+        floor=5.0,
+        elos={"global Elo": 4.05, "Elo by terrain": 3.82},
+    )
+    scores = {Setting(1, rho=0): [0.7, 0.6], Setting(1, rho=1): [0.95, 0.93]}
+
+    report = render(scores, [0.95] * 5, races)
+
+    assert "## Real races, 2012 to 2018" in report
+    assert "2 settings" in report
+    assert "reference has 4.0900" in report
+    assert "global Elo 4.0500" in report
+    assert "Elo by terrain 3.8200" in report
+    assert "4 of 5 under 0.9" in report
+    assert "| 1 | 10 | 1 | 1460 | 3.9000 | 1.100 |" in report
