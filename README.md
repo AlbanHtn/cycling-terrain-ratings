@@ -71,6 +71,7 @@ reference every model has to beat), both Elos and a uniform floor, into `reports
 first checks that no forecast changes when everything unknown at its date is removed from the
 tables, and stops if a setting, a fitted number or a terrain class is no longer the one fixed before
 2019. It then scores 2019, on which nothing is chosen, with the same checks, into
-`reports/eval_2019.md`. `uv run python -m cycling_ratings.terrain_checks` shows what the gain of the terrain classes
-rests on, in `reports/terrain_checks.md`, and `uv run python -m cycling_ratings.announced_check`
-whether it holds with the types announced before the races, in `reports/announced_types.md`.
+`reports/eval_2019.md`. `uv run python -m cycling_ratings.terrain_checks` shows what the gain of
+the terrain classes rests on, in `reports/terrain_checks.md`, and
+`uv run python -m cycling_ratings.announced_check` whether it holds with the types announced before
+the races, in `reports/announced_types.md`.
