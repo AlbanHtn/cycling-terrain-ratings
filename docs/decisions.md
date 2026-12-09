@@ -1369,3 +1369,71 @@ What this does not show:
   history, with types read after the races.
 - 91 of the 210 classed stages could not be confirmed, 18 of them because the type had changed.
 - The setting used has not passed C5, so nothing follows about the deviation of a given rider.
+
+## 2026-12-09: When Plackett-Luce is kept
+
+Written before Plackett-Luce is defined, coded or scored. 2019 has been read once, for the Elos, so a
+rule that let it choose for the third level would no longer be a test. This one fixes how it may be
+used.
+
+Before it is scored on 2019:
+
+- Plackett-Luce has an entry of its own, like "The global Elo" and "The Elo by terrain", written
+  before the code: which places it reads, how time and the prior by class enter, and the grids of
+  settings.
+- It passes the synthetic peloton first, by the rules of "How a model may pass the synthetic
+  peloton": grid written before, setting chosen on seeds 100 to 104, verdict on seeds 0 to 4 with
+  every place read, every failure and every later attempt recorded. A failure stops the work before
+  real races. The same pelotons are also run with the setting used on real races, which reads
+  fewer places; that figure decides nothing.
+- Every setting is chosen on 2012 to 2018, by the log loss of the winner on the stages with an
+  earlier stage. Its beta, and the second number for the top 10 chosen by the Brier score, follow
+  "Models get a second number for the top 10 too". The number of settings searched is written
+  before the search and given next to the 600 of the Elo by terrain.
+- The model is replayed before it is scored.
+- Its setting and numbers join those in `frozen.py` before 2019 is scored, and a run that finds
+  another stops, as for the Elos.
+
+On 2019:
+
+- Once. One setting of Plackett-Luce is scored, the one chosen on 2012 to 2018. No second variant is
+  scored on 2019 whatever the result. A fault found afterwards is corrected and recorded here, as
+  for the Elos.
+- The comparison is Plackett-Luce minus the Elo by terrain, on the log loss of the winner, on the
+  same stages with an earlier stage as C2, with the same fields and cuts. The interval resamples
+  whole editions, 10,000 times, seed 0.
+- Plackett-Luce beats the Elo by terrain when the mean difference is below 0. It is called not
+  distinguishable when the interval holds 0, as for C1 and C2.
+- Given beside it, deciding nothing: the differences against the reference and the global Elo, the
+  Brier score and the calibration slope of the top 10 with its interval, the stages with a
+  confirmed type alone, the finishes without an empty place among the first ten, each tier, and
+  the other group.
+- The lines of the models already in `reports/eval_2019.md` must come out unchanged when
+  Plackett-Luce is added to it, and the run stops if they do not.
+
+What follows:
+
+- Below 0: Plackett-Luce is retained as the third level, for the simulator and the test season. The
+  Elo by terrain stays as the ablation. If the interval holds 0 it is written that it is retained
+  on a difference not distinguishable from 0.
+- Not below 0: the Elo by terrain stays the retained model and the result of Plackett-Luce is
+  recorded as it is. The size of the uncertainty of the ratings, which the Elo cannot give, is then
+  to be set another way before the app shows it.
+- If the difference on all the stages and on the confirmed types alone do not have the same sign,
+  the question goes back to scoping, as for C2.
+- The retained model is written in an entry of its own, and committed, before the test season is
+  read. The hash of that commit is cited in `reports/eval_2021.md`.
+
+Rejected:
+
+- Requiring the interval to exclude 0, for the reason given for C1 and C2: with about 220 stages a
+  model that helps a little would be dropped.
+- Keeping Plackett-Luce for its uncertainty when it does not beat the Elo by terrain. That
+  uncertainty has no check yet, and the model is kept for its forecasts.
+- Scoring several variants on 2019 and keeping the best: 2019 would become a season to tune on, and
+  the figure of the winner would no longer be a test.
+
+What this does not give: the author of Plackett-Luce has read the 2019 results of the Elos, so its
+design is not independent of them even though nothing is tuned on 2019. Its forecasts share the
+history and the fields of the Elo by terrain, so the difference is a paired one and may well be
+small.
