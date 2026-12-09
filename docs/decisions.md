@@ -1323,8 +1323,9 @@ afterwards is recorded here.
 
 ## 2026-12-09: The Elo by terrain meets C1 and C2 on 2019
 
-`reports/eval_2019.md`, from the first run on 2019 of the code committed before it, with the frozen
-settings, numbers and classes and a replay of 50 finishes of 2019. Nothing was changed after it.
+`reports/eval_2019.md`, from the first run on 2019 of the code committed before it (d688ad2; the
+report is 66e2798), with the frozen settings, numbers and classes and a replay of 50 finishes of
+2019. Nothing was changed after it.
 
 On the 220 stages with an earlier stage (one more is left out, its winner outside the field):
 
@@ -1342,11 +1343,13 @@ Beside the criteria:
 - The global Elo is not distinguishable from the reference in log loss (-0.034, -0.151 to +0.081)
   and is worse for the top 10 (Brier +0.0008).
 - On hilly stages, 91 of the 220, the Elo by terrain does not beat the reference: 3.896 against
-  3.884. The gain is on mountain stages, time trials and flat stages.
+  3.884. The gain is on mountain stages (46), time trials (15) and flat stages (57). The figures by
+  class have no interval, and these classes are small.
 - On one-day races and first stages (79, conditional on finishing) its log loss is not
   distinguishable from that of the reference (-0.132, -0.329 to +0.066); its Brier score is lower.
-- Its highest probabilities of the top 10 are too high: where it says 0.7 or more, 64% of 180 riders
-  make it.
+- Its highest probabilities of the top 10 are too high: on the stages with an earlier stage, where
+  it says 0.7 or more, 64% of 180 riders make it. The riders of a stage are related, so this share
+  is less precise than its count suggests. Any recalibration is set on 2012 to 2018.
 - The four sensitivities on finishes and history leave C1 between -0.338 and -0.299 and C2 between
   -0.296 and -0.279.
 - Flat and hilly merged still beats the global Elo by 0.204, time trials and mountain stages alone
@@ -1354,8 +1357,11 @@ Beside the criteria:
   2019 by a difference not distinguishable from 0.
 - Both tiers favour the Elo by terrain. In the second, 84 stages give -0.276 against the reference
   with a wide interval, where 2012 to 2018 gave -0.067, not distinguishable.
-- The gain over the global Elo is larger than in sample on 2012 to 2018 (0.283 against 0.233). Why
-  was not looked into.
+- The gain over the global Elo is about the same as in sample on 2012 to 2018: 0.283 (0.157 to
+  0.397) against 0.233, which the interval holds.
+- The definition of a stage after a missing one is read slightly wider in the code than written
+  above: a stage whose previous kept stage has no known place in the list is not counted either.
+  This happens once in 2012 to 2018 (2015-criterium-du-dauphine-03) and not in 2019.
 
 What this does not show:
 
