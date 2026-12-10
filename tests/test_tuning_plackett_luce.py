@@ -1,3 +1,5 @@
+import os
+
 import numpy as np
 import pytest
 from test_eval_report import RIDERS as FIELD
@@ -15,6 +17,7 @@ from cycling_ratings.tuning_plackett_luce import (
     Races,
     choose,
     peloton_ratings,
+    process_pool,
     recall,
     remember,
     render,
@@ -240,3 +243,12 @@ def test_each_setting_scored_is_reported_with_the_count_and_the_log_loss(tmp_pat
     assert len(lines) == 2
     assert all(line.startswith(("1/2", "2/2")) for line in lines)
     assert f"{found[0][0]:.4f}" in lines[0] + lines[1]
+
+
+def test_each_process_of_a_pool_computes_on_one_thread():
+    names = ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "POLARS_MAX_THREADS")
+
+    with process_pool(2) as pool:
+        found = list(pool.map(os.getenv, names))
+
+    assert found == ["1"] * len(names)

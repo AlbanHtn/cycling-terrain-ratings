@@ -123,6 +123,25 @@ def search(
     raise RuntimeError(f"the best setting is still at the end of a list: {best}")
 
 
+# a process that opens one thread per core for its matrices, next to ten others, runs over 20 times
+# slower than with one thread
+ONE_THREAD = {
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "POLARS_MAX_THREADS": "1",
+}
+
+
+def process_pool(workers: int | None = None, **options) -> ProcessPoolExecutor:
+    """Processes that compute on one thread each, one fewer than the cores by default.
+
+    The limits are read when a process starts, so they are set before the pool is made.
+    """
+    os.environ.update(ONE_THREAD)
+    return ProcessPoolExecutor(workers or max(1, (os.cpu_count() or 2) - 1), **options)
+
+
 def score_on_races(
     tables: Tables, setting: Setting, fitting: list[str], rankings: dict
 ) -> tuple[float, float]:
@@ -197,10 +216,9 @@ def score_in_parallel(
     log = log or partial(print, flush=True)
     found = recall(cache, last_season) if cache is not None else {}
     todo = [setting for setting in dict.fromkeys(settings) if setting not in found]
-    workers = workers or max(1, (os.cpu_count() or 2) - 1)
     if todo:
         start = time.time()
-        with ProcessPoolExecutor(workers, initializer=_load, initargs=(path, last_season)) as pool:
+        with process_pool(workers, initializer=_load, initargs=(path, last_season)) as pool:
             futures = {pool.submit(_score, setting): setting for setting in todo}
             for done, future in enumerate(as_completed(futures), 1):
                 setting, score = futures[future], future.result()
@@ -299,7 +317,7 @@ def render(
 
 
 def main() -> None:
-    with ProcessPoolExecutor(max(1, (os.cpu_count() or 2) - 1)) as pool:
+    with process_pool() as pool:
         found = pool.map(partial(lowest_recoveries, seeds=PELOTON_CHOICE_SEEDS), PELOTON_GRID)
         scores = dict(zip(PELOTON_GRID, found, strict=True))
     chosen = choose(scores)
