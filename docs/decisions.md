@@ -1547,3 +1547,36 @@ figure decides nothing. The report does not list the other settings, so how far 
 them apart is not known.
 
 The run took 42 minutes, 14 seconds for each of the 185 peloton runs, in one process.
+
+## 2026-12-10: The setting of the Plackett-Luce rating on real races
+
+`reports/plackett_luce_settings.md`, from the grid and the rules written in "The Plackett-Luce
+rating", on the stages with an earlier stage of 2012 to 2018.
+
+- The search scored 640 settings in four rounds. To the 300 written down, the widening added a
+  half-life of 2,920 days (60 settings), then a prior of 16 and a half-life of 5,840 days (200),
+  then a half-life of 11,680 days (80). The best setting then lay inside every list. The grid was
+  not cut.
+- The best setting has a `rho` of 0.25, reads 10 places, with a prior of 4 and a half-life of 5,840
+  days: log loss of the winner 3.7432, beta 1.064. On the same finishes the reference has 4.0944,
+  the floor 5.0044, the global Elo 4.0528 and the Elo by terrain 3.8200.
+- These figures are in sample, and each is the best of many settings. They say nothing yet of which
+  model forecasts better: that is decided on 2019, by the rule of "When Plackett-Luce is kept".
+- Without deviations (`rho` 0) the best is 4.0327. With them, the settings with a `rho` of 0.25,
+  1 and 4 lie within 0.06 of each other. Half-lives from 1,460 to 11,680 days lie within 0.02 of
+  each other for the two best rows: the data ask for little forgetting, and do not say how little.
+- Beta is 1.064. The strengths are close to the scale of log odds, so the prior of 4 is not far
+  off.
+- With that setting the synthetic pelotons give 0.7080, 0.7147, 0.8035, 0.7854 and 0.7924, all
+  under 0.9. As for the two Elos, the setting chosen on real races reads fewer places than the
+  check asks for. This decides nothing.
+
+A dead end before this run. Two earlier runs, in 11 processes, gave no result: one was stopped after
+more than ten hours, the other after a night. Each process opened one thread per core for its
+matrices. On 11 peloton runs, 11 processes on one thread each took 14 seconds; with no limit, they
+had not finished after 5 minutes. The processes now run on one thread each, and each score is
+written to a cache as soon as it is known. Neither stopped run wrote a score, so nothing was seen
+before this run.
+
+Next: the second number for the top 10, fitted for this setting alone; the setting and its numbers
+in `frozen.py`; the replay; then the single score on 2019.

@@ -21,7 +21,8 @@ from cycling_ratings import evaluate, forecasts
 from cycling_ratings.eval_report import EVALUATED, rankings_of, read_tables, wanted_finishes
 from cycling_ratings.forecasts import Tables
 from cycling_ratings.ratings import plackett_luce
-from cycling_ratings.ratings.elo import SETTING, TERRAIN_SETTING
+from cycling_ratings.ratings.elo import SETTING as ELO_SETTING
+from cycling_ratings.ratings.elo import TERRAIN_SETTING
 from cycling_ratings.ratings.plackett_luce import PlackettLuce, Setting
 from cycling_ratings.staging.__main__ import TABLES_PATH
 from cycling_ratings.synthetic import (
@@ -56,6 +57,8 @@ REAL_AXES = {
 }
 # chosen on seeds 100 to 104 by the run of 2026-12-09, which passed on seeds 0 to 4
 PELOTON_SETTING = Setting(prior=0.5, rho=1)
+# chosen on the stages with an earlier stage of 2012 to 2018 by the run of 2026-12-10
+SETTING = Setting(prior=4, places=10, half_life=5840, rho=0.25)
 
 
 def peloton_ratings(peloton: Peloton, setting: Setting) -> pl.DataFrame:
@@ -338,13 +341,15 @@ def main() -> None:
     rankings = rankings_of(tables, fitting)
     reference, floor = baselines(tables, fitting, rankings)
     elos = {
-        "global Elo": score_elo_on_races(tables, SETTING, fitting, rankings)[0],
+        "global Elo": score_elo_on_races(tables, ELO_SETTING, fitting, rankings)[0],
         "Elo by terrain": score_elo_on_races(tables, TERRAIN_SETTING, fitting, rankings)[0],
     }
     used = lowest_recoveries(best, RECOVERY_SEEDS)
     races = Races(found, best, used, reference, floor, elos)
     REPORT_PATH.write_text(render(scores, verdict, races), encoding="utf-8", newline="\n")
     print(f"{REPORT_PATH.as_posix()} written, best setting {best}")
+    if best != SETTING:
+        raise RuntimeError(f"the search no longer gives what was recorded: {best}")
 
 
 if __name__ == "__main__":

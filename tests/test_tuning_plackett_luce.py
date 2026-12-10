@@ -14,6 +14,7 @@ from cycling_ratings.tuning_plackett_luce import (
     PELOTON_GRID,
     PELOTON_SETTING,
     REAL_AXES,
+    SETTING,
     Races,
     choose,
     peloton_ratings,
@@ -252,3 +253,9 @@ def test_each_process_of_a_pool_computes_on_one_thread():
         found = list(pool.map(os.getenv, names))
 
     assert found == ["1"] * len(names)
+
+
+def test_the_setting_recorded_from_real_races_reads_some_places_and_has_deviations():
+    assert SETTING.places is not None
+    assert SETTING.rho > 0
+    assert SETTING.half_life is not None
