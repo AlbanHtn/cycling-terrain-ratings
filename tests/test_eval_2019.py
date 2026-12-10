@@ -6,21 +6,28 @@ import pytest
 from test_eval_report import RIDERS, WITH_ELO, make_tables
 
 from cycling_ratings.eval_2019 import (
+    PLACKETT_LUCE,
     Difference,
+    check_unchanged,
     confirmed_stages,
     follows_a_gap_or_unlisted,
     measure,
     only,
+    plackett_luce_section,
+    plackett_luce_verdict,
     reading,
     render,
+    render_all,
     skipping,
     variant_losses,
     verdict,
     with_empty_place,
+    without_model,
     without_restored,
 )
 from cycling_ratings.eval_report import evaluate, rankings_of, wanted_finishes
 from cycling_ratings.forecasts import Tables, forecasts
+from cycling_ratings.ratings import plackett_luce
 from cycling_ratings.ratings.elo import TERRAIN_SETTING, Elo
 
 DEV, JUDGED = range(2012, 2019), range(2019, 2020)
@@ -262,3 +269,86 @@ def test_the_report_reads_the_criteria_on_the_judged_season(measures):
     assert "## Verdict" in report
     assert "## Stages with an earlier stage" in report
     assert "## Replay" in report
+
+
+WITH_PLACKETT_LUCE = {
+    **{name: model for name, model in WITH_ELO.items() if name != "floor"},
+    PLACKETT_LUCE: partial(plackett_luce.PlackettLuce, plackett_luce.Setting(prior=1, rho=1)),
+    "floor": WITH_ELO["floor"],
+}
+
+
+@pytest.fixture(scope="module")
+def measures_with_plackett_luce():
+    tables = staged_tables()
+    confirmed = {f"2019-race-{number}-02" for number in range(5)}
+    return measure(tables, JUDGED, confirmed, models=WITH_PLACKETT_LUCE, check=lambda numbers: None)
+
+
+def test_without_plackett_luce_the_report_is_the_one_written_before_it(
+    measures, measures_with_plackett_luce
+):
+    found = render(without_model(measures_with_plackett_luce, PLACKETT_LUCE), replayed=5)
+
+    assert found == render(measures, replayed=5)
+    assert PLACKETT_LUCE not in found
+
+
+def test_earlier_lines_that_change_stop_the_run():
+    written = "# Forecasts of 2019\n\nelo 3.8130\n"
+
+    check_unchanged(written, written)
+    check_unchanged(written + "\n## Plackett-Luce\n\nanything\n", written)
+    with pytest.raises(RuntimeError, match="changed"):
+        check_unchanged(written, written.replace("3.8130", "3.8131"))
+
+
+def test_plackett_luce_is_retained_when_it_beats_the_elo_by_terrain():
+    found = plackett_luce_verdict(below(-0.05, -0.1, 0.02), confirmed=below(-0.1))
+
+    assert found.retained == PLACKETT_LUCE
+    assert not found.back_to_scoping
+    assert "not distinguishable from 0" in found.text
+
+
+def test_the_elo_by_terrain_stays_when_plackett_luce_does_not_beat_it():
+    found = plackett_luce_verdict(below(0.1, 0.05, 0.2), confirmed=below(0.1, 0.05, 0.2))
+
+    assert found.retained == "elo_terrain"
+    assert "not distinguishable" not in found.text
+
+
+def test_plackett_luce_with_another_sign_on_the_confirmed_types_goes_back_to_scoping():
+    found = plackett_luce_verdict(below(-0.2), confirmed=below(0.05, -0.1, 0.2))
+
+    assert found.back_to_scoping
+    assert "back to scoping" in found.text
+
+
+def test_the_section_of_plackett_luce_compares_it_with_the_elo_by_terrain(
+    measures_with_plackett_luce,
+):
+    parts, _ = plackett_luce_section(measures_with_plackett_luce)
+    section = "\n\n".join(parts)
+
+    assert section.startswith("## Plackett-Luce")
+    assert "| all finishes | 12 | plackett_luce minus elo_terrain |" in section
+    assert "| confirmed types alone | 5 | plackett_luce minus elo_terrain |" in section
+    assert "| no empty place in the first ten | 12 | plackett_luce minus elo_terrain |" in section
+    assert "| all finishes | 12 | plackett_luce minus reference |" in section
+    assert "| all finishes | 12 | plackett_luce minus elo |" in section
+    assert "| One-day races and first stages |" in section
+    assert "| first |" in section
+    assert "## Calibration of the top 10, plackett_luce" in section
+    assert "### Verdict" in section
+
+
+def test_the_full_report_adds_plackett_luce_after_the_lines_written_before(
+    measures, measures_with_plackett_luce
+):
+    earlier = render(measures, replayed=5)
+
+    report = render_all(measures_with_plackett_luce, replayed=5)
+
+    assert report.startswith(earlier + "\n## Plackett-Luce\n")
+    check_unchanged(report, earlier)
