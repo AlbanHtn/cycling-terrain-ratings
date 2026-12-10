@@ -1580,3 +1580,24 @@ before this run.
 
 Next: the second number for the top 10, fitted for this setting alone; the setting and its numbers
 in `frozen.py`; the replay; then the single score on 2019.
+
+## 2026-12-10: The setting and numbers of Plackett-Luce are fixed
+
+Before 2019 is scored, as "When Plackett-Luce is kept" asks.
+
+- The setting chosen on 2012 to 2018 is in `frozen.py`: a prior of 4, 10 places read, a half-life
+  of 5,840 days and a `rho` of 0.25. A run that finds another setting in the code stops.
+- Its numbers, fitted on 2012 to 2018 with the setting alone: beta 1.064, and 0.801 for the top 10.
+  The reference, fitted in the same run, gives back its fixed numbers (0.939 and 0.634), so the
+  run read the same finishes as the Elos.
+- The search scored 640 settings, against 600 for the Elo by terrain.
+- `check_numbers` now checks the numbers of Plackett-Luce when it is scored, and those of the
+  reference and the two Elos in every run. A model with no fixed numbers stops the run.
+- Replay: on 50 finishes of 2012 to 2018 drawn with seed 0, the forecasts computed on the tables
+  cut at the time of each finish are the same as those of the full run.
+
+A dead end, the same as before. The first replay ran in one process with no limit on threads; it was
+stopped after 80 minutes, with 6 hours 49 minutes of processor time and no result. In 10 processes
+on one thread each it took just over 2 minutes.
+
+Next: the single score of Plackett-Luce on 2019.
