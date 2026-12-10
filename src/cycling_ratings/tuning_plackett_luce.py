@@ -23,7 +23,7 @@ from cycling_ratings.forecasts import Tables
 from cycling_ratings.ratings import plackett_luce
 from cycling_ratings.ratings.elo import SETTING as ELO_SETTING
 from cycling_ratings.ratings.elo import TERRAIN_SETTING
-from cycling_ratings.ratings.plackett_luce import PlackettLuce, Setting
+from cycling_ratings.ratings.plackett_luce import SETTING, PlackettLuce, Setting
 from cycling_ratings.staging.__main__ import TABLES_PATH
 from cycling_ratings.synthetic import (
     RECOVERY_SEEDS,
@@ -57,8 +57,6 @@ REAL_AXES = {
 }
 # chosen on seeds 100 to 104 by the run of 2026-12-09, which passed on seeds 0 to 4
 PELOTON_SETTING = Setting(prior=0.5, rho=1)
-# chosen on the stages with an earlier stage of 2012 to 2018 by the run of 2026-12-10
-SETTING = Setting(prior=4, places=10, half_life=5840, rho=0.25)
 
 
 def peloton_ratings(peloton: Peloton, setting: Setting) -> pl.DataFrame:

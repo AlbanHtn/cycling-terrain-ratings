@@ -34,6 +34,10 @@ class Setting:
     rho: float = 0.0
 
 
+# chosen on the stages with an earlier stage of 2012 to 2018 by the run of 2026-12-10
+SETTING = Setting(prior=4, places=10, half_life=5840, rho=0.25)
+
+
 def _likelihood(
     strengths: np.ndarray, ranks: np.ndarray, places: int | None
 ) -> tuple[float, np.ndarray, np.ndarray]:
