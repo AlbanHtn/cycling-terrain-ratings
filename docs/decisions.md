@@ -1815,3 +1815,33 @@ If a check stops the run, or the run fails, after the season is read: the fault 
 correction and what was seen are written here, and the run is made again. The report says so.
 Whatever the result, it is written as it comes: no model, setting or number changes, and no other
 variant is scored on 2021.
+
+## 2026-12-11: What a review of the run of the test season changed
+
+An independent reading of the run, before it was launched and without any result of 2021. Its
+verdict: one fault that would have written a wrong but plausible report, and checks that could pass
+without checking anything.
+
+- The fault. The staging dated editions by the calendars of 2010 to 2020 only, so the 5 editions of
+  2021 that `terrain/editions_2021.csv` dates by a calendar (Faun-Ardèche Classic, Ronde van
+  Vlaanderen, Volta a la Comunitat Valenciana, Volta ao Algarve, Vuelta a Andalucia) would have had
+  no date, and left both the test and the history of the forecasts after them. The rehearsal on
+  2019 could not show it, since the calendars of 2019 were read. The calendars of the test season
+  now date its races, and only its races: a race of an earlier year is never dated by them, so the
+  tables of 2010 to 2020 cannot change when the season is added.
+- Added checks, each stopping the run before anything is scored: the editions of 2021 and their
+  dates must be those of `terrain/editions_2021.csv`; at least one stage must match a type of the
+  announced table; at least one stage must have a confirmed type.
+- The report gives the counts behind the class check (stages classed from a stage list, those
+  matched to an announced type, those without one, and announced types without such a stage) and
+  behind the confirmed types (205 the same, 6 changed, 9 without a revision before the start, and
+  how many of those confirmed are found among the stages). It says that the announced table was
+  fixed before the run from the pages as they are today, not before the races.
+- Moved before the season is read, since they need none of its results: the page titles of every
+  race, the class of every one-day race in the catalogue, and every page in the cache. They read the
+  race names and classes of 2021, as the audit and "How the 2021 pages are taken" already do.
+- Coverage. The file has no date of its own for a finish, so the report gives the last edition of
+  the season and the day it ends by its page, in place of the date of the last finish that "How the
+  test season is read" asked for.
+- The report has room to say that a run was made again, as "How the test season is read" requires
+  if a check stops a run after the season is read.
