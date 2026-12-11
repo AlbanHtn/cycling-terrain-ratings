@@ -64,10 +64,12 @@ def race_key(name: str) -> frozenset[str]:
     return name_words(re.sub(r"^\d{4}\s+", "", name))
 
 
-def season_dates(pages: dict[str, Page | None]) -> dict[tuple[int, frozenset], tuple]:
+def season_dates(
+    pages: dict[str, Page | None], titles: list[str] | None = None
+) -> dict[tuple[int, frozenset], tuple]:
     """Start and end of each race linked by a season page, by year and name."""
     found = {}
-    for title in season_titles():
+    for title in titles or season_titles():
         page = pages.get(title)
         for row in season_rows(page.text, title) if page else []:
             for name in row.names:

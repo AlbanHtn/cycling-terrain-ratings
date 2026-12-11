@@ -1,7 +1,13 @@
+from datetime import date
+
 import polars as pl
 
-from cycling_ratings.ingest.pages_2021 import edition_titles_2021, season_titles_2021
-from cycling_ratings.ingest.wikipedia import TEST_SEASON_PAGES, season_of
+from cycling_ratings.ingest.pages_2021 import (
+    dates_and_types,
+    edition_titles_2021,
+    season_titles_2021,
+)
+from cycling_ratings.ingest.wikipedia import TEST_SEASON_PAGES, Page, season_of
 
 
 def test_the_season_pages_of_2021_are_those_of_its_circuits():
@@ -17,3 +23,79 @@ def test_each_race_of_2021_is_asked_under_every_title_of_the_catalogue():
     found = edition_titles_2021(names, {"Known tour": ["Tour of Known", "Known Tour"]})
 
     assert found == {(2021, "Known tour"): ["2021 Tour of Known", "2021 Known Tour"]}
+
+
+def page(title, text, revid=1):
+    return Page(title, revid, text)
+
+
+STAGE_RACE = """{{Infobox cycling race report
+| date = 5–7 April
+}}
+{| class="wikitable"
+! Stage !! Date !! Course !! colspan=2 | Type !! Winner
+|-
+| 1 || 5 April || Here || [[File:Plainstage.svg]] || Flat stage || [[Secret Rider]]
+|-
+| 2 || 6 April || There || [[File:Mountainstage.svg]] || Mountain stage || [[Secret Rider]]
+|-
+| 3 || 7 April || Back || || || [[Secret Rider]]
+|}"""
+SEASON = """{| class="wikitable"
+! Date !! Race !! Winner
+|-
+| 12 May || [[2021 Known Classic|Known Classic]] || [[Secret Rider]]
+|}"""
+NAMES = pl.DataFrame({"competition": ["Known tour", "Known classic"], "class": ["2.UWT", "1.UWT"]})
+TABLE = {"Known tour": ["Known Tour"], "Known classic": ["Known Classic"]}
+
+
+def dated_and_typed():
+    by_edition = edition_titles_2021(NAMES, TABLE)
+    pages = {
+        "2021 Known Tour": page("2021 Known Tour", STAGE_RACE, revid=7),
+        "2021 Known Classic": None,
+        "2021 UCI Europe Tour": page("2021 UCI Europe Tour", SEASON),
+    }
+    return dates_and_types(NAMES, by_edition, pages, TABLE, ["2021 UCI Europe Tour"])
+
+
+def test_an_edition_is_dated_by_its_page_or_else_by_a_season_page():
+    editions, _ = dated_and_typed()
+
+    assert editions.to_dicts() == [
+        {
+            "competition": "Known classic",
+            "start_date": date(2021, 5, 12),
+            "end_date": date(2021, 5, 12),
+            "date_source": "season page",
+        },
+        {
+            "competition": "Known tour",
+            "start_date": date(2021, 4, 5),
+            "end_date": date(2021, 4, 7),
+            "date_source": "edition page",
+        },
+    ]
+
+
+def test_the_types_announced_by_a_stage_race_are_kept_and_no_winner():
+    editions, types = dated_and_typed()
+
+    assert types.to_dicts() == [
+        {
+            "competition": "Known tour",
+            "stage": "1",
+            "terrain": "flat",
+            "page": "2021 Known Tour",
+            "revision": 7,
+        },
+        {
+            "competition": "Known tour",
+            "stage": "2",
+            "terrain": "mountain",
+            "page": "2021 Known Tour",
+            "revision": 7,
+        },
+    ]
+    assert "Secret" not in str(editions.to_dicts()) + str(types.to_dicts())
