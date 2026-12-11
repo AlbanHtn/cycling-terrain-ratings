@@ -27,3 +27,9 @@ number, `p` for a prologue), with the page and revision read; the winner column 
 second gives the start and end of each 2021 edition, from the infobox of its page or else from a
 season page; the revisions read are listed in `src/cycling_ratings/ingest/wikipedia_revisions_2021.csv`.
 Both are written by `uv run python -m cycling_ratings.ingest.pages_2021`.
+
+`stage_types_before_start_2021.csv` is under the same licence. For each type of
+`stage_types_announced_2021.csv`, it gives the type the last revision of the page before the start
+of its edition announces (`before`, with `old_revision`), and whether the two agree. Written by
+`uv run python -m cycling_ratings.ingest.pages_2021 confirm`, from the revisions listed in
+`src/cycling_ratings/ingest/wikipedia_revisions_before_start_2021.csv`.

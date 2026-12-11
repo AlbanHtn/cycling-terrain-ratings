@@ -1,7 +1,9 @@
 """`python -m cycling_ratings.ingest.pages_2021`: the Wikipedia pages of the 2021 editions and
 calendars, collected apart from the past seasons. Only counts are printed; see docs/decisions.md,
-"How the 2021 pages are taken"."""
+"How the 2021 pages are taken". With `confirm`, the types confirmed by the revisions before the
+start, from the cache alone ("How the test season is read")."""
 
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -26,13 +28,14 @@ from cycling_ratings.ingest.wikipedia import (
     collect_before,
     http_send,
 )
-from cycling_ratings.ingest.wikitext import announced_types
+from cycling_ratings.ingest.wikitext import announced_types, stage_number
 
 PINS_2021_PATH = Path(__file__).with_name("wikipedia_revisions_2021.csv")
 BEFORE_2021_PATH = Path(__file__).with_name("wikipedia_revisions_before_start_2021.csv")
 # derived from Wikipedia, hence next to the other stage types and under the same licence
 EDITIONS_2021_PATH = Path("terrain/editions_2021.csv")
 TYPES_2021_PATH = Path("terrain/stage_types_announced_2021.csv")
+CONFIRMED_2021_PATH = Path("terrain/stage_types_before_start_2021.csv")
 EDITIONS = {
     "competition": pl.String,
     "start_date": pl.Date,
@@ -121,6 +124,60 @@ def pages_before_start(editions: pl.DataFrame, types: pl.DataFrame) -> list[tupl
     return list(found.select("page", "start_date").iter_rows())
 
 
+def confirm_types(
+    editions: pl.DataFrame, types: pl.DataFrame, before: dict[tuple[str, date], Page | None]
+) -> pl.DataFrame:
+    """Each announced type next to the type the last revision before the start announces."""
+    rows = []
+    starts = dict(editions.select("competition", "start_date").iter_rows())
+    for row in types.iter_rows(named=True):
+        old = before.get((row["page"], starts[row["competition"]]))
+        announced = announced_types(old.text).get(stage_number(row["stage"])) if old else None
+        if old is None:
+            outcome = "no revision"
+        elif announced is None:
+            outcome = "no type"
+        else:
+            outcome = "same" if announced == row["terrain"] else "changed"
+        rows.append(
+            {
+                "competition": row["competition"],
+                "stage": row["stage"],
+                "terrain": row["terrain"],
+                "before": announced,
+                "old_revision": old.revid if old else None,
+                "outcome": outcome,
+            }
+        )
+    return pl.DataFrame(
+        rows,
+        schema={
+            "competition": pl.String,
+            "stage": pl.String,
+            "terrain": pl.String,
+            "before": pl.String,
+            "old_revision": pl.Int64,
+            "outcome": pl.String,
+        },
+    )
+
+
+def _offline(params: dict) -> dict:
+    raise RuntimeError(f"a revision is missing from the cache: {params}")
+
+
+def confirm_main() -> None:
+    editions = pl.read_csv(EDITIONS_2021_PATH, schema=EDITIONS)
+    types = pl.read_csv(TYPES_2021_PATH, schema=TYPES)
+    wanted = pages_before_start(editions, types)
+    before = collect_before(
+        wanted, Client(_offline, pause=0), CACHE_2021 / "before_start", seasons=TEST_SEASON_PAGES
+    )
+    found = confirm_types(editions, types, before)
+    found.write_csv(CONFIRMED_2021_PATH, line_terminator="\n")
+    print(dict(sorted(found["outcome"].value_counts().iter_rows())))
+
+
 def collect_2021(titles: list[str]) -> dict[str, Page | None]:
     pins = read_pins(PINS_2021_PATH)
     return collect(titles, Client(http_send), CACHE_2021, pins, seasons=TEST_SEASON_PAGES)
@@ -159,4 +216,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    confirm_main() if sys.argv[1:] == ["confirm"] else main()

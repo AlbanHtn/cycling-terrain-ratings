@@ -3,6 +3,7 @@ from datetime import date
 import polars as pl
 
 from cycling_ratings.ingest.pages_2021 import (
+    confirm_types,
     dates_and_types,
     edition_titles_2021,
     pages_before_start,
@@ -106,3 +107,32 @@ def test_the_revision_before_the_start_is_asked_for_each_page_that_gives_types()
     editions, types = dated_and_typed()
 
     assert pages_before_start(editions, types) == [("2021 Known Tour", date(2021, 4, 5))]
+
+
+OLD = """{| class="wikitable"
+! Stage !! Date !! Course !! Type
+|-
+| 1 || 5 April || Here || Flat stage
+|-
+| 2 || 6 April || There || Hilly stage
+|}"""
+
+
+def test_a_type_is_confirmed_when_the_revision_before_the_start_announces_it():
+    editions, types = dated_and_typed()
+    before = {("2021 Known Tour", date(2021, 4, 5)): page("2021 Known Tour", OLD, revid=3)}
+
+    found = confirm_types(editions, types, before)
+
+    assert found.select("stage", "terrain", "before", "old_revision", "outcome").rows() == [
+        ("1", "flat", "flat", 3, "same"),
+        ("2", "mountain", "hilly", 3, "changed"),
+    ]
+
+
+def test_a_type_without_a_revision_before_the_start_is_not_confirmed():
+    editions, types = dated_and_typed()
+
+    found = confirm_types(editions, types, {("2021 Known Tour", date(2021, 4, 5)): None})
+
+    assert found["outcome"].to_list() == ["no revision", "no revision"]

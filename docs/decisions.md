@@ -1807,7 +1807,9 @@ Confirmed types. The type of a stage is confirmed when the last revision of its 
 start of its edition announces the same class, as for 2019; a class taken from the `discipline` of
 the results file counts as confirmed. The comparison needs no result: it is made now, from the
 announced table and the revisions already taken, and fixed in
-`terrain/stage_types_before_start_2021.csv`, under the digest of the 2021 pages.
+`terrain/stage_types_before_start_2021.csv`, under the digest of the 2021 pages. Of the 220
+announced types, the revision before the start announces the same for 205 and another for 6; 9
+have no revision before the start. Only these counts were read.
 
 If a check stops the run, or the run fails, after the season is read: the fault is corrected, the
 correction and what was seen are written here, and the run is made again. The report says so.

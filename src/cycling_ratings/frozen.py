@@ -49,10 +49,11 @@ CODE_SHA256 = "9a44a8a2e8d082179c6bf435fd96e58c2b9b31f8579836e96c32cc5c04a720c0"
 PAGES_2021_FILES = (
     "terrain/editions_2021.csv",
     "terrain/stage_types_announced_2021.csv",
+    "terrain/stage_types_before_start_2021.csv",
     "src/cycling_ratings/ingest/wikipedia_revisions_2021.csv",
     "src/cycling_ratings/ingest/wikipedia_revisions_before_start_2021.csv",
 )
-PAGES_2021_SHA256 = "b8ce8136aa043cdd4ab29245304a2c959ec7558d9946df399502f6bf62887dfc"
+PAGES_2021_SHA256 = "75293115ede2815062314468a89e3968e8fa2def011d5f59277757ee7f20ab4b"
 
 
 class FrozenChoiceError(Exception):
