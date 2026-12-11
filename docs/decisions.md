@@ -1601,3 +1601,42 @@ stopped after 80 minutes, with 6 hours 49 minutes of processor time and no resul
 on one thread each it took just over 2 minutes.
 
 Next: the single score of Plackett-Luce on 2019.
+
+## 2026-12-11: Plackett-Luce is retained, on a difference not distinguishable from 0
+
+`reports/eval_2019.md`, section "Plackett-Luce", scored once by the rule of "When Plackett-Luce is
+kept", with the setting and numbers fixed in `frozen.py` (`fb2ec35`). The lines of the reference and
+the two Elos came out unchanged; the run checks them against the report already written before it
+writes anything.
+
+- Plackett-Luce minus the Elo by terrain, log loss of the winner on the 220 stages with an earlier
+  stage of 2019: -0.0540, 95% interval -0.1127 to +0.0055. The mean is below 0, so Plackett-Luce is
+  retained as the third level, for the simulator and the test season, on a difference not
+  distinguishable from 0. The Elo by terrain stays as the ablation.
+- On the 118 stages with a confirmed type alone: -0.0519 (-0.1305 to +0.0354), the same sign. The
+  question does not go back to scoping.
+- Given beside it, deciding nothing:
+  - the 210 stages without an empty place among the first ten: -0.0520 (-0.1147 to +0.0155);
+  - against the reference: -0.3704 (-0.5096 to -0.2291); against the global Elo: -0.3368 (-0.4782
+    to -0.1915);
+  - the Brier score of the top 10 against the Elo by terrain: -0.0011 (-0.0017 to -0.0007), an
+    interval that excludes 0;
+  - the calibration slope of the top 10: 1.02 (0.95 to 1.09) on the stages with an earlier stage;
+  - each tier: first -0.0574 (-0.1230 to +0.0086), second -0.0486 (-0.1655 to +0.0676);
+  - the one-day races and first stages: -0.1587 (-0.2716 to -0.0530).
+- As for the Elo by terrain, the riders given over 0.7 for the top 10 finish there less often than
+  said: 0.711 for a mean of 0.824 on the stages with an earlier stage.
+
+What this does not give. The difference that decides is small and its interval holds 0: on 2019
+alone Plackett-Luce is not shown to forecast the winner better than the Elo by terrain, only not
+worse, with every line beside it on the same side. Its author had read the 2019 results of the Elos.
+The uncertainty of its ratings, one reason to want it, has no check yet. C4, the calibration slope,
+is decided on the test season.
+
+The retained model for the test season is therefore Plackett-Luce, with the setting and numbers of
+`frozen.py`. The hash of the commit of this entry is to be cited in `reports/eval_2021.md`.
+
+Before the test season is read, still to write: which numbers and which class digest the 2021 run
+checks, the order of the checks in `scripts/evaluate_test.py`, a rehearsal of that chain on 2019,
+the rule for the identity of riders, and the 2021 dates, types and spellings taken without reading
+any result.
