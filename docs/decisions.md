@@ -1563,10 +1563,10 @@ rating", on the stages with an earlier stage of 2012 to 2018.
 - These figures are in sample, and each is the best of many settings. They say nothing yet of which
   model forecasts better: that is decided on 2019, by the rule of "When Plackett-Luce is kept".
 - Without deviations (`rho` 0) the best is 4.0327. With them, the settings with a `rho` of 0.25,
-  1 and 4 lie within 0.06 of each other. Half-lives from 1,460 to 11,680 days lie within 0.02 of
+  1 and 4 lie within about 0.06 of each other. Half-lives from 1,460 to 11,680 days lie within 0.02 of
   each other for the two best rows: the data ask for little forgetting, and do not say how little.
-- Beta is 1.064. The strengths are close to the scale of log odds, so the prior of 4 is not far
-  off.
+- Beta is 1.064, close to 1. This fits the prior of 4 without checking it: the best settings have
+  betas from 0.88 to 1.17 with priors of 1 and of 4, so beta does not fix the prior.
 - With that setting the synthetic pelotons give 0.7080, 0.7147, 0.8035, 0.7854 and 0.7924, all
   under 0.9. As for the two Elos, the setting chosen on real races reads fewer places than the
   check asks for. This decides nothing.
@@ -1605,9 +1605,13 @@ Next: the single score of Plackett-Luce on 2019.
 ## 2026-12-11: Plackett-Luce is retained, on a difference not distinguishable from 0
 
 `reports/eval_2019.md`, section "Plackett-Luce", scored once by the rule of "When Plackett-Luce is
-kept", with the setting and numbers fixed in `frozen.py` (`fb2ec35`). The lines of the reference and
-the two Elos came out unchanged; the run checks them against the report already written before it
-writes anything.
+kept", with the setting and numbers fixed in `frozen.py` (`fb2ec35`) and the code of `875a926`. The
+lines of the reference and the two Elos came out unchanged; the run checks them against the report
+already written before it writes anything.
+
+After the run, one heading of the report was changed by hand, "## Calibration of the top 10,
+plackett_luce" to "###", so that the table sits inside the section of Plackett-Luce. The code was
+changed the same way in `117cfa9`, committed before the report. No figure changed.
 
 - Plackett-Luce minus the Elo by terrain, log loss of the winner on the 220 stages with an earlier
   stage of 2019: -0.0540, 95% interval -0.1127 to +0.0055. The mean is below 0, so Plackett-Luce is
@@ -1628,15 +1632,21 @@ writes anything.
   said: 0.711 for a mean of 0.824 on the stages with an earlier stage.
 
 What this does not give. The difference that decides is small and its interval holds 0: on 2019
-alone Plackett-Luce is not shown to forecast the winner better than the Elo by terrain, only not
-worse, with every line beside it on the same side. Its author had read the 2019 results of the Elos.
-The uncertainty of its ratings, one reason to want it, has no check yet. C4, the calibration slope,
-is decided on the test season.
+alone Plackett-Luce is not shown to differ from the Elo by terrain in forecasting the winner. The
+mean favours it, and so does every line beside it. Since it is now retained on 2019, its difference
+there is no longer an unbiased estimate of the one to expect: it is likely too favourable. Its
+author had read the 2019 results of the Elos. The setting used has not passed C5, so nothing follows
+about the deviation of a given rider; the app is to say so beside the ratings by terrain. The
+uncertainty of its ratings, one reason to want it, has no check yet. C4, the calibration slope, is
+decided on the test season.
+
+On the test season the difference with the Elo by terrain is given with its interval. Whatever its
+sign, the retained model does not change.
 
 The retained model for the test season is therefore Plackett-Luce, with the setting and numbers of
 `frozen.py`. The hash of the commit of this entry is to be cited in `reports/eval_2021.md`.
 
 Before the test season is read, still to write: which numbers and which class digest the 2021 run
-checks, the order of the checks in `scripts/evaluate_test.py`, a rehearsal of that chain on 2019,
+checks, with Plackett-Luce among the models checked in every run and a digest of its code, the order of the checks in `scripts/evaluate_test.py`, a rehearsal of that chain on 2019,
 the rule for the identity of riders, and the 2021 dates, types and spellings taken without reading
 any result.
