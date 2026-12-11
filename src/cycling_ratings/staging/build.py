@@ -10,7 +10,7 @@ from dataclasses import dataclass
 import polars as pl
 
 from cycling_ratings.ingest.audit import race_kind
-from cycling_ratings.ingest.editions import edition_dates, edition_titles, season_dates
+from cycling_ratings.ingest.editions import dates_by_season_pages, edition_dates, edition_titles
 from cycling_ratings.ingest.wikipedia import Page
 from cycling_ratings.ingest.wikitext import Stage, stage_list, stage_number, stage_results
 from cycling_ratings.riders import clean_name, folded_words, identify_riders, unescape
@@ -116,7 +116,7 @@ def _races_and_finishes(
         .collect()
     )
     titles = edition_titles(editions, table)
-    seasons = season_dates(pages)
+    seasons = dates_by_season_pages(pages)
     found = {
         key: group.sort("first_row").to_dicts()
         for key, group in identify_stages(lazy).collect().group_by(EDITION)

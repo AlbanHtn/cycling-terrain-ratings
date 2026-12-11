@@ -9,7 +9,14 @@ import polars as pl
 
 from cycling_ratings.ingest.scope import read_history
 from cycling_ratings.ingest.uci import RAW_PATH, SHA256, verify
-from cycling_ratings.ingest.wikipedia import SEASONS, Client, Page, collect, http_send
+from cycling_ratings.ingest.wikipedia import (
+    SEASONS,
+    TEST_SEASON_PAGES,
+    Client,
+    Page,
+    collect,
+    http_send,
+)
 from cycling_ratings.ingest.wikitext import infobox_dates, season_rows
 from cycling_ratings.riders import name_words
 
@@ -63,6 +70,15 @@ def season_titles(seasons: range = SEASONS) -> list[str]:
 
 def race_key(name: str) -> frozenset[str]:
     return name_words(re.sub(r"^\d{4}\s+", "", name))
+
+
+def season_titles_2021() -> list[str]:
+    year = TEST_SEASON_PAGES.start
+    titles = [f"{year} UCI World Tour", f"{year} UCI ProSeries"]
+    titles += [f"{year} UCI Europe Tour", f"{year} UCI Oceania Tour"]
+    for circuit in ("Asia", "America"):
+        titles += [f"{year} UCI {circuit} Tour", f"{year - 1}–{year % 100:02d} UCI {circuit} Tour"]
+    return titles
 
 
 def season_dates(
@@ -136,3 +152,15 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+def dates_by_season_pages(pages: dict[str, Page | None]) -> dict[tuple[int, frozenset], tuple]:
+    """The dates of the season pages of the past seasons, then those the pages of the test season
+    give its own races. A race of an earlier year is never dated by a page of the test season, so
+    the tables of the past seasons do not change when the test season is added."""
+    found = season_dates(pages)
+    test_season = TEST_SEASON_PAGES.start
+    for key, span in season_dates(pages, season_titles_2021()).items():
+        if key[0] == test_season:
+            found.setdefault(key, span)
+    return found

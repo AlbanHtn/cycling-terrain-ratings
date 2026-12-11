@@ -3,10 +3,12 @@ import pytest
 
 from cycling_ratings.ingest.editions import (
     UnknownRaceError,
+    dates_by_season_pages,
     edition_titles,
+    season_dates,
     season_titles,
 )
-from cycling_ratings.ingest.wikipedia import SEASONS, season_of
+from cycling_ratings.ingest.wikipedia import SEASONS, Page, season_of
 
 TABLE = {"Milano - Sanremo": ["Milan–San Remo", "Milano–Sanremo"]}
 
@@ -42,3 +44,26 @@ def test_the_calendars_of_fewer_seasons_are_those_of_the_seasons_asked():
     assert "2019 UCI World Tour" in titles
     assert "2020 UCI ProSeries" not in titles
     assert set(titles) < set(season_titles())
+
+
+def season_page(title, rows):
+    lines = ['{| class="wikitable"', "! Date !! Race !! Winner"]
+    for day, race in rows:
+        lines += ["|-", f"| {day} || [[{race}]] || [[Secret Rider]]"]
+    return Page(title, 1, "\n".join([*lines, "|}"]))
+
+
+def test_the_calendars_of_the_test_season_date_its_races_and_none_before():
+    pages = {
+        "2020 UCI Europe Tour": season_page("2020 UCI Europe Tour", [("12 May", "Old Classic")]),
+        "2021 UCI Europe Tour": season_page("2021 UCI Europe Tour", [("12 May", "New Classic")]),
+        "2020–21 UCI Asia Tour": season_page(
+            "2020–21 UCI Asia Tour", [("12 November", "Late Race"), ("12 January", "Early Race")]
+        ),
+    }
+
+    found = dates_by_season_pages(pages)
+
+    assert sorted(year for year, _ in found) == [2020, 2021, 2021]
+    assert not [names for _, names in found if "late" in names]
+    assert found.keys() > season_dates(pages).keys()

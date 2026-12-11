@@ -15,6 +15,7 @@ from cycling_ratings.ingest.editions import (
     read_pins,
     read_titles,
     season_dates,
+    season_titles_2021,
     write_pins,
 )
 from cycling_ratings.ingest.scope import read_2021_names
@@ -50,14 +51,6 @@ TYPES = {
     "revision": pl.Int64,
 }
 YEAR = TEST_SEASON_PAGES.start
-
-
-def season_titles_2021() -> list[str]:
-    titles = [f"{YEAR} UCI World Tour", f"{YEAR} UCI ProSeries"]
-    titles += [f"{YEAR} UCI Europe Tour", f"{YEAR} UCI Oceania Tour"]
-    for circuit in ("Asia", "America"):
-        titles += [f"{YEAR} UCI {circuit} Tour", f"{YEAR - 1}–{YEAR % 100:02d} UCI {circuit} Tour"]
-    return titles
 
 
 def edition_titles_2021(
