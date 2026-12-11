@@ -1,9 +1,12 @@
-"""What was fixed before 2019 is computed: a run that would use anything else stops.
+"""What was fixed before 2019 is computed, and before 2021 is read: a run that would use anything
+else stops.
 
-The rules are in docs/decisions.md, "What is fixed before 2019 is computed".
+The rules are in docs/decisions.md, "What is fixed before 2019 is computed" and "What is fixed
+before 2021 is read".
 """
 
 import hashlib
+from collections.abc import Sequence
 from pathlib import Path
 
 import polars as pl
@@ -26,16 +29,30 @@ NUMBERS = {
 }
 # fitted before Plackett-Luce existed, and in every run since
 ALWAYS = ("reference", "elo", "elo_terrain")
-CLASSES_SHA256 = "6baaabbb17ffe07b95bd9e2dcb0966e2742483a73e71bb3a6eff7359e9a2e9f4"
+# the run of the test season: the retained model, the ablation and the reference
+TESTED = (*ALWAYS, "plackett_luce")
+# last season: classes of every finish from 2010 to it
+CLASS_DIGESTS = {
+    2019: "6baaabbb17ffe07b95bd9e2dcb0966e2742483a73e71bb3a6eff7359e9a2e9f4",
+    2020: "feca0c27e72941c1bd6f02ff1bbcbffca5b0806b7691d4a1cc5f057a3ee8dbb9",
+}
+CODE_FILES = (
+    "ratings/plackett_luce.py",
+    "ratings/elo.py",
+    "ratings/points.py",
+    "forecasts.py",
+    "evaluate.py",
+)
+CODE_SHA256 = "60209f796081138a53de7e7a973024e08d9587d2d139efe2c1f139121b6ddb06"
 
 
 class FrozenChoiceError(Exception):
     """Something fixed before 2019 is no longer what it was."""
 
 
-def classes_digest(path: Path) -> str:
-    """SHA-256 of the terrain class of every finish of the editions up to 2019."""
-    seasons = range(SPLIT_SEASONS["warmup"].start, SPLIT_SEASONS["tune"].stop)
+def classes_digest(path: Path, last_season: int) -> str:
+    """SHA-256 of the terrain class of every finish of the editions up to a season."""
+    seasons = range(SPLIT_SEASONS["warmup"].start, last_season + 1)
     editions = (
         load_seasons(pl.scan_parquet(path / "races.parquet"), seasons)
         .select("edition_id")
@@ -53,24 +70,40 @@ def classes_digest(path: Path) -> str:
     return hashlib.sha256("".join(lines).encode()).hexdigest()
 
 
-def check_inputs(path: Path, expected: str = CLASSES_SHA256) -> None:
+def code_digest(paths: Sequence[Path] | None = None) -> str:
+    """SHA-256 of the code that forecasts and scores, whatever its line endings."""
+    package = Path(__file__).parent
+    paths = paths or [package / name for name in CODE_FILES]
+    text = "".join(path.read_bytes().decode().replace("\r\n", "\n") for path in paths)
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def check_inputs(
+    path: Path, expected: dict[int, str] = CLASS_DIGESTS, code: str = CODE_SHA256
+) -> None:
     if (SETTING, TERRAIN_SETTING) != SETTINGS:
         raise FrozenChoiceError(f"a setting of an Elo changed: {SETTING}, {TERRAIN_SETTING}")
     if plackett_luce.SETTING != PLACKETT_LUCE:
         raise FrozenChoiceError(f"the setting of Plackett-Luce changed: {plackett_luce.SETTING}")
-    found = classes_digest(path)
-    if found != expected:
-        raise FrozenChoiceError(f"a terrain class up to 2019 changed: digest {found}")
+    for last_season, digest in expected.items():
+        found = classes_digest(path, last_season)
+        if found != digest:
+            raise FrozenChoiceError(f"a terrain class up to {last_season} changed: digest {found}")
+    found = code_digest()
+    if found != code:
+        raise FrozenChoiceError(f"the code of the models changed: digest {found}")
 
 
-def check_numbers(numbers: dict[str, tuple[float, float]]) -> None:
-    """Plackett-Luce is checked when it is scored; the other models always are."""
+def check_numbers(
+    numbers: dict[str, tuple[float, float]], required: Sequence[str] = ALWAYS
+) -> None:
+    """The required models are always checked; another one when it is scored."""
     for name in numbers:
         if name not in NUMBERS:
             raise FrozenChoiceError(f"numbers of {name} are not fixed")
     for name, expected in NUMBERS.items():
         found = numbers.get(name)
-        if found is None and name not in ALWAYS:
+        if found is None and name not in required:
             continue
         if found is None or tuple(round(value, 3) for value in found) != expected:
             raise FrozenChoiceError(f"numbers of {name}: {found}, fixed at {expected}")
