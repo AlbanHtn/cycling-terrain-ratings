@@ -6,9 +6,11 @@ from test_eval_2019 import JUDGED, WITH_PLACKETT_LUCE, below, staged_tables
 
 from cycling_ratings.eval_2021 import (
     Coverage,
+    Expected,
     c3_verdict,
     c4_verdict,
     check_classes,
+    check_dates,
     confirmed_from_types,
     coverage,
     measure_test,
@@ -97,7 +99,24 @@ LISTED = ("stage list", "stage list", "stage list")
 def test_stages_classed_as_announced_pass_and_those_not_announced_are_counted():
     tables = season_tables(("flat", "hilly", "mountain"), LISTED)
 
-    assert check_classes(tables, 2021, ANNOUNCED) == 1
+    found = check_classes(tables, 2021, ANNOUNCED)
+
+    assert (found.listed, found.matched, found.not_announced, found.unclassed) == (3, 2, 1, 0)
+
+
+def test_an_announced_stage_left_without_a_class_is_counted():
+    tables = season_tables(("flat", None, None), ("stage list", "none", "none"))
+
+    found = check_classes(tables, 2021, ANNOUNCED)
+
+    assert (found.listed, found.matched, found.unclassed) == (1, 1, 1)
+
+
+def test_no_stage_matched_to_the_announced_types_stops_the_run():
+    tables = season_tables(("flat", "hilly", None), LISTED, labels=("4", "5", "6"))
+
+    with pytest.raises(StoppedRunError, match="no stage"):
+        check_classes(tables, 2021, ANNOUNCED)
 
 
 def test_a_stage_classed_otherwise_than_announced_stops_the_run():
@@ -110,7 +129,9 @@ def test_a_stage_classed_otherwise_than_announced_stops_the_run():
 def test_a_class_from_the_results_file_is_not_checked_against_the_pages():
     tables = season_tables(("flat", "itt", None), ("stage list", "discipline", "none"))
 
-    assert check_classes(tables, 2021, ANNOUNCED) == 0
+    found = check_classes(tables, 2021, ANNOUNCED)
+
+    assert (found.listed, found.matched, found.not_announced) == (1, 1, 0)
 
 
 def test_a_later_stage_is_confirmed_by_its_revision_or_by_the_results_file():
@@ -119,9 +140,46 @@ def test_a_later_stage_is_confirmed_by_its_revision_or_by_the_results_file():
         {"competition": ["Tour", "Tour"], "stage": ["1", "2"], "outcome": ["same", "changed"]}
     )
 
-    assert confirmed_from_types(tables, 2021, table) == {"2021-tour-03"}
+    assert confirmed_from_types(tables, 2021, table).finishes == {"2021-tour-03"}
     table = table.with_columns(outcome=pl.lit("same"))
-    assert confirmed_from_types(tables, 2021, table) == {"2021-tour-02", "2021-tour-03"}
+    found = confirmed_from_types(tables, 2021, table)
+    assert found.finishes == {"2021-tour-02", "2021-tour-03"}
+    assert "2 of the 2 types" in found.note
+
+
+def test_no_confirmed_stage_stops_the_run():
+    tables = season_tables(("flat", "hilly", None), LISTED)
+    table = pl.DataFrame({"competition": ["Tour"], "stage": ["9"], "outcome": ["same"]})
+
+    with pytest.raises(StoppedRunError, match="confirmed"):
+        confirmed_from_types(tables, 2021, table)
+
+
+EDITIONS = pl.DataFrame(
+    {
+        "competition": ["Tour"],
+        "start_date": [date(2021, 4, 5)],
+        "end_date": [date(2021, 4, 7)],
+        "date_source": ["edition page"],
+    }
+)
+
+
+def dated(start):
+    tables = season_tables(("flat", "hilly", None), LISTED)
+    races = tables.races.with_columns(
+        start_date=pl.when(pl.col("year") == 2021).then(start).otherwise(pl.col("start_date")),
+        end_date=pl.lit(date(2021, 4, 7)),
+        date_source=pl.lit("edition page"),
+    )
+    return Tables(races, tables.finishes, tables.results)
+
+
+def test_the_dates_of_the_season_must_be_those_fixed_beforehand():
+    check_dates(dated(pl.lit(date(2021, 4, 5))), 2021, EDITIONS)
+
+    with pytest.raises(StoppedRunError, match="dates"):
+        check_dates(dated(pl.lit(None, dtype=pl.Date)), 2021, EDITIONS)
 
 
 def test_the_coverage_names_the_last_edition_and_those_without_dates():
@@ -153,7 +211,8 @@ def report():
     confirmed = {f"2019-race-{number}-02" for number in range(5)}
     measures = measure_test(tables, 2019, numbers, confirmed, models=WITH_PLACKETT_LUCE)
     found = Coverage(last=("2019-race-5", date(2019, 4, 8)), undated=["Lost race"])
-    return render_test(measures, found, replayed=5, renamed=2, not_announced=3, head="abc1234")
+    checks = ["2 riders were renamed.", "3 stages have no type announced."]
+    return render_test(measures, found, 5, checks, head="abc1234", reruns=["A first run stopped."])
 
 
 def test_the_report_gives_the_criteria_and_cites_both_commits(report):
@@ -189,18 +248,25 @@ def test_the_report_gives_the_ablation_and_the_lines_beside_it(report):
 
 
 def test_the_report_gives_the_coverage_and_the_checks(report):
-    assert "2019-race-5, which ended on 2019-04-08" in report
+    assert "2019-race-5, which ends on 2019-04-08 by its page" in report
     assert "Lost race" in report
-    assert "2 riders" in report
-    assert "3 stages" in report
+    assert "- 2 riders were renamed.\n- 3 stages have no type announced." in report
+    assert "## Runs" in report
+    assert "A first run stopped." in report
 
 
 def test_a_stage_classed_otherwise_than_announced_stops_the_run_before_anything_is_scored():
-    tables = season_tables(("flat", "mountain", None), LISTED)
+    tables = dated(pl.lit(date(2021, 4, 5)))
+    tables = Tables(
+        tables.races,
+        tables.finishes.with_columns(terrain=pl.Series(["flat", "mountain", None, "mountain"])),
+        tables.results,
+    )
     steps = Steps(
         refuse_written=lambda: None,
         check_repository=lambda: None,
         check_inputs=lambda: None,
+        check_pages=lambda: None,
         fit_numbers=lambda: {},
         build=lambda load_test: tables,
         written=lambda: up_to(tables, 2020),
@@ -210,4 +276,10 @@ def test_a_stage_classed_otherwise_than_announced_stops_the_run_before_anything_
         raise AssertionError("scored")
 
     with pytest.raises(StoppedRunError, match="not classed as announced"):
-        run_season(lambda frame: frame, 2021, steps, ANNOUNCED, never, models={"never": never})
+        run_season(
+            lambda frame: frame,
+            2021,
+            steps,
+            Expected(EDITIONS, ANNOUNCED, never),
+            models={"never": never},
+        )

@@ -4,7 +4,7 @@ read"; the run that reads the season is `scripts/evaluate_test.py`.
 `python -m cycling_ratings.eval_2021` rehearses the whole run on 2019 in place of the test season,
 and checks its figures against reports/eval_2019.md. It writes nothing in reports/."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -39,16 +39,24 @@ from cycling_ratings.eval_report import (
     group_section,
     markdown_table,
     numbers_text,
+    read_tables,
     wanted_finishes,
 )
 from cycling_ratings.evaluate import calibration_slope, calibration_slope_interval
 from cycling_ratings.forecasts import Model, Tables
 from cycling_ratings.ingest.editions import edition_titles, history_editions, read_titles
-from cycling_ratings.ingest.pages_2021 import CONFIRMED_2021_PATH, TYPES, TYPES_2021_PATH
+from cycling_ratings.ingest.pages_2021 import (
+    CONFIRMED_2021_PATH,
+    EDITIONS,
+    EDITIONS_2021_PATH,
+    TYPES,
+    TYPES_2021_PATH,
+)
 from cycling_ratings.ingest.revision_check import CONFIRMED_PATH
 from cycling_ratings.ingest.uci import RAW_PATH
 from cycling_ratings.ingest.wikitext import announced_types, stage_number
 from cycling_ratings.splits import TEST_SEASON, load_seasons
+from cycling_ratings.staging.__main__ import TABLES_PATH
 from cycling_ratings.test_season import (
     RETAINED_COMMIT,
     Gate,
@@ -87,10 +95,56 @@ def _stages(tables: Tables, season: int) -> pl.DataFrame:
     )
 
 
-def check_classes(tables: Tables, season: int, announced: pl.DataFrame) -> int:
-    """Stops on a stage classed from its stage list otherwise than the pages announced it
-    beforehand. Returns the number of those stages the pages announced no type for."""
-    listed = _stages(tables, season).filter(pl.col("terrain_source") == LISTED)
+@dataclass(frozen=True)
+class ClassCheck:
+    # stages classed from their stage list, and those of them the pages announced a type for
+    listed: int
+    matched: int
+    not_announced: int
+    # stages announced, of an edition of the season, that are not classed from a stage list
+    unclassed: int
+
+    def note(self) -> str:
+        return (
+            f"{self.listed} stages are classed from their stage list; {self.matched} of them have "
+            "the class fixed before the run in `terrain/stage_types_announced_2021.csv`, from the "
+            f"pages as they are today, and {self.not_announced} have no type there. No stage is "
+            f"classed otherwise. {self.unclassed} types of that table are not those of a stage "
+            "classed from its stage list."
+        )
+
+
+@dataclass(frozen=True)
+class Confirmation:
+    finishes: set[str]
+    note: str
+
+
+@dataclass(frozen=True)
+class Expected:
+    """What the run of a season is checked against, fixed before the season is read."""
+
+    editions: pl.DataFrame
+    announced: pl.DataFrame
+    confirmed_of: Callable[[Tables], Confirmation]
+
+
+def check_dates(tables: Tables, season: int, expected: pl.DataFrame) -> None:
+    """Stops when the editions of the season are not those, with the dates, fixed beforehand."""
+    columns = ["competition", "start_date", "end_date", "date_source"]
+    built = tables.races.filter(pl.col("year") == season).select(columns).sort(columns)
+    fixed = expected.select(columns).sort(columns)
+    if not built.equals(fixed):
+        different = built.join(fixed, on=columns, how="anti", nulls_equal=True)
+        named = ", ".join(sorted(different["competition"])[:5])
+        raise StoppedRunError(f"the editions or dates of {season} are not those fixed: {named}")
+
+
+def check_classes(tables: Tables, season: int, announced: pl.DataFrame) -> ClassCheck:
+    """Stops on a stage classed from its stage list otherwise than the pages announced it, and
+    when no stage at all can be matched to the types announced."""
+    stages = _stages(tables, season)
+    listed = stages.filter(pl.col("terrain_source") == LISTED)
     found = listed.join(
         announced.select("competition", "stage", announced=pl.col("terrain")),
         on=["competition", "stage"],
@@ -104,10 +158,15 @@ def check_classes(tables: Tables, season: int, announced: pl.DataFrame) -> int:
         raise StoppedRunError(
             f"{different.height} stages of {season} are not classed as announced: {named}"
         )
-    return found["announced"].null_count()
+    matched = found["announced"].is_not_null().sum()
+    if not announced.is_empty() and matched == 0:
+        raise StoppedRunError(f"no stage of {season} matches a type announced")
+    within = announced.join(stages.select("competition").unique(), on="competition", how="semi")
+    unclassed = within.join(listed, on=["competition", "stage"], how="anti").height
+    return ClassCheck(listed.height, int(matched), found.height - int(matched), unclassed)
 
 
-def confirmed_from_types(tables: Tables, season: int, table: pl.DataFrame) -> set[str]:
+def confirmed_from_types(tables: Tables, season: int, table: pl.DataFrame) -> Confirmation:
     """The classed stages with an earlier stage whose type the revision before the start
     announces, or whose class comes from the results file."""
     stages = _stages(tables, season).filter(
@@ -118,7 +177,20 @@ def confirmed_from_types(tables: Tables, season: int, table: pl.DataFrame) -> se
         same, on=["competition", "stage"], how="semi"
     )
     from_file = stages.filter(pl.col("terrain_source") != LISTED)
-    return set(by_page["finish_id"]) | set(from_file["finish_id"])
+    finishes = set(by_page["finish_id"]) | set(from_file["finish_id"])
+    if not finishes:
+        raise StoppedRunError(f"no stage of {season} has a confirmed type")
+    outcomes = dict(table["outcome"].value_counts().iter_rows())
+    found = _stages(tables, season).join(same, on=["competition", "stage"], how="semi")
+    note = (
+        f"Of the {table.height} types announced, the last revision before the start of the edition "
+        f"announces the same for {outcomes.get('same', 0)}, another for "
+        f"{outcomes.get('changed', 0)}; {outcomes.get('no type', 0)} have no type in it and "
+        f"{outcomes.get('no revision', 0)} no revision before the start. "
+        f"{found.height} of the {same.height} types confirmed are found among the stages of the "
+        f"season, {by_page.height} of them stages with an earlier stage."
+    )
+    return Confirmation(finishes, note)
 
 
 def coverage(tables: Tables, season: int) -> Coverage:
@@ -231,9 +303,9 @@ def render_test(
     measures: SeasonMeasures,
     found: Coverage,
     replayed: int,
-    renamed: int,
-    not_announced: int,
+    checks: list[str],
     head: str,
+    reruns: Sequence[str] = (),
 ) -> str:
     judged = measures.judged
     season = judged.seasons.start
@@ -305,15 +377,12 @@ def render_test(
         "## Coverage",
         "\n".join(
             [
-                f"- The last edition of the season in the file is {competition}, which ended on "
-                f"{ended.isoformat()}.",
+                f"- The last edition of the season in the file is {competition}, which ends on "
+                f"{ended.isoformat()} by its page; the file has no date of its own for a finish.",
                 "- Editions left out for want of a date: "
                 + (", ".join(found.undated) if found.undated else "none")
                 + ".",
-                f"- {renamed} riders of the earlier seasons were renamed, one for one, when the "
-                "season was added; nothing else in the earlier tables changed.",
-                f"- {not_announced} stages classed from their stage list have no type announced on "
-                "their page beforehand; no stage is classed otherwise than announced.",
+                *(f"- {check}" for check in checks),
             ]
         ),
         "## Criteria",
@@ -341,6 +410,8 @@ def render_test(
         "down to what was known before their start: the strengths of every model are the same to "
         "the last bit.",
     ]
+    if reruns:
+        parts += ["## Runs", "\n".join(f"- {rerun}" for rerun in reruns)]
     return "\n\n".join(parts) + "\n"
 
 
@@ -354,38 +425,39 @@ def run_season(
     load_test: Gate,
     season: int,
     steps: Steps,
-    announced: pl.DataFrame,
-    confirmed_of: Callable[[Tables], set[str]],
+    expected: Expected,
     models: dict[str, Callable[[], Model]] = MODELS_2019,
 ) -> Run:
     """The checks of `prepare`, then those that need the season, and only then the scores."""
     prepared = prepare(load_test, steps)
     tables = prepared.tables
-    not_announced = check_classes(tables, season, announced)
+    check_dates(tables, season, expected.editions)
+    classes = check_classes(tables, season, expected.announced)
+    confirmation = expected.confirmed_of(tables)
     wanted = wanted_finishes(tables, range(season, season + 1))
     sample = sorted(np.random.default_rng(0).choice(wanted, REPLAYED, replace=False).tolist())
     check_replay(tables, models, sample)
-    measures = measure_test(tables, season, prepared.numbers, confirmed_of(tables), models)
-    report = render_test(
-        measures,
-        coverage(tables, season),
-        replayed=len(sample),
-        renamed=len(prepared.renamed),
-        not_announced=not_announced,
-        head=head_commit(),
-    )
+    measures = measure_test(tables, season, prepared.numbers, confirmation.finishes, models)
+    checks = [
+        f"{len(prepared.renamed)} riders of the earlier seasons were renamed, one for one, when "
+        "the season was added; nothing else in the earlier tables changed.",
+        "The editions of the season and their dates are those fixed before the run in "
+        "`terrain/editions_2021.csv`.",
+        classes.note(),
+        confirmation.note,
+    ]
+    report = render_test(measures, coverage(tables, season), len(sample), checks, head_commit())
     return Run(report, measures)
 
 
 def run_test_season(load_test: Gate) -> Run:
     confirmed = pl.read_csv(CONFIRMED_2021_PATH, schema_overrides={"stage": pl.String})
-    return run_season(
-        load_test,
-        TEST_SEASON,
-        default_steps(),
+    expected = Expected(
+        pl.read_csv(EDITIONS_2021_PATH, schema=EDITIONS),
         pl.read_csv(TYPES_2021_PATH, schema=TYPES),
         lambda tables: confirmed_from_types(tables, TEST_SEASON, confirmed),
     )
+    return run_season(load_test, TEST_SEASON, default_steps(), expected)
 
 
 def announced_from_pages(season: int) -> pl.DataFrame:
@@ -412,12 +484,19 @@ def announced_from_pages(season: int) -> pl.DataFrame:
 def rehearse() -> None:
     """The run on 2019: its figures must be those of reports/eval_2019.md, to the last digit."""
     season = JUDGED.start
+    written = read_tables(TABLES_PATH, season).races.filter(pl.col("year") == season)
+    confirmed = pl.read_csv(CONFIRMED_PATH)
+
+    def confirmed_of(tables: Tables) -> Confirmation:
+        finishes = confirmed_stages(CONFIRMED_PATH, tables, JUDGED)
+        outcomes = dict(confirmed["outcome"].value_counts().iter_rows())
+        return Confirmation(finishes, f"Confirmed types, by outcome: {outcomes}.")
+
     found = run_season(
         lambda frame: load_seasons(frame, [season]),
         season,
         default_steps(season, Path("data/rehearsal_2019_never_written.md")),
-        announced_from_pages(season),
-        lambda tables: confirmed_stages(CONFIRMED_PATH, tables, JUDGED),
+        Expected(written, announced_from_pages(season), confirmed_of),
     )
     Path("data/rehearsal_2019.md").write_text(found.report, encoding="utf-8", newline="\n")
     judged = found.measures.judged
