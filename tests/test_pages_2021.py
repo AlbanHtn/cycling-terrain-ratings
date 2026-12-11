@@ -5,6 +5,7 @@ import polars as pl
 from cycling_ratings.ingest.pages_2021 import (
     dates_and_types,
     edition_titles_2021,
+    pages_before_start,
     season_titles_2021,
 )
 from cycling_ratings.ingest.wikipedia import TEST_SEASON_PAGES, Page, season_of
@@ -99,3 +100,9 @@ def test_the_types_announced_by_a_stage_race_are_kept_and_no_winner():
         },
     ]
     assert "Secret" not in str(editions.to_dicts()) + str(types.to_dicts())
+
+
+def test_the_revision_before_the_start_is_asked_for_each_page_that_gives_types():
+    editions, types = dated_and_typed()
+
+    assert pages_before_start(editions, types) == [("2021 Known Tour", date(2021, 4, 5))]

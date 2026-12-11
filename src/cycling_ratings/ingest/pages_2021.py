@@ -2,6 +2,7 @@
 calendars, collected apart from the past seasons. Only counts are printed; see docs/decisions.md,
 "How the 2021 pages are taken"."""
 
+from datetime import date
 from pathlib import Path
 
 import polars as pl
@@ -22,11 +23,13 @@ from cycling_ratings.ingest.wikipedia import (
     Client,
     Page,
     collect,
+    collect_before,
     http_send,
 )
 from cycling_ratings.ingest.wikitext import announced_types
 
 PINS_2021_PATH = Path(__file__).with_name("wikipedia_revisions_2021.csv")
+BEFORE_2021_PATH = Path(__file__).with_name("wikipedia_revisions_before_start_2021.csv")
 # derived from Wikipedia, hence next to the other stage types and under the same licence
 EDITIONS_2021_PATH = Path("terrain/editions_2021.csv")
 TYPES_2021_PATH = Path("terrain/stage_types_announced_2021.csv")
@@ -106,6 +109,18 @@ def dates_and_types(
     return pl.DataFrame(editions, schema=EDITIONS), pl.DataFrame(types, schema=TYPES)
 
 
+def pages_before_start(editions: pl.DataFrame, types: pl.DataFrame) -> list[tuple[str, date]]:
+    """Each page that announces types, with the first day of its edition."""
+    found = (
+        types.select("competition", "page")
+        .unique()
+        .join(editions.select("competition", "start_date"), on="competition")
+        .filter(pl.col("start_date").is_not_null())
+        .sort("page")
+    )
+    return list(found.select("page", "start_date").iter_rows())
+
+
 def collect_2021(titles: list[str]) -> dict[str, Page | None]:
     pins = read_pins(PINS_2021_PATH)
     return collect(titles, Client(http_send), CACHE_2021, pins, seasons=TEST_SEASON_PAGES)
@@ -129,6 +144,18 @@ def main() -> None:
     dated = editions.filter(pl.col("start_date").is_not_null()).height
     print(f"dates: {dated} of {editions.height} editions")
     print(f"announced types: {types.height} stages in {types['competition'].n_unique()} editions")
+    wanted = pages_before_start(editions, types)
+    before = collect_before(
+        wanted, Client(http_send), CACHE_2021 / "before_start", seasons=TEST_SEASON_PAGES
+    )
+    pl.DataFrame(
+        [
+            {"title": title, "day": day, "revid": page.revid if page else None}
+            for (title, day), page in before.items()
+        ],
+        schema={"title": pl.String, "day": pl.Date, "revid": pl.Int64},
+    ).write_csv(BEFORE_2021_PATH, line_terminator="\n")
+    print(f"before the start: {sum(page is not None for page in before.values())} of {len(wanted)}")
 
 
 if __name__ == "__main__":
