@@ -1696,3 +1696,22 @@ the 2021 editions. Both are taken now, before the test, without reading any 2021
   race; the Grand Prix de Wallonie, classed hilly for its climb to the citadel of Namur; and
   Tro-Bro Léon, run on farm tracks and classed cobbles, the class of the races decided on rough
   roads.
+- Collection. `python -m cycling_ratings.ingest.pages_2021` asks for the pages of the 2021 editions
+  and calendars only, through a collector that refuses any other season when 2021 is asked, and
+  stores them apart from the past seasons. 62 of the 63 editions have a page (the Faun-Ardèche
+  Classic has none, as in 2020), and 6 of the 8 calendar titles exist. Only counts were printed.
+- Dates, by the rule of the past seasons, unchanged: the infobox of the edition page, or else a
+  season page. 57 editions are dated by their page, 5 by a season page. The Tour of Norway has none:
+  its infobox writes the span with spaces around the dash, which the rule does not read, and no
+  season page dates it. The rule is not changed for it, since a change would also move the dates of
+  the seasons already scored; its stages stay out of the test, as an edition without dates does.
+- Types announced in a type column, the winner column not read: 220 stages in all 30 stage races
+  (83 hilly, 63 flat, 50 mountain, 23 time trials, 1 team time trial). The test run classes its
+  stages from its stage lists, by the rule of the past seasons, which needs the winners; this table
+  fixes beforehand what the pages announce. `terrain/stage_types_announced_2021.csv` and
+  `terrain/editions_2021.csv`, under CC BY-SA.
+- The revision written before the start was taken for the 29 pages that give types and have a
+  date: 28 existed. They give the confirmed types of the test, a figure beside the result as in 2019.
+- Fixed in `frozen.py`: a digest of the two tables and of the two lists of revisions read, checked by
+  every run. `ingest/wikitext.py`, which reads the pages and has not changed since `0d4b1ab`, joins
+  the code whose digest is fixed.
