@@ -1715,3 +1715,20 @@ the 2021 editions. Both are taken now, before the test, without reading any 2021
 - Fixed in `frozen.py`: a digest of the two tables and of the two lists of revisions read, checked by
   every run. `ingest/wikitext.py`, which reads the pages and has not changed since `0d4b1ab`, joins
   the code whose digest is fixed.
+
+## 2026-12-11: What adding a season changes to the seasons before it
+
+Measured before the run of the test season is written, without any row of 2021. That run builds
+the tables with 2021 added to the seasons already built; the question is whether the tables of the
+earlier seasons stay the same.
+
+- Built again from the file and the cached pages, 2010 to 2020 give the tables written, row for row:
+  731 editions, 2,576 finishes, 362,465 results.
+- Built on 2010 to 2019 alone and compared with the written tables cut at 2019, editions and
+  finishes are the same (686 and 2,403). Of the 338,423 results, 5 rows differ, and only by the
+  name of a rider: two riders get the year of birth added to their identifier once 2020 brings a
+  rider of the same name and country with another age (Matthew Rice of Australia, Jacob Madsen of
+  Denmark). No rider is split or merged, and no row moves to another rider.
+
+So adding a season has renamed riders, one for one, and changed nothing else. The rule for the run
+of 2021 is decided from this in an entry of its own.
