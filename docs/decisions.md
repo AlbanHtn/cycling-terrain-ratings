@@ -1674,3 +1674,25 @@ checks are in `frozen.py`; a run that finds anything else stops.
 Still open before 2021 is read: the digest of the 2021 stage types, once they are taken without
 reading any result; the order of the checks in `scripts/evaluate_test.py`, tested; a rehearsal of
 that chain on 2019; the rule for the identity of riders; the 2021 dates and spellings.
+
+## 2026-12-11: How the 2021 pages are taken
+
+The run of the test season needs the 2021 race names in the catalogues, and the dates and types of
+the 2021 editions. Both are taken now, before the test, without reading any 2021 result.
+
+- Names. A second exception to the frozen season, beside the audit: `season_2021_names` reads the
+  same metadata columns as the audit and keeps the race and its class, nothing else. The names the
+  catalogues do not know are added to them by hand, from the name alone. Otherwise a name missing
+  from a catalogue would stop the test run after it had started to read 2021.
+- Pages. The types come from the Wikipedia pages as they are today, the rule of the seasons the
+  models learn from and of 2019. Those pages hold the results; they are kept in `data/raw/`, never
+  printed, and no winner is read from them before the test. The stage lists that match the
+  standings, which need the winners, are built in the test run only.
+- Of the 63 races of the scope in 2021, 10 had a name the page titles did not know and 6 of those
+  are one-day races the catalogue did not know. Seven are new names of races already listed and
+  take their titles and class: Presidential Tour of Turkey, Benelux Tour (formerly BinckBank Tour),
+  Clásica de San Sebastián (hilly), E3 (cobbles), Tour de Wallonie, Kuurne-Brussels-Kuurne (flat),
+  Classic Brugge-De Panne (flat). Three are new to the scope: the Boucles de la Mayenne, a stage
+  race; the Grand Prix de Wallonie, classed hilly for its climb to the citadel of Namur; and
+  Tro-Bro Léon, run on farm tracks and classed cobbles, the class of the races decided on rough
+  roads.
