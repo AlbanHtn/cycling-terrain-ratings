@@ -158,3 +158,7 @@ def season_2021_names(frame: pl.LazyFrame) -> pl.DataFrame:
         .sort("competition", "class")
         .collect(engine="streaming")
     )
+
+
+def read_2021_names(path: Path) -> pl.DataFrame:
+    return season_2021_names(read_results(path))

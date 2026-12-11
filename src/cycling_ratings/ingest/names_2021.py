@@ -4,7 +4,7 @@ docs/decisions.md, "How the 2021 pages are taken"."""
 import polars as pl
 
 from cycling_ratings.ingest.editions import read_titles
-from cycling_ratings.ingest.scope import read_results, season_2021_names
+from cycling_ratings.ingest.scope import read_2021_names
 from cycling_ratings.ingest.uci import RAW_PATH, SHA256, verify
 from cycling_ratings.terrain import read_catalogue
 
@@ -24,7 +24,7 @@ def unknown_names(
 
 def main() -> None:
     verify(RAW_PATH, SHA256)
-    names = season_2021_names(read_results(RAW_PATH))
+    names = read_2021_names(RAW_PATH)
     found = unknown_names(names, read_titles(), read_catalogue())
     print(f"2021: {names['competition'].n_unique()} races in the scope")
     for kind, missing in found.items():

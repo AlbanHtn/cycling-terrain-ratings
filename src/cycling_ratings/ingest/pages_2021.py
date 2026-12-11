@@ -15,7 +15,7 @@ from cycling_ratings.ingest.editions import (
     season_dates,
     write_pins,
 )
-from cycling_ratings.ingest.scope import read_results, season_2021_names
+from cycling_ratings.ingest.scope import read_2021_names
 from cycling_ratings.ingest.uci import RAW_PATH, SHA256, verify
 from cycling_ratings.ingest.wikipedia import (
     CACHE_2021,
@@ -129,7 +129,7 @@ def collect_2021(titles: list[str]) -> dict[str, Page | None]:
 def main() -> None:
     verify(RAW_PATH, SHA256)
     table = read_titles()
-    names = season_2021_names(read_results(RAW_PATH))
+    names = read_2021_names(RAW_PATH)
     by_edition = edition_titles_2021(names, table)
     seasons = season_titles_2021()
     pages = collect_2021(seasons + [title for names in by_edition.values() for title in names])
