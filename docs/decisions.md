@@ -1732,3 +1732,18 @@ earlier seasons stay the same.
 
 So adding a season has renamed riders, one for one, and changed nothing else. The rule for the run
 of 2021 is decided from this in an entry of its own.
+
+## 2026-12-11: Who is who in the run of the test season
+
+Decided from the measure above, before the run is written.
+
+- The run builds the tables of 2010 to 2021 in one pass, with the code that built the tables of
+  2010 to 2020. Riders are found by the same rule: a name and a country, split by age.
+- The tables of 2010 to 2020 that come out must be those written: the same editions, the same
+  finishes and the same results, where a rider may only be renamed, one for one. Any other
+  difference stops the run before anything is scored.
+- Rejected: keeping the riders of 2010 to 2020 fixed and attaching the 2021 rows to them by a new
+  rule. That rule would be new code, seen first on the test season, when adding a season was
+  measured to rename riders and do nothing else.
+- Not known yet: whether a renaming can change the order of riders tied on a rank, and with it the
+  last bits of a forecast. The rehearsal of the run on 2019 answers it.
