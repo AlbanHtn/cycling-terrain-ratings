@@ -13,7 +13,7 @@ from cycling_ratings.ingest.scope import read_history
 from cycling_ratings.ingest.uci import RAW_PATH, SHA256, verify
 from cycling_ratings.ingest.wikipedia import SEASONS
 from cycling_ratings.riders import read_aliases
-from cycling_ratings.staging.build import build
+from cycling_ratings.staging.build import Staging, build
 from cycling_ratings.staging.checks import validate
 from cycling_ratings.staging.report import render
 from cycling_ratings.terrain import read_catalogue
@@ -24,14 +24,20 @@ STAGE_TYPES_PATH = Path("terrain/wikipedia_stage_types.csv")
 REPORT_PATH = Path("reports/staging_qc.md")
 
 
-def main() -> None:
+def stage(seasons: range = SEASONS) -> Staging:
+    """The tables of some past seasons, from the cached pages."""
     verify(RAW_PATH, SHA256)
     table = read_titles()
-    by_edition = edition_titles(history_editions(), table)
-    titles = season_titles() + [title for names in by_edition.values() for title in names]
-    history = read_history(RAW_PATH, SEASONS).collect(engine="streaming")
+    by_edition = edition_titles(history_editions(RAW_PATH, seasons), table)
+    titles = season_titles(seasons) + [title for names in by_edition.values() for title in names]
+    history = read_history(RAW_PATH, seasons).collect(engine="streaming")
     staging = build(history, table, collect_pages(titles), read_aliases(), read_catalogue())
     validate(staging)
+    return staging
+
+
+def main() -> None:
+    staging = stage()
     TABLES_PATH.mkdir(parents=True, exist_ok=True)
     for name in ("races", "finishes", "results", "riders"):
         getattr(staging, name).write_parquet(TABLES_PATH / f"{name}.parquet")

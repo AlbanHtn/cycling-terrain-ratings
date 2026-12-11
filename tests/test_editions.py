@@ -32,3 +32,13 @@ def test_the_calendar_of_the_second_tier_of_2020_is_looked_up():
 
 def test_season_pages_stay_within_the_past_seasons():
     assert {season_of(title) for title in season_titles()} <= set(SEASONS)
+
+
+def test_the_calendars_of_fewer_seasons_are_those_of_the_seasons_asked():
+    titles = season_titles(range(2010, 2020))
+
+    assert {season_of(title) for title in titles} <= set(range(2010, 2020))
+    assert "2010 UCI ProTour" in titles
+    assert "2019 UCI World Tour" in titles
+    assert "2020 UCI ProSeries" not in titles
+    assert set(titles) < set(season_titles())

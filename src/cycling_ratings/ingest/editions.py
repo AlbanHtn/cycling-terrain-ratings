@@ -44,13 +44,14 @@ def edition_titles(
     }
 
 
-def season_titles() -> list[str]:
+def season_titles(seasons: range = SEASONS) -> list[str]:
     """The calendars of the circuits the races of the scope belong to. The Asia and America
     circuits ran over two calendar years for a while, hence both forms."""
-    titles = ["2010 UCI ProTour", "2010 UCI World Ranking"]
-    titles += [f"{year} UCI World Tour" for year in SEASONS if year > 2010]
-    titles.append("2020 UCI ProSeries")
-    for year in SEASONS:
+    titles = ["2010 UCI ProTour", "2010 UCI World Ranking"] if 2010 in seasons else []
+    titles += [f"{year} UCI World Tour" for year in seasons if year > 2010]
+    if 2020 in seasons:
+        titles.append("2020 UCI ProSeries")
+    for year in seasons:
         titles += [f"{year} UCI Europe Tour", f"{year} UCI Oceania Tour"]
         for circuit in ("Asia", "America"):
             titles += [
@@ -109,9 +110,9 @@ def write_pins(pages: dict[str, Page | None], path: Path = PINS_PATH) -> None:
         )
 
 
-def history_editions(raw_path: Path = RAW_PATH) -> pl.DataFrame:
+def history_editions(raw_path: Path = RAW_PATH, seasons: range = SEASONS) -> pl.DataFrame:
     return (
-        read_history(raw_path, SEASONS)
+        read_history(raw_path, seasons)
         .select("year", "competition")
         .unique()
         .sort("year", "competition")
