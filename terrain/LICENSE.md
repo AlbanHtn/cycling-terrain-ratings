@@ -20,3 +20,10 @@ has an earlier stage, it gives the type announced by the revision of its page wr
 race (`old_revision`), next to the type read today. `stage_types_before_start_2010_2018.csv`, under
 the same licence too, does the same for the stages of 2010 to 2018 whose class comes from a stage
 list. Both are written by `uv run python -m cycling_ratings.ingest.revision_check`.
+
+`stage_types_announced_2021.csv` and `editions_2021.csv` are under the same licence. The first gives,
+for each stage race of 2021, the type its page announces in a type column (`stage` is the stage
+number, `p` for a prologue), with the page and revision read; the winner column is not read. The
+second gives the start and end of each 2021 edition, from the infobox of its page or else from a
+season page; the revisions read are listed in `src/cycling_ratings/ingest/wikipedia_revisions_2021.csv`.
+Both are written by `uv run python -m cycling_ratings.ingest.pages_2021`.
