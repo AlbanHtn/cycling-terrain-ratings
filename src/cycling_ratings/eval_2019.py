@@ -232,7 +232,7 @@ def only(evaluation: Evaluation, finish_ids: set[str]) -> Evaluation:
     )
 
 
-def _without(evaluation: Evaluation, model: str) -> Evaluation:
+def evaluation_without(evaluation: Evaluation, model: str) -> Evaluation:
     return replace(
         evaluation,
         numbers={name: found for name, found in evaluation.numbers.items() if name != model},
@@ -245,9 +245,9 @@ def without_model(measures: Measures, model: str) -> Measures:
     """The measures as they would be had the model not been scored."""
     return replace(
         measures,
-        judged=_without(measures.judged, model),
+        judged=evaluation_without(measures.judged, model),
         sensitivities={
-            label: {name: _without(found, model) for name, found in by_name.items()}
+            label: {name: evaluation_without(found, model) for name, found in by_name.items()}
             for label, by_name in measures.sensitivities.items()
         },
     )
