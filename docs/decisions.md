@@ -1747,3 +1747,21 @@ Decided from the measure above, before the run is written.
   measured to rename riders and do nothing else.
 - Not known yet: whether a renaming can change the order of riders tied on a rank, and with it the
   last bits of a forecast. The rehearsal of the run on 2019 answers it.
+
+## 2026-12-11: The run of the test season, rehearsed on 2019
+
+`cycling_ratings.test_season` prepares the run. Before any row of the test season is read, in this
+order and tested so: the report must not exist yet; the working tree must be committed, with the
+commit that retained Plackett-Luce in its history; the frozen inputs, classes, code and 2021 pages
+must be those fixed; and the numbers of the four models, fitted on 2012 to 2018, must be those of
+`frozen.py`. Only then are the tables built with the test season, from cached pages only (a request
+to Wikipedia stops the run), and compared with the tables written for the seasons before, as "Who
+is who in the run of the test season" asks. `scripts/evaluate_test.py`, the only caller of
+`load_test_season`, is written with the report, in one piece.
+
+Rehearsed on 2019 in place of the test season, with the tables built on 2010 to 2019 and the
+numbers fitted again: 2 riders of 2010 to 2018 are renamed, as measured; the tables of the stages
+with an earlier stage and of the one-day races and first stages, with their differences and
+intervals, and the lines of Plackett-Luce in its groups, are those of `reports/eval_2019.md` to the
+last digit (8 parts of 8). A renaming leaves the forecasts as they were. The rehearsal took 18
+minutes.
