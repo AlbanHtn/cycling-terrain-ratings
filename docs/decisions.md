@@ -1845,3 +1845,10 @@ without checking anything.
   test season is read" asked for.
 - The report has room to say that a run was made again, as "How the test season is read" requires
   if a check stops a run after the season is read.
+
+The whole run, corrected, was rehearsed again on 2019 (`python -m cycling_ratings.eval_2021`, 31
+minutes): every check passed, 2 riders were renamed, the 244 stages classed from a stage list all
+have the class their pages announce, and the 15 figures compared with `reports/eval_2019.md` are
+the same to the last digit, among them Plackett-Luce minus the reference (-0.3704, -0.5096 to
+-0.2291) and its calibration slope (1.02, 0.95 to 1.09). On 2019, which decides nothing, C3 and C4
+would be met. The rehearsal writes to `data/`, never to `reports/`.
