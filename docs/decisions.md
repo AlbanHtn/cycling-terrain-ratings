@@ -1765,3 +1765,51 @@ with an earlier stage and of the one-day races and first stages, with their diff
 intervals, and the lines of Plackett-Luce in its groups, are those of `reports/eval_2019.md` to the
 last digit (8 parts of 8). A renaming leaves the forecasts as they were. The rehearsal took 18
 minutes.
+
+## 2026-12-11: How the test season is read
+
+Written before the code that scores the test season, and before any of its results is read. The
+run is `scripts/evaluate_test.py`; what it checks before it reads the season is in "The run of the
+test season, rehearsed on 2019".
+
+What is judged: the stages with an earlier stage of the dated editions of 2021, with the fields,
+cuts and metrics of "How forecasts are evaluated". The retained model is Plackett-Luce, with the
+setting and numbers of `frozen.py`; the commit that retained it, `babfcac`, is cited in the report
+with the commit the run was made from.
+
+- C3. Plackett-Luce minus the reference, on the log loss of the winner and on the Brier score of
+  the top 10, each with its 95% interval resampling whole editions, 10,000 times, seed 0. C3 is
+  met when both means are below 0 and both intervals exclude 0. When both means are below 0 and an
+  interval holds 0, it is written not distinguishable. Otherwise it is not met.
+- C4. The calibration slope of the top 10 of Plackett-Luce, on the same stages, between 0.8 and
+  1.2, decided by the figure and given with its interval.
+- Ablation, deciding nothing: the Elo by terrain minus the global Elo, the gain of the ratings by
+  terrain, and Plackett-Luce minus the Elo by terrain, on both metrics. The floor is given beside
+  every model.
+- Given beside, deciding nothing: the stages with a confirmed type alone; the stages without an
+  empty place among the first ten; each tier; the one-day races and first stages; each terrain
+  class; the calibration table of the top 10 of every model.
+- Coverage: the date of the last finish of the season, and the editions left out for want of a date
+  or of a page, by name.
+
+Checks made after the season is read and before anything is scored. Each stops the run:
+
+- the tables of 2010 to 2020 come out as written, up to riders renamed one for one;
+- 50 finishes of 2021, drawn with seed 0 as for 2019, are forecast the same by every model once
+  everything unknown at their date is removed;
+- every stage of 2021 classed from its stage list has the class that
+  `terrain/stage_types_announced_2021.csv` fixed beforehand. Measured on 2019 and 2020 with the
+  pinned pages, without any row of 2021: the two readers give the same class to the 388 stages
+  classed from a stage list that the type column also gives, and 3 classed stages have no type in
+  that column. A stage of 2021 classed but not announced is counted, not stopped on.
+
+Confirmed types. The type of a stage is confirmed when the last revision of its page before the
+start of its edition announces the same class, as for 2019; a class taken from the `discipline` of
+the results file counts as confirmed. The comparison needs no result: it is made now, from the
+announced table and the revisions already taken, and fixed in
+`terrain/stage_types_before_start_2021.csv`, under the digest of the 2021 pages.
+
+If a check stops the run, or the run fails, after the season is read: the fault is corrected, the
+correction and what was seen are written here, and the run is made again. The report says so.
+Whatever the result, it is written as it comes: no model, setting or number changes, and no other
+variant is scored on 2021.
