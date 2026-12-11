@@ -371,7 +371,7 @@ def measure(
     )
 
 
-def _signed(found: Difference, digits: int = 4) -> str:
+def signed(found: Difference, digits: int = 4) -> str:
     return (
         f"{found.mean:+.{digits}f} ({found.low:+.{digits}f} to {found.high:+.{digits}f})"
         if found.finishes
@@ -472,7 +472,7 @@ def _sensitivity_tables(measures: Measures) -> list[str]:
                     name,
                     label,
                     *(
-                        _signed(difference(evaluation.scores, "elo_terrain", against, metric))
+                        signed(difference(evaluation.scores, "elo_terrain", against, metric))
                         for metric in ("log_loss", "brier")
                         for against in ("reference", "elo")
                     ),
@@ -517,7 +517,7 @@ def _variant_table(measures: Measures) -> list[str]:
                 mean, low, high = bootstrap_difference(
                     values - global_values, [measures.edition_of[stage] for stage in stages]
                 )
-                against = _signed(Difference(len(stages), mean, low, high))
+                against = signed(Difference(len(stages), mean, low, high))
             rows.append([name, label, str(len(stages)), f"{values.mean():.4f}", against])
     return [
         "### Classes",
@@ -548,8 +548,8 @@ def _tier_table(measures: Measures) -> list[str]:
                     label,
                     str(scores.filter(pl.col("model") == "reference").height),
                     *(f"{mean:.4f}" for mean in means),
-                    _signed(difference(scores, "elo_terrain", "reference")),
-                    _signed(difference(scores, "elo_terrain", "elo")),
+                    signed(difference(scores, "elo_terrain", "reference")),
+                    signed(difference(scores, "elo_terrain", "elo")),
                 ]
             )
     return [
@@ -660,9 +660,9 @@ def plackett_luce_section(measures: Measures) -> tuple[list[str], Verdict]:
                 name,
                 str(found.finishes),
                 f"{PLACKETT_LUCE} minus {against}",
-                _signed(found),
+                signed(found),
                 reading(found),
-                _signed(brier),
+                signed(brier),
             ]
         )
     found = plackett_luce_verdict(read[ALL, "elo_terrain"], read[CONFIRMED, "elo_terrain"])
@@ -683,7 +683,7 @@ def plackett_luce_section(measures: Measures) -> tuple[list[str], Verdict]:
                 f"{mine['spearman'].mean():.3f}",
                 f"{calibration_slope(probabilities, outcomes):.2f}"
                 + ("" if interval is None else f" ({interval[0]:.2f} to {interval[1]:.2f})"),
-                _signed(difference(paired, PLACKETT_LUCE, "elo_terrain")),
+                signed(difference(paired, PLACKETT_LUCE, "elo_terrain")),
             ]
         )
 
@@ -703,7 +703,7 @@ def plackett_luce_section(measures: Measures) -> tuple[list[str], Verdict]:
                     f"{tier_scores.filter(pl.col('model') == model)['log_loss'].mean():.4f}"
                     for model in ("elo_terrain", PLACKETT_LUCE)
                 ),
-                _signed(difference(tier_scores, PLACKETT_LUCE, "elo_terrain")),
+                signed(difference(tier_scores, PLACKETT_LUCE, "elo_terrain")),
             ]
         )
 
