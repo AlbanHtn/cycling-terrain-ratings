@@ -12,6 +12,7 @@ from cycling_ratings.ingest.scope import (
     read_history,
     read_results,
     season_2021_coverage,
+    season_2021_names,
 )
 from cycling_ratings.splits import FrozenTestSeasonError
 
@@ -234,3 +235,23 @@ def test_history_refuses_the_test_season(tmp_path):
 
     with pytest.raises(FrozenTestSeasonError):
         read_history(path, range(2019, 2022))
+
+
+def test_the_names_of_2021_are_the_races_of_the_scope_with_their_class(make_results):
+    found = season_2021_names(season_2021(make_results))
+
+    assert found.to_dicts() == [
+        {"competition": "Early race", "class": "1.UWT"},
+        {"competition": "Latest race", "class": "1.UWT"},
+    ]
+
+
+def test_the_names_of_2021_depend_on_nothing_but_the_metadata(make_results, beyond_metadata):
+    plain = season_2021_names(season_2021(make_results))
+    marked = season_2021_names(season_2021(make_results, **beyond_metadata))
+    bare = season_2021_names(
+        season_2021(make_results).drop("rank", "fullname", "last_name", "first_name", "result")
+    )
+
+    assert plain.equals(marked)
+    assert plain.equals(bare)

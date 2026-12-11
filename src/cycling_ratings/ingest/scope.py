@@ -145,3 +145,16 @@ def season_2021_coverage(
         classes,
         races,
     )
+
+
+def season_2021_names(frame: pl.LazyFrame) -> pl.DataFrame:
+    """The races of the scope in 2021 and their class, to complete the catalogues before the test
+    season is read. Standings and rider names are never selected."""
+    season = frame.select(METADATA_COLUMNS).filter(pl.col("year") == 2021)
+    return (
+        in_scope(season)
+        .select("competition", classification_class().alias("class"))
+        .unique()
+        .sort("competition", "class")
+        .collect(engine="streaming")
+    )
