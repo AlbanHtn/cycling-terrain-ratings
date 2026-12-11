@@ -1650,3 +1650,27 @@ Before the test season is read, still to write: which numbers and which class di
 checks, with Plackett-Luce among the models checked in every run and a digest of its code, the order of the checks in `scripts/evaluate_test.py`, a rehearsal of that chain on 2019,
 the rule for the identity of riders, and the 2021 dates, types and spellings taken without reading
 any result.
+
+## 2026-12-11: What is fixed before 2021 is read
+
+Asked by the review of the Plackett-Luce work, before anything of the test season is read. The
+checks are in `frozen.py`; a run that finds anything else stops.
+
+- The models checked in the run of the test season are the reference, the two Elos and
+  Plackett-Luce (`TESTED`). Each must be scored with the numbers fixed for it. A run that leaves the
+  retained model out, or scores it under another name, stops. The other runs still check the
+  reference and the two Elos, and Plackett-Luce when they score it.
+- The digest of the terrain classes now also covers 2010 to 2020, as the forecasts of 2021 learn
+  from 2020. The digest up to 2019 is unchanged.
+- The code that forecasts and scores is fixed by a digest: `ratings/plackett_luce.py`,
+  `ratings/elo.py`, `ratings/points.py`, `forecasts.py` and `evaluate.py`, as they were when
+  Plackett-Luce was retained (`0d4b1ab`), with line endings made the same. Before, a change to the
+  model that moved beta by less than 0.0005 would have passed. A test fails as soon as one of these
+  files changes, so the simulator is to be written beside them; changing them means changing the
+  digest, and saying so here.
+- Left out: `eval_report.py`, which the run of 2021 will reuse for its tables. What it fits is
+  checked by the numbers.
+
+Still open before 2021 is read: the digest of the 2021 stage types, once they are taken without
+reading any result; the order of the checks in `scripts/evaluate_test.py`, tested; a rehearsal of
+that chain on 2019; the rule for the identity of riders; the 2021 dates and spellings.
