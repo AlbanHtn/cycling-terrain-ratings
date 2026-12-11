@@ -108,6 +108,7 @@ class Recorder:
             refuse_written=self.step("refuse_written"),
             check_repository=self.step("check_repository"),
             check_inputs=self.step("check_inputs"),
+            check_pages=self.step("check_pages"),
             fit_numbers=self.step("fit_numbers", {"plackett_luce": (1.0, 1.0)}),
             build=self.step("build", BUILT),
             written=self.step("written", cut(BUILT)),
@@ -119,7 +120,7 @@ class Recorder:
 
 
 BUILT = tables(WRITTEN)
-CHECKS = ["refuse_written", "check_repository", "check_inputs", "fit_numbers"]
+CHECKS = ["refuse_written", "check_repository", "check_inputs", "check_pages", "fit_numbers"]
 
 
 def test_every_check_runs_before_the_test_season_is_read():

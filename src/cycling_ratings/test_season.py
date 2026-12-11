@@ -13,9 +13,16 @@ from cycling_ratings.eval_2019 import MODELS_2019
 from cycling_ratings.eval_report import EVALUATED, evaluate, read_tables
 from cycling_ratings.forecasts import Tables
 from cycling_ratings.frozen import TESTED, check_inputs, check_numbers
-from cycling_ratings.ingest.editions import edition_titles, read_pins, read_titles, season_titles
-from cycling_ratings.ingest.pages_2021 import PINS_2021_PATH, season_titles_2021
-from cycling_ratings.ingest.scope import read_with_test_season
+from cycling_ratings.ingest.audit import classification_class
+from cycling_ratings.ingest.editions import (
+    edition_titles,
+    read_pins,
+    read_titles,
+    season_titles,
+    season_titles_2021,
+)
+from cycling_ratings.ingest.pages_2021 import PINS_2021_PATH
+from cycling_ratings.ingest.scope import read_2021_names, read_history, read_with_test_season
 from cycling_ratings.ingest.uci import RAW_PATH, SHA256, verify
 from cycling_ratings.ingest.wikipedia import (
     CACHE,
@@ -26,12 +33,12 @@ from cycling_ratings.ingest.wikipedia import (
     collect,
     season_of,
 )
-from cycling_ratings.riders import read_aliases
+from cycling_ratings.riders import read_aliases, unescape
 from cycling_ratings.splits import SPLIT_SEASONS, TEST_SEASON
 from cycling_ratings.staging.__main__ import TABLES_PATH
 from cycling_ratings.staging.build import Staging, build
 from cycling_ratings.staging.checks import validate
-from cycling_ratings.terrain import read_catalogue
+from cycling_ratings.terrain import one_day_terrain, read_catalogue
 
 REPORT_PATH = Path("reports/eval_2021.md")
 # the commit of "Plackett-Luce is retained", cited in the report
@@ -109,6 +116,7 @@ class Steps:
     refuse_written: Callable[[], None]
     check_repository: Callable[[], None]
     check_inputs: Callable[[], None]
+    check_pages: Callable[[], None]
     fit_numbers: Callable[[], dict[str, tuple[float, float]]]
     build: Callable[[Gate], Tables]
     written: Callable[[], Tables]
@@ -163,6 +171,36 @@ def cached_pages(titles: list[str], season: int) -> dict[str, Page | None]:
     return collect(titles, client, CACHE, read_pins())
 
 
+def season_names(season: int) -> pl.DataFrame:
+    """The races of the scope of a season and their class, nothing else."""
+    if season == TEST_SEASON:
+        return read_2021_names(RAW_PATH)
+    return (
+        read_history(RAW_PATH, [season])
+        .select("competition", classification_class().alias("class"))
+        .unique()
+        .collect(engine="streaming")
+    )
+
+
+def check_pages(season: int) -> None:
+    """What would otherwise stop the run once the season is read, checked on the names of its
+    races alone: a race without page titles, a one-day race without a class in the catalogue, a
+    page missing from the cache."""
+    names = season_names(season)
+    editions = names.select(pl.lit(season).alias("year"), "competition").unique()
+    titles = [
+        title for found in edition_titles(editions, read_titles()).values() for title in found
+    ]
+    stages = pl.col("class").str.starts_with("2.") | (pl.col("class") == "CPE")
+    one_day = names.filter(~stages)["competition"]
+    one_day_terrain([unescape(name) for name in one_day], read_catalogue())
+    own = (
+        season_titles_2021() if season == TEST_SEASON else season_titles(range(season, season + 1))
+    )
+    cached_pages(own + titles, season)
+
+
 def build_with_season(load_test: Gate, season: int = TEST_SEASON) -> Tables:
     """The tables of the past seasons and of `season`, which only `load_test` gives, built in one
     pass from the cached pages."""
@@ -189,6 +227,7 @@ def default_steps(season: int = TEST_SEASON, report: Path = REPORT_PATH) -> Step
         refuse_written=lambda: refuse_written(report),
         check_repository=check_repository,
         check_inputs=lambda: check_inputs(TABLES_PATH),
+        check_pages=lambda: check_pages(season),
         fit_numbers=fit_numbers,
         build=lambda load_test: build_with_season(load_test, season),
         written=lambda: read_tables(TABLES_PATH, season - 1),
@@ -201,6 +240,7 @@ def prepare(load_test: Gate, steps: Steps) -> Prepared:
     steps.refuse_written()
     steps.check_repository()
     steps.check_inputs()
+    steps.check_pages()
     numbers = steps.fit_numbers()
     tables = steps.build(load_test)
     written = steps.written()
