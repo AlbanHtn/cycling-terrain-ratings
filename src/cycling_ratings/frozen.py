@@ -42,8 +42,17 @@ CODE_FILES = (
     "ratings/points.py",
     "forecasts.py",
     "evaluate.py",
+    "ingest/wikitext.py",
 )
-CODE_SHA256 = "60209f796081138a53de7e7a973024e08d9587d2d139efe2c1f139121b6ddb06"
+CODE_SHA256 = "9a44a8a2e8d082179c6bf435fd96e58c2b9b31f8579836e96c32cc5c04a720c0"
+# what is taken from Wikipedia for 2021 before the test: see "How the 2021 pages are taken"
+PAGES_2021_FILES = (
+    "terrain/editions_2021.csv",
+    "terrain/stage_types_announced_2021.csv",
+    "src/cycling_ratings/ingest/wikipedia_revisions_2021.csv",
+    "src/cycling_ratings/ingest/wikipedia_revisions_before_start_2021.csv",
+)
+PAGES_2021_SHA256 = "b8ce8136aa043cdd4ab29245304a2c959ec7558d9946df399502f6bf62887dfc"
 
 
 class FrozenChoiceError(Exception):
@@ -79,7 +88,10 @@ def code_digest(paths: Sequence[Path] | None = None) -> str:
 
 
 def check_inputs(
-    path: Path, expected: dict[int, str] = CLASS_DIGESTS, code: str = CODE_SHA256
+    path: Path,
+    expected: dict[int, str] = CLASS_DIGESTS,
+    code: str = CODE_SHA256,
+    pages_2021: str = PAGES_2021_SHA256,
 ) -> None:
     if (SETTING, TERRAIN_SETTING) != SETTINGS:
         raise FrozenChoiceError(f"a setting of an Elo changed: {SETTING}, {TERRAIN_SETTING}")
@@ -92,6 +104,9 @@ def check_inputs(
     found = code_digest()
     if found != code:
         raise FrozenChoiceError(f"the code of the models changed: digest {found}")
+    found = code_digest([Path(name) for name in PAGES_2021_FILES])
+    if found != pages_2021:
+        raise FrozenChoiceError(f"the pages or tables taken for 2021 changed: digest {found}")
 
 
 def check_numbers(

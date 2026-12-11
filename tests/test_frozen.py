@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import polars as pl
 import pytest
 
@@ -154,3 +156,14 @@ def test_a_run_stops_when_the_code_of_a_model_has_changed(tmp_path):
 
     with pytest.raises(FrozenChoiceError, match="code"):
         check_inputs(tmp_path, expected, code="0" * 64)
+
+
+def test_the_2021_pages_read_are_the_ones_fixed():
+    assert code_digest([Path(name) for name in frozen.PAGES_2021_FILES]) == frozen.PAGES_2021_SHA256
+
+
+def test_a_run_stops_when_a_2021_page_or_table_has_changed(tmp_path):
+    expected = digests(tmp_path, CLASSES)
+
+    with pytest.raises(FrozenChoiceError, match="2021"):
+        check_inputs(tmp_path, expected, pages_2021="0" * 64)
