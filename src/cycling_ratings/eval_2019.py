@@ -755,7 +755,7 @@ def plackett_luce_section(measures: Measures) -> tuple[list[str], Verdict]:
             ],
             tiers,
         ),
-        f"## Calibration of the top 10, {PLACKETT_LUCE}",
+        f"### Calibration of the top 10, {PLACKETT_LUCE}",
         calibration_table(judged, PLACKETT_LUCE),
         "### Verdict",
         found.text,

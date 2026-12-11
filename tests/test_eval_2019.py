@@ -339,7 +339,7 @@ def test_the_section_of_plackett_luce_compares_it_with_the_elo_by_terrain(
     assert "| all finishes | 12 | plackett_luce minus elo |" in section
     assert "| One-day races and first stages |" in section
     assert "| first |" in section
-    assert "## Calibration of the top 10, plackett_luce" in section
+    assert "### Calibration of the top 10, plackett_luce" in section
     assert "### Verdict" in section
 
 
