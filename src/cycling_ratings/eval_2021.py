@@ -1,26 +1,38 @@
 """The report of the test season. The rules are in docs/decisions.md, "How the test season is
-read"; the run that reads the season is `scripts/evaluate_test.py`."""
+read"; the run that reads the season is `scripts/evaluate_test.py`.
+
+`python -m cycling_ratings.eval_2021` rehearses the whole run on 2019 in place of the test season,
+and checks its figures against reports/eval_2019.md. It writes nothing in reports/."""
 
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
+from pathlib import Path
 
+import numpy as np
 import polars as pl
 
 from cycling_ratings.eval_2019 import (
     ALL,
     CONFIRMED,
+    JUDGED,
     MODELS_2019,
     NO_EMPTY,
     PLACKETT_LUCE,
     Difference,
+    confirmed_stages,
     difference,
+    evaluation_without,
     signed,
     with_empty_place,
 )
+from cycling_ratings.eval_2019 import REPORT_PATH as REPORT_2019_PATH
 from cycling_ratings.eval_report import (
+    GROUPS,
+    REPLAYED,
     Evaluation,
     calibration_table,
+    check_replay,
     class_table,
     evaluate,
     finish_counts,
@@ -31,8 +43,22 @@ from cycling_ratings.eval_report import (
 )
 from cycling_ratings.evaluate import calibration_slope, calibration_slope_interval
 from cycling_ratings.forecasts import Model, Tables
-from cycling_ratings.ingest.wikitext import stage_number
-from cycling_ratings.test_season import RETAINED_COMMIT, StoppedRunError
+from cycling_ratings.ingest.editions import edition_titles, history_editions, read_titles
+from cycling_ratings.ingest.pages_2021 import CONFIRMED_2021_PATH, TYPES, TYPES_2021_PATH
+from cycling_ratings.ingest.revision_check import CONFIRMED_PATH
+from cycling_ratings.ingest.uci import RAW_PATH
+from cycling_ratings.ingest.wikitext import announced_types, stage_number
+from cycling_ratings.splits import TEST_SEASON, load_seasons
+from cycling_ratings.test_season import (
+    RETAINED_COMMIT,
+    Gate,
+    Steps,
+    StoppedRunError,
+    cached_pages,
+    default_steps,
+    head_commit,
+    prepare,
+)
 
 SLOPE_BOUNDS = (0.8, 1.2)
 LISTED = "stage list"
@@ -316,3 +342,110 @@ def render_test(
         "the last bit.",
     ]
     return "\n\n".join(parts) + "\n"
+
+
+@dataclass(frozen=True)
+class Run:
+    report: str
+    measures: SeasonMeasures
+
+
+def run_season(
+    load_test: Gate,
+    season: int,
+    steps: Steps,
+    announced: pl.DataFrame,
+    confirmed_of: Callable[[Tables], set[str]],
+    models: dict[str, Callable[[], Model]] = MODELS_2019,
+) -> Run:
+    """The checks of `prepare`, then those that need the season, and only then the scores."""
+    prepared = prepare(load_test, steps)
+    tables = prepared.tables
+    not_announced = check_classes(tables, season, announced)
+    wanted = wanted_finishes(tables, range(season, season + 1))
+    sample = sorted(np.random.default_rng(0).choice(wanted, REPLAYED, replace=False).tolist())
+    check_replay(tables, models, sample)
+    measures = measure_test(tables, season, prepared.numbers, confirmed_of(tables), models)
+    report = render_test(
+        measures,
+        coverage(tables, season),
+        replayed=len(sample),
+        renamed=len(prepared.renamed),
+        not_announced=not_announced,
+        head=head_commit(),
+    )
+    return Run(report, measures)
+
+
+def run_test_season(load_test: Gate) -> Run:
+    confirmed = pl.read_csv(CONFIRMED_2021_PATH, schema_overrides={"stage": pl.String})
+    return run_season(
+        load_test,
+        TEST_SEASON,
+        default_steps(),
+        pl.read_csv(TYPES_2021_PATH, schema=TYPES),
+        lambda tables: confirmed_from_types(tables, TEST_SEASON, confirmed),
+    )
+
+
+def announced_from_pages(season: int) -> pl.DataFrame:
+    """For a past season, what `stage_types_announced_2021.csv` holds for the test season."""
+    by_edition = edition_titles(
+        history_editions(RAW_PATH, range(season, season + 1)), read_titles()
+    )
+    pages = cached_pages(sorted({t for names in by_edition.values() for t in names}), season)
+    rows = []
+    for (_, competition), titles in sorted(by_edition.items()):
+        typed = next(
+            (found for t in titles if pages.get(t) and (found := announced_types(pages[t].text))),
+            {},
+        )
+        rows += [
+            {"competition": competition, "stage": stage, "terrain": terrain}
+            for stage, terrain in typed.items()
+        ]
+    return pl.DataFrame(
+        rows, schema={"competition": pl.String, "stage": pl.String, "terrain": pl.String}
+    )
+
+
+def rehearse() -> None:
+    """The run on 2019: its figures must be those of reports/eval_2019.md, to the last digit."""
+    season = JUDGED.start
+    found = run_season(
+        lambda frame: load_seasons(frame, [season]),
+        season,
+        default_steps(season, Path("data/rehearsal_2019_never_written.md")),
+        announced_from_pages(season),
+        lambda tables: confirmed_stages(CONFIRMED_PATH, tables, JUDGED),
+    )
+    Path("data/rehearsal_2019.md").write_text(found.report, encoding="utf-8", newline="\n")
+    judged = found.measures.judged
+    earlier = evaluation_without(judged, PLACKETT_LUCE)
+    parts = group_section(earlier, "later_stage") + group_section(earlier, "conditional")
+    scores = judged.scores
+    confirmed = scores.filter(pl.col("finish_id").is_in(list(found.measures.confirmed)))
+    no_empty = scores.filter(pl.col("finish_id").is_in(list(found.measures.no_empty)))
+    for stages, against in (
+        (scores, "elo_terrain"),
+        (confirmed, "elo_terrain"),
+        (no_empty, "elo_terrain"),
+        (scores, "reference"),
+        (scores, "elo"),
+    ):
+        parts.append(signed(difference(stages, PLACKETT_LUCE, against)))
+    parts.append(signed(difference(scores, PLACKETT_LUCE, "elo_terrain", "brier")))
+    slope, interval = _slope(judged)
+    parts.append(f"{slope:.2f} ({interval[0]:.2f} to {interval[1]:.2f})")
+    for group in GROUPS:
+        own = scores.filter((pl.col("group") == group) & (pl.col("model") == PLACKETT_LUCE))
+        parts.append(f"{own['log_loss'].mean():.4f} | {own['brier'].mean():.4f}")
+    written = REPORT_2019_PATH.read_text(encoding="utf-8")
+    missing = [part for part in parts if part not in written]
+    print(f"figures of the 2019 report found again: {len(parts) - len(missing)} of {len(parts)}")
+    for part in missing:
+        print(part)
+
+
+if __name__ == "__main__":
+    rehearse()

@@ -9,9 +9,8 @@ from pathlib import Path
 
 import polars as pl
 
-from cycling_ratings.eval_2019 import MODELS_2019, PLACKETT_LUCE, evaluation_without
-from cycling_ratings.eval_2019 import REPORT_PATH as REPORT_2019_PATH
-from cycling_ratings.eval_report import EVALUATED, GROUPS, evaluate, group_section, read_tables
+from cycling_ratings.eval_2019 import MODELS_2019
+from cycling_ratings.eval_report import EVALUATED, evaluate, read_tables
 from cycling_ratings.forecasts import Tables
 from cycling_ratings.frozen import TESTED, check_inputs, check_numbers
 from cycling_ratings.ingest.editions import edition_titles, read_pins, read_titles, season_titles
@@ -28,15 +27,13 @@ from cycling_ratings.ingest.wikipedia import (
     season_of,
 )
 from cycling_ratings.riders import read_aliases
-from cycling_ratings.splits import SPLIT_SEASONS, TEST_SEASON, load_seasons
+from cycling_ratings.splits import SPLIT_SEASONS, TEST_SEASON
 from cycling_ratings.staging.__main__ import TABLES_PATH
 from cycling_ratings.staging.build import Staging, build
 from cycling_ratings.staging.checks import validate
 from cycling_ratings.terrain import read_catalogue
 
 REPORT_PATH = Path("reports/eval_2021.md")
-# never written: the rehearsal only needs a report path that does not exist
-REHEARSAL_PATH = Path("data/rehearsal_2019.md")
 # the commit of "Plackett-Luce is retained", cited in the report
 RETAINED_COMMIT = "babfcac"
 ROW = ["finish_id", "rank", "restored", "team"]
@@ -152,7 +149,13 @@ def _offline(params: dict) -> dict:
     raise StoppedRunError(f"the run asked Wikipedia for a page it does not have: {params}")
 
 
-def _pages(titles: list[str], season: int) -> dict[str, Page | None]:
+def head_commit() -> str:
+    return subprocess.run(
+        ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=True
+    ).stdout.strip()
+
+
+def cached_pages(titles: list[str], season: int) -> dict[str, Page | None]:
     client = Client(_offline, pause=0)
     if season == TEST_SEASON:
         pins = read_pins(PINS_2021_PATH)
@@ -172,8 +175,10 @@ def build_with_season(load_test: Gate, season: int = TEST_SEASON) -> Tables:
     own = (
         season_titles_2021() if season == TEST_SEASON else season_titles(range(season, season + 1))
     )
-    pages = _pages(season_titles(past) + [t for t in titles if season_of(t) in past], past.start)
-    pages |= _pages(own + [t for t in titles if season_of(t) == season], season)
+    pages = cached_pages(
+        season_titles(past) + [t for t in titles if season_of(t) in past], past.start
+    )
+    pages |= cached_pages(own + [t for t in titles if season_of(t) == season], season)
     staging: Staging = build(history, table, pages, read_aliases(), read_catalogue())
     validate(staging)
     return Tables(staging.races, staging.finishes, staging.results)
@@ -201,37 +206,3 @@ def prepare(load_test: Gate, steps: Steps) -> Prepared:
     written = steps.written()
     last_season = int(written.races["year"].max())
     return Prepared(tables, numbers, renaming(written, tables, last_season))
-
-
-def rehearse() -> None:
-    """The run on 2019 in place of the test season: its tables of the stages and of the groups of
-    Plackett-Luce must be those of reports/eval_2019.md, to the last digit."""
-    season = SPLIT_SEASONS["tune"].start
-    prepared = prepare(
-        lambda frame: load_seasons(frame, [season]), default_steps(season, REHEARSAL_PATH)
-    )
-    print(f"riders renamed up to {season - 1}: {len(prepared.renamed)}")
-    evaluation = evaluate(
-        prepared.tables,
-        range(season, season + 1),
-        models=MODELS_2019,
-        numbers=prepared.numbers,
-    )
-    written = REPORT_2019_PATH.read_text(encoding="utf-8")
-    earlier = evaluation_without(evaluation, PLACKETT_LUCE)
-    parts = group_section(earlier, "later_stage") + group_section(earlier, "conditional")
-    for group, title in GROUPS.items():
-        own = evaluation.scores.filter(
-            (pl.col("group") == group) & (pl.col("model") == PLACKETT_LUCE)
-        )
-        parts.append(
-            f"| {title} | {own.height} | {own['log_loss'].mean():.4f} | {own['brier'].mean():.4f} |"
-        )
-    missing = [part for part in parts if part not in written]
-    print(f"parts of the 2019 report found again: {len(parts) - len(missing)} of {len(parts)}")
-    for part in missing:
-        print(part)
-
-
-if __name__ == "__main__":
-    rehearse()

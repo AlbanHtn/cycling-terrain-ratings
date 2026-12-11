@@ -13,10 +13,11 @@ from cycling_ratings.eval_2021 import (
     coverage,
     measure_test,
     render_test,
+    run_season,
 )
 from cycling_ratings.eval_report import evaluate
 from cycling_ratings.forecasts import Tables
-from cycling_ratings.test_season import StoppedRunError
+from cycling_ratings.test_season import Steps, StoppedRunError, up_to
 
 
 def test_c3_is_met_when_both_differences_are_below_0_and_exclude_it():
@@ -75,7 +76,16 @@ def season_tables(terrains, sources, labels=("1", "2", "3")):
             "terrain_source": "stage list",
         }
     )
-    return Tables(races, pl.DataFrame(rows), pl.DataFrame())
+    results = pl.DataFrame(
+        schema={
+            "finish_id": pl.String,
+            "rider_id": pl.String,
+            "rank": pl.Int64,
+            "restored": pl.Boolean,
+            "team": pl.String,
+        }
+    )
+    return Tables(races, pl.DataFrame(rows), results)
 
 
 ANNOUNCED = pl.DataFrame(
@@ -183,3 +193,21 @@ def test_the_report_gives_the_coverage_and_the_checks(report):
     assert "Lost race" in report
     assert "2 riders" in report
     assert "3 stages" in report
+
+
+def test_a_stage_classed_otherwise_than_announced_stops_the_run_before_anything_is_scored():
+    tables = season_tables(("flat", "mountain", None), LISTED)
+    steps = Steps(
+        refuse_written=lambda: None,
+        check_repository=lambda: None,
+        check_inputs=lambda: None,
+        fit_numbers=lambda: {},
+        build=lambda load_test: tables,
+        written=lambda: up_to(tables, 2020),
+    )
+
+    def never(*args, **kwargs):
+        raise AssertionError("scored")
+
+    with pytest.raises(StoppedRunError, match="not classed as announced"):
+        run_season(lambda frame: frame, 2021, steps, ANNOUNCED, never, models={"never": never})
