@@ -16,6 +16,7 @@ from cycling_ratings.ingest.revision_check import (
     verdict,
 )
 from cycling_ratings.ingest.wikipedia import (
+    TEST_SEASON_PAGES,
     Client,
     ForbiddenTitleError,
     Page,
@@ -106,6 +107,22 @@ def test_an_old_revision_of_a_later_season_is_never_asked(tmp_path):
         collect_before([("2021 Tour de France", date(2021, 6, 26))], client(wiki), tmp_path)
 
     assert wiki.sent == []
+
+
+def test_a_revision_of_the_test_season_is_asked_only_when_that_season_is_asked_for(tmp_path):
+    wiki = FakeHistory({"2021 Tour de France": (9, "before")})
+    wanted = [("2021 Tour de France", date(2021, 6, 26))]
+
+    pages = collect_before(wanted, client(wiki), tmp_path, seasons=TEST_SEASON_PAGES)
+
+    assert pages[wanted[0]].text == "before"
+    with pytest.raises(ForbiddenTitleError):
+        collect_before(
+            [("2015 Tour de France", date(2015, 7, 4))],
+            client(wiki),
+            tmp_path,
+            seasons=TEST_SEASON_PAGES,
+        )
 
 
 def races(**seasons_and_tiers):

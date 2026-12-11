@@ -1,4 +1,5 @@
-"""Collecting English Wikipedia pages of past seasons through the MediaWiki API.
+"""Collecting English Wikipedia pages of past seasons through the MediaWiki API, and of the test
+season only when asked for by itself.
 
 Pages are asked by exact title, never searched: a search returns pages of other seasons and race
 pages that list every past winner.
@@ -21,6 +22,9 @@ API = "https://en.wikipedia.org/w/api.php"
 USER_AGENT = "cycling-ratings/0.1 (https://github.com/AlbanHtn/cycling-terrain-ratings)"
 CACHE = Path("data/raw/wikipedia")
 SEASONS = range(2010, 2021)
+# never mixed with the past seasons: see docs/decisions.md, "How the 2021 pages are taken"
+TEST_SEASON_PAGES = range(2021, 2022)
+CACHE_2021 = Path("data/raw/wikipedia_2021")
 BATCH = 50
 ATTEMPTS = 5
 # Errors the API answers while it asks the client to wait.
@@ -191,10 +195,11 @@ def collect(
     client: Client,
     cache: Path = CACHE,
     pins: dict[str, int | None] | None = None,
+    seasons: range = SEASONS,
 ) -> dict[str, Page | None]:
     """The page of each title, None where there is none. `pins` fixes the revision of a title
     already collected once, or records that it had no page."""
-    forbidden = [title for title in titles if season_of(title) not in SEASONS]
+    forbidden = [title for title in titles if season_of(title) not in seasons]
     if forbidden:
         raise ForbiddenTitleError(", ".join(forbidden))
     pins = pins or {}
@@ -229,10 +234,13 @@ def collect(
 
 
 def collect_before(
-    wanted: list[tuple[str, date]], client: Client, cache: Path = CACHE / "before_start"
+    wanted: list[tuple[str, date]],
+    client: Client,
+    cache: Path = CACHE / "before_start",
+    seasons: range = SEASONS,
 ) -> dict[tuple[str, date], Page | None]:
     """The last revision of each page written before a day, None where there is none."""
-    forbidden = [title for title, _ in wanted if season_of(title) not in SEASONS]
+    forbidden = [title for title, _ in wanted if season_of(title) not in seasons]
     if forbidden:
         raise ForbiddenTitleError(", ".join(forbidden))
     cache.mkdir(parents=True, exist_ok=True)

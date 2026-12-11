@@ -1,6 +1,7 @@
 import pytest
 
 from cycling_ratings.ingest.wikipedia import (
+    TEST_SEASON_PAGES,
     Busy,
     CacheError,
     Client,
@@ -189,3 +190,13 @@ def test_a_long_answer_is_read_to_the_end():
 
     assert [answer["query"]["pages"] for answer in answers] == [[1], [2]]
     assert sent[1]["rvcontinue"] == "x"
+
+
+def test_the_test_season_is_collected_only_when_it_is_asked_for(tmp_path):
+    wiki = FakeWiki(pages={"2021 Tour de France": (9, "text"), "2015 Milan–San Remo": (7, "t")})
+
+    pages = collect(["2021 Tour de France"], client(wiki), tmp_path, seasons=TEST_SEASON_PAGES)
+
+    assert pages["2021 Tour de France"].revid == 9
+    with pytest.raises(ForbiddenTitleError):
+        collect(["2015 Milan–San Remo"], client(wiki), tmp_path, seasons=TEST_SEASON_PAGES)
