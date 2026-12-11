@@ -11,6 +11,7 @@ from cycling_ratings.ingest.scope import (
     mask_test_season,
     read_history,
     read_results,
+    read_with_test_season,
     season_2021_coverage,
     season_2021_names,
 )
@@ -235,6 +236,33 @@ def test_history_refuses_the_test_season(tmp_path):
 
     with pytest.raises(FrozenTestSeasonError):
         read_history(path, range(2019, 2022))
+
+
+def test_the_test_season_is_read_only_through_the_gate_that_is_passed(tmp_path):
+    path = history_file(
+        tmp_path, ("1.UWT", 2021, 1), ("1.UWT", 2019, 2), ("1.2", 2021, 3), ("2.HC", 2018, 4)
+    )
+    asked = []
+
+    def gate(frame):
+        asked.append(True)
+        return frame.filter(pl.col("year") == 2021)
+
+    frame = read_with_test_season(path, [2018, 2019], gate).collect()
+
+    assert asked == [True]
+    assert sorted(frame.select("row", "rank", "tier").rows()) == [
+        (0, "1", "first"),
+        (1, "2", "first"),
+        (3, "4", "second"),
+    ]
+
+
+def test_the_past_seasons_read_with_the_test_season_never_include_it(tmp_path):
+    path = history_file(tmp_path, ("1.UWT", 2021, 1))
+
+    with pytest.raises(FrozenTestSeasonError):
+        read_with_test_season(path, range(2019, 2022), lambda frame: frame)
 
 
 def test_the_names_of_2021_are_the_races_of_the_scope_with_their_class(make_results):

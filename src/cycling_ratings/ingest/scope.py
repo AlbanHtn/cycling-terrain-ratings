@@ -1,6 +1,6 @@
 """Reading the results file and selecting the project's scope."""
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -162,3 +162,12 @@ def season_2021_names(frame: pl.LazyFrame) -> pl.DataFrame:
 
 def read_2021_names(path: Path) -> pl.DataFrame:
     return season_2021_names(read_results(path))
+
+
+def read_with_test_season(
+    path: Path, seasons: Iterable[int], load_test: Callable[[pl.LazyFrame], pl.LazyFrame]
+) -> pl.LazyFrame:
+    """The scope of past seasons and of the test season, with the row of the file. Only the
+    evaluation of the test season passes `load_test`, the gate of `splits`."""
+    frame = read_results(path).with_row_index("row")
+    return in_scope(pl.concat([load_seasons(frame, seasons), load_test(frame)]))
