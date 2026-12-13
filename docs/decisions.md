@@ -1852,3 +1852,20 @@ have the class their pages announce, and the 15 figures compared with `reports/e
 the same to the last digit, among them Plackett-Luce minus the reference (-0.3704, -0.5096 to
 -0.2291) and its calibration slope (1.02, 0.95 to 1.09). On 2019, which decides nothing, C3 and C4
 would be met. The rehearsal writes to `data/`, never to `reports/`.
+
+## 2026-12-13: A first run of the test season stopped at the staging checks
+
+The first run of `scripts/evaluate_test.py`, made from `f953889`, passed every check made before the
+season is read, read the season, built the tables of 2010 to 2021, and stopped at their validation:
+the schema of the staging tables accepted editions from 2010 to 2020 only. Nothing was scored and
+no report was written.
+
+What was seen: the error message, which names the column `year` and gives its value, 2021, for five
+editions. No standing, rider, class or figure was printed, and none was looked at.
+
+The correction, by the rule of "How the test season is read": the bound of `year` in
+`staging/checks.py` goes from 2020 to the test season. The staging of the past seasons cannot build
+2021 since `read_history` refuses it, so no table written before changes. The rehearsal on 2019 did
+not meet the bound, and no other bound at 2020 was found in the code the run uses. The script
+passes a note about this first run to the report, which prints it in a section "Runs", and the run
+is made again from the commit of this correction.
