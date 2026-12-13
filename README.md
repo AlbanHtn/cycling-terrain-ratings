@@ -4,7 +4,59 @@ Before a one-day race or a stage starts, what is each rider's probability of win
 the podium or in the top 10, given the terrain?
 
 Data: [UCI race results](https://doi.org/10.17632/mkzht8948x) by Jesse Korf (CC BY 4.0) and race dates and
-stage types from [Wikipedia](https://en.wikipedia.org) (CC BY-SA 4.0).
+stage types from [Wikipedia](https://en.wikipedia.org) (CC BY-SA 4.0). Nothing is scraped.
+
+## The answer, so far
+
+A Plackett-Luce rating, one per rider plus a deviation for each of five terrain classes, forecasts
+stages better than a points ranking over the last 12 months. On the 2021 season, which was read once,
+on the 184 stages that have an earlier stage in the same race:
+
+| | Log loss of the winner | Brier score, top 10 |
+| --- | --- | --- |
+| Uniform floor | 4.98 | 0.0642 |
+| Points ranking (the reference) | 3.88 | 0.0587 |
+| Plackett-Luce by terrain | 3.50 | 0.0510 |
+
+The difference with the reference is -0.38 on the log loss (95% interval -0.55 to -0.20) and -0.0078
+on the Brier score (-0.0090 to -0.0067). The calibration slope of the top 10 is 1.03 (0.97 to 1.10).
+
+![The log loss of Plackett-Luce against the reference and the Elo by terrain, by terrain class, 2021](docs/figures/gain_by_class.png)
+
+The same model draws races: `simulate_race.py` replays a stage race many times from the ratings of
+its start and sets the stage wins expected beside the ones that happened.
+
+## How I know
+
+- The data is split by season. 2012 to 2018 chooses every setting and number, 2019 is scored once,
+  2020 only updates the ratings, and 2021 is read by a single script, `scripts/evaluate_test.py`,
+  which refuses to write its report twice. A test checks that nothing else reads it.
+- A forecast for a race uses only what is dated before its start. Before each score, a sample of
+  finishes is replayed on tables cut at its date, and the run stops if a forecast changes.
+- Every figure comes with the reference and the floor, and an interval that resamples whole editions.
+- Before touching real races, each model is tested on a synthetic peloton whose strengths are known.
+- The setting and numbers of the retained model are fixed in `src/cycling_ratings/frozen.py`, and a
+  run that finds others stops. The decisions, dead ends included, are in `docs/decisions.md`, the full
+  figures in `reports/`, and the limits in `model_card.md`.
+
+## Where it breaks
+
+- The test is one season, and a partial one: the file stops in September 2021, and Paris-Roubaix, Il
+  Lombardia and the Tour Down Under have no row. Its results were public before the choices were
+  fixed.
+- The gain is not spread over the terrain classes. In 2021 the log loss is below the reference's for
+  flat, mountain and time trial stages and above it for hilly stages, the largest class (69
+  stages). Against an Elo by terrain, about 70% of the gain is in 17 time trials.
+- Favourites are over-estimated. Riders given 0.7 or more for the top 10 finish there 74% of the time
+  for a mean of 0.81 (144 riders in 2021), and 71% for 0.82 in 2019.
+- One-day races are not evaluated as forecasts: their field is the riders who finished, which is
+  known only after the start.
+- With the setting retained, a synthetic peloton gives back the strengths with a correlation of 0.71
+  to 0.80, where 0.9 was asked. Nothing is claimed on one rider's strength on one terrain, and the
+  uncertainty of the ratings is not checked.
+- Stage types are read from Wikipedia pages written after the races, and disqualifications are
+  retroactive in the results file.
+- Riders are independent in the simulator: no team tactics, no breakaway, no fatigue, no withdrawal.
 
 ## Run it
 
@@ -19,6 +71,7 @@ make audit
 make staging
 make ratings
 make eval
+make figure
 ```
 
 `make data` downloads the results file (727 MB) into `data/raw/uci/` and checks its SHA-256. It goes
@@ -30,7 +83,8 @@ Without an account, download `results_2021_10_08.csv` in a browser from
 [Mendeley Data](https://doi.org/10.17632/mkzht8948x.2), put it in `data/raw/uci/` and run
 `make data`: the file is only checked, against the checksum Mendeley publishes.
 
-The file holds the 2021 results, which stay unread until the final evaluation.
+The file holds the 2021 results, read once by `scripts/evaluate_test.py`, whose report is
+`reports/eval_2021.md`; it cannot be run a second time.
 
 `make data` then reads the Wikipedia pages of the races of 2010 to 2020 through the MediaWiki API,
 at the revisions listed in `src/cycling_ratings/ingest/wikipedia_revisions.csv`, into
@@ -75,3 +129,16 @@ tables, and stops if a setting, a fitted number or a terrain class is no longer 
 the terrain classes rests on, in `reports/terrain_checks.md`, and
 `uv run python -m cycling_ratings.announced_check` whether it holds with the types announced before
 the races, in `reports/announced_types.md`.
+
+`uv run python -m cycling_ratings.simulate_race 2020-tour-de-france --draws 10000 --seed 0` replays a
+stage race of 2012 to 2020 from the ratings of its start: stage wins expected by rider and by team,
+the chance of at least one win, and the real wins beside them. `make figure` draws the figure above
+from `reports/eval_2021.md`.
+
+## Notes
+
+- Attribution: UCI race results, Jesse Korf, [doi:10.17632/mkzht8948x](https://doi.org/10.17632/mkzht8948x),
+  CC BY 4.0. Stage types and race dates: English Wikipedia, CC BY-SA 4.0; the table of stage types
+  in `terrain/` is published under the same licence, in its own folder.
+- The model is described, with its limits, in `model_card.md`.
+- The Streamlit app is not built yet.
