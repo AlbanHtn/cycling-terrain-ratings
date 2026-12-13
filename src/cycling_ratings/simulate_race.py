@@ -132,14 +132,18 @@ class RaceSimulation:
     seed: int
     draws: int
     uncertainty: bool
+    # real stage wins by riders who were not in the field, which the tables cannot show
+    outside_field: int = 0
 
     def with_actual(self, actual: "ActualWins") -> "RaceSimulation":
         riders = self.riders.join(actual.riders, on="rider_id", how="left")
         teams = self.teams.join(actual.teams, on="team", how="left")
+        outside = actual.riders.filter(~pl.col("rider_id").is_in(self.riders["rider_id"].implode()))
         return replace(
             self,
             riders=riders.with_columns(pl.col("actual_wins").fill_null(0)),
             teams=teams.with_columns(pl.col("actual_wins").fill_null(0)),
+            outside_field=int(outside["actual_wins"].sum()),
         )
 
 
@@ -278,7 +282,10 @@ def _show(found: RaceSimulation, riders: pl.DataFrame, top: int) -> str:
     teams = found.teams.sort("stage_wins", descending=True).head(top)
     with pl.Config(tbl_rows=top + 5, tbl_width_chars=160, fmt_str_lengths=40):
         head = f"seed {found.seed}, {found.draws} draws, uncertainty {found.uncertainty}"
-        return f"{head}\n{best}\n{teams}"
+        note = (
+            f"\nactual wins outside the field: {found.outside_field}" if found.outside_field else ""
+        )
+        return f"{head}\n{best}\n{teams}{note}"
 
 
 def main() -> None:

@@ -1,4 +1,5 @@
 from dataclasses import replace
+from itertools import permutations
 
 import numpy as np
 import polars as pl
@@ -9,6 +10,7 @@ from cycling_ratings.evaluate import winner_probabilities
 from cycling_ratings.forecasts import Tables
 from cycling_ratings.ratings.plackett_luce import Setting
 from cycling_ratings.simulate_race import (
+    ActualWins,
     Scales,
     SpreadPlackettLuce,
     actual_stage_wins,
@@ -16,8 +18,10 @@ from cycling_ratings.simulate_race import (
     simulate_places,
     simulate_race,
 )
+from cycling_ratings.terrain import CLASSES
 
-SCALES = Scales(win=1.0, top10=0.8)
+# far from each other, so that using one in place of the other changes the figures
+SCALES = Scales(win=1.3, top10=0.5)
 EDITION = "2012-race-3"
 
 
@@ -58,9 +62,7 @@ def test_the_ratings_are_those_of_the_start_and_nothing_is_learnt_during_the_rac
 
 
 def test_what_was_not_known_at_the_start_does_not_change_the_card(tables, card):
-    unknown = pl.col("finish_id").str.starts_with("2012-race-3-02") | pl.col(
-        "finish_id"
-    ).str.starts_with("2012-race-3-03")
+    unknown = pl.col("finish_id").str.starts_with(EDITION)
     later = pl.col("finish_id").str.starts_with("2012-race-4") | pl.col(
         "finish_id"
     ).str.starts_with("2012-race-5")
@@ -142,11 +144,51 @@ def test_the_places_of_a_finish_add_up_and_the_win_is_exact(card):
 
 
 def test_the_stronger_rider_is_placed_higher(card):
-    found = simulate_places(card, 0, SCALES, draws=4_000, seed=1).sort("p_top10")
+    found = simulate_places(card, 0, SCALES, draws=4_000, seed=1).sort("rider_id")
 
-    strengths = dict(zip(card.field, card.stages[0].log_strengths, strict=True))
-    weakest, strongest = found["rider_id"][0], found["rider_id"][-1]
-    assert strengths[strongest] >= strengths[weakest]
+    strengths = card.stages[0].log_strengths
+    assert np.ptp(strengths) > 0.5
+    assert found["p_top10"][int(strengths.argmax())] > found["p_top10"][int(strengths.argmin())]
+    ranked = np.argsort(np.argsort(strengths))
+    placed = np.argsort(np.argsort(found["p_top10"].to_numpy()))
+    assert np.corrcoef(ranked, placed)[0, 1] > 0.9
+
+
+def exact_podium(log_strengths, scale):
+    weights = np.exp(scale * log_strengths)
+    total = weights.sum()
+    found = np.zeros(len(weights))
+    for first, second, third in permutations(range(len(weights)), 3):
+        chance = (
+            weights[first]
+            / total
+            * weights[second]
+            / (total - weights[first])
+            * weights[third]
+            / (total - weights[first] - weights[second])
+        )
+        found[[first, second, third]] += chance
+    return found
+
+
+def test_the_podium_is_drawn_at_the_scale_of_the_top_10(card):
+    found = simulate_places(card, 0, SCALES, draws=40_000, seed=7).sort("rider_id")
+
+    exact = exact_podium(card.stages[0].log_strengths, SCALES.top10)
+    assert np.abs(found["p_podium"].to_numpy() - exact).max() < 0.02
+    wrong = exact_podium(card.stages[0].log_strengths, SCALES.win)
+    assert np.abs(wrong - exact).max() > 0.05
+
+
+def test_the_win_does_not_depend_on_the_scale_of_the_top_10_and_the_podium_does(card):
+    flat = Scales(win=SCALES.win, top10=1e-6)
+
+    found = simulate_places(card, 0, flat, draws=40_000, seed=7)
+
+    assert np.abs(found["p_podium"].to_numpy() - 3 / len(card.field)).max() < 0.02
+    exact = winner_probabilities(SCALES.win * card.stages[0].log_strengths)
+    assert np.allclose(found.sort("rider_id")["p_win"].to_numpy(), exact)
+    assert np.ptp(exact) > 0.01
 
 
 def test_the_uncertainty_is_shared_by_the_stages_of_a_draw_and_is_off_by_default(card):
@@ -165,6 +207,25 @@ def test_the_uncertainty_is_shared_by_the_stages_of_a_draw_and_is_off_by_default
     assert row_on["at_least_one"] < row_off["at_least_one"] - 0.02
     assert off.uncertainty is False and on.uncertainty is True
     assert on.riders["stage_wins"].sum() == pytest.approx(len(card.stages))
+
+
+def test_the_error_of_a_class_is_shared_by_the_stages_of_that_class(card):
+    # only the deviation of the classes is uncertain: the two flat stages share one error and the
+    # third stage has none, so its chance stays exact
+    noisy = replace(
+        card,
+        rating_variance=np.zeros(len(card.field)),
+        deviation_variance=np.full((len(card.field), len(CLASSES)), 4.0),
+    )
+
+    on = simulate_race(noisy, SCALES, draws=60_000, seed=4, uncertainty=True)
+
+    exact = exact_win_probabilities(card, SCALES)
+    row = on.riders.sort("stage_wins").row(-1, named=True)
+    index = card.field.index(row["rider_id"])
+    flat = (row["stage_wins"] - exact[2, index]) / 2
+    independent = 1 - (1 - flat) ** 2 * (1 - exact[2, index])
+    assert row["at_least_one"] < independent - 0.01
 
 
 def test_the_uncertainty_widens_the_places(card):
@@ -194,3 +255,18 @@ def test_the_real_wins_are_put_next_to_the_simulated_ones(tables, card):
     assert found.riders["actual_wins"].sum() == len(card.stages)
     assert found.teams["actual_wins"].sum() == len(card.stages)
     assert found.riders.height == len(card.field)
+
+
+def test_a_win_outside_the_field_is_counted_apart_and_not_lost(tables, card):
+    actual = actual_stage_wins(tables, EDITION)
+    outsider = pl.DataFrame(
+        {"rider_id": ["outsider"], "actual_wins": [1]}, schema=actual.riders.schema
+    )
+    extra = ActualWins(riders=pl.concat([actual.riders, outsider]), teams=actual.teams)
+
+    found = simulate_race(card, SCALES, draws=500, seed=1)
+
+    assert found.with_actual(actual).outside_field == 0
+    beyond = found.with_actual(extra)
+    assert beyond.outside_field == 1
+    assert beyond.riders["actual_wins"].sum() + beyond.outside_field == len(card.stages) + 1
