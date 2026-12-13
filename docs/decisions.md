@@ -1896,3 +1896,60 @@ separates them from the choices is the guard and the order of the commits, not t
 of Norway, which has no date, is out of the test, and the file has no date for a finish. The
 setting used has not passed C5 on real races, so nothing follows about the deviation of a given
 rider by terrain, and the uncertainty of the ratings has no check yet.
+
+## 2026-12-13: What a review of the test season added
+
+An independent reading of the test season, after the report was written and committed as it came.
+It found no contamination: the numbers and setting are those fixed before, the correction of the
+first run touched no model, number or file under a digest, and nothing was chosen after 2021. It
+found claims in "What the test season gave" that said too little. They are put right here; the
+report is not changed.
+
+- Where the gain comes from. Plackett-Luce minus the Elo by terrain is -0.0627 on 184 stages, that is
+  -11.5 in sum over the stages; by class, from the table of the report: flat -2.1, hilly -1.0,
+  mountain -0.4, individual time trials -8.0. About 70% of the gain is in 17 time trials, and the
+  interval that excludes 0 rests largely on them. Against the reference the sum is -70.0: flat -26.9,
+  hilly +7.9, mountain -24.0, time trials -27.0, so about 39% in the time trials. On the 69 hilly
+  stages, the largest class, Plackett-Luce is worse than the reference (3.9220 against 3.8082) and
+  than the global Elo (3.6995), as the Elo by terrain was on 2019. The gain of the ratings by terrain
+  is in flat, mountain and time trials, not in hilly.
+- The season is partial. The file was extracted on 2021-10-08 and its last edition ends on
+  2021-09-21; Paris-Roubaix, Il Lombardia and the Tour Down Under have no row, for a reason the
+  audit did not establish. The test covers January to September 2021, 62 dated editions, and not the
+  autumn.
+- The one-day races and first stages are not a forecast with a field known before the start: their
+  field is the riders classified in the finish, so they are conditional on finishing and use
+  information posterior to the start. Their 62 finishes are given as such. The interval of the log
+  loss against the reference holds 0, and the slope of 0.93 (0.83 to 1.05) proves no calibration.
+  What the product aims at, the classics with a field before the start, is not evaluated.
+- Over-confidence at the top. Riders given 0.7 or more for the top 10 finish there 73.6% of the
+  time for a mean of 0.810 on the stages with an earlier stage (144 riders), 69.5% for 0.819 in the
+  one-day group (59), and on 2019 71.1% for 0.824. The Elo by terrain does the same (0.726 for 0.789).
+  It is the same direction on two seasons, which makes chance an unlikely reading; the slope of 1.03
+  does not see it, since it sums up mostly the mass of low probabilities.
+- The confirmed types alone are 174 stages of 184. The line removes 10 stages: it says that almost
+  all the types are confirmed, and is not a sensitivity analysis of its own. "The same signs and
+  intervals" in the entry above reads: the same signs, with intervals that still exclude 0.
+- The lines "No stage is classed otherwise" and "0 have no type in it" of the report are statements
+  of the run, written in the code of `eval_2021.py`, not counts. The "no type" outcome is read by the
+  same code for 2019 and for 2021 (`announced_types(page).get(stage_number(label))` is empty), but
+  not on the same stages: for 2019 on the stages classed from a stage list, where 30 had no type in
+  a type column before the start, for 2021 on the types a type column announces today, where none
+  can lack one by construction except for the page of the revision. The two figures are not
+  comparable and the 0 is not a finding.
+- Corrections of wording. The error of the first run gave five examples of the failing value 2021,
+  not five editions. `babfcac` only rewords the entry of `0d4b1ab` that retained Plackett-Luce, which
+  carries the digest of the code: the report cites the second, the decision is the first.
+- Not said before. The disqualifications are retroactive (see "Two things the data cannot undo"). The
+  test is one season. The reference is a points ranking, not an expert or a market. Against the
+  Elo by terrain the gain of Plackett-Luce on the Brier score of the top 10 is -0.0007, and the Brier
+  gain over the reference is that of the ratings by terrain: the global Elo is at +0.0002. A rider is
+  identified by name, country and age, and two namesakes of the same age and country arriving in 2021
+  would not be seen. One winner outside the field is left out for every model alike.
+
+For the README and the model card: a single, partial season whose results were public, where
+Plackett-Luce beats a points ranking; a gain by terrain concentrated in flat, mountain and time
+trials; a global calibration that holds with favourites above 0.7 over-estimated by 7 to 12 points
+on two seasons; criteria that hold for stage races with an earlier stage and not for the classics;
+C5 not passed on real races, so no claim on the deviation of a rider by terrain, and the uncertainty
+of the ratings not validated; CC BY for the UCI results and CC BY-SA for the Wikipedia tables.
