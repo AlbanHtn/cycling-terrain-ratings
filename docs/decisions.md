@@ -1869,3 +1869,30 @@ The correction, by the rule of "How the test season is read": the bound of `year
 not meet the bound, and no other bound at 2020 was found in the code the run uses. The script
 passes a note about this first run to the report, which prints it in a section "Runs", and the run
 is made again from the commit of this correction.
+
+## 2026-12-13: What the test season gave
+
+`reports/eval_2021.md`, from `320f74a`, written once by the second run of `scripts/evaluate_test.py`
+(the first stopped before scoring, see the entry above), with the setting and numbers of `frozen.py`
+and Plackett-Luce retained at `babfcac`. On the 184 stages with an earlier stage that were scored (1
+more was left out, its winner being outside the field):
+
+- C3 is met. Plackett-Luce minus the reference: log loss of the winner -0.3807 (-0.5544 to -0.1965),
+  Brier score of the top 10 -0.0078 (-0.0090 to -0.0067). Both intervals exclude 0.
+- C4 is met. The calibration slope of the top 10 of Plackett-Luce is 1.03 (0.97 to 1.10), within
+  0.8 to 1.2.
+- Ablation, deciding nothing. The Elo by terrain minus the global Elo: -0.1787 (-0.3409 to -0.0109)
+  on the log loss. Plackett-Luce minus the Elo by terrain: -0.0627 (-0.1073 to -0.0208), where on
+  2019 the interval held 0. On the 174 stages with a confirmed type alone, the same signs and
+  intervals: -0.4026 against the reference, -0.0775 against the Elo by terrain.
+- Where it is less clear. On the 62 one-day races and first stages, Plackett-Luce minus the
+  reference is -0.1967 on the log loss, with an interval from -0.4741 to +0.0971, and its slope is
+  0.93 (0.83 to 1.05). In the second tier, its difference with the Elo by terrain is -0.0610 (-0.1602
+  to +0.0373). Among the riders given 0.7 or more for the top 10 it finishes there 73.6% of the
+  time for a mean of 0.810 on the stages with an earlier stage, as on 2019.
+
+What this does not give. The results of 2021 were public before the choices were fixed: what
+separates them from the choices is the guard and the order of the commits, not the data. The Tour
+of Norway, which has no date, is out of the test, and the file has no date for a finish. The
+setting used has not passed C5 on real races, so nothing follows about the deviation of a given
+rider by terrain, and the uncertainty of the ratings has no check yet.
