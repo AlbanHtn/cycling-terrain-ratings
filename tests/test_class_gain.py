@@ -1,6 +1,14 @@
 import pytest
 
-from cycling_ratings.plotting.class_gain import class_gaps, draw
+from cycling_ratings.plotting.class_gain import (
+    BETTER,
+    NEUTRAL,
+    REPORT_PATH,
+    WORSE,
+    bar_colour,
+    class_gaps,
+    draw,
+)
 
 HEADER = "| Group | Class | Finishes | Log loss, reference | Log loss, elo | "
 HEADER += "Log loss, elo_terrain | Log loss, plackett_luce | Log loss, floor |"
@@ -48,3 +56,18 @@ def test_the_figure_is_written_as_a_png(tmp_path):
     draw(class_gaps(REPORT, "Stages with an earlier stage"), path)
 
     assert path.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_only_a_gap_of_more_than_five_hundredths_is_coloured():
+    assert bar_colour(-0.30) == BETTER
+    assert bar_colour(0.11) == WORSE
+    assert bar_colour(-0.05) == NEUTRAL
+    assert bar_colour(-0.01) == NEUTRAL
+    assert bar_colour(0.04) == NEUTRAL
+
+
+def test_the_report_is_found_from_any_working_directory(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+
+    assert REPORT_PATH.is_absolute()
+    assert REPORT_PATH.exists()

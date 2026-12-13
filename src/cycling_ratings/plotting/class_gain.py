@@ -12,11 +12,21 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-REPORT_PATH = Path("reports/eval_2021.md")
-FIGURE_PATH = Path("docs/figures/gain_by_class.png")
+ROOT = Path(__file__).resolve().parents[3]
+REPORT_PATH = ROOT / "reports" / "eval_2021.md"
+FIGURE_PATH = ROOT / "docs" / "figures" / "gain_by_class.png"
 GROUP = "Stages with an earlier stage"
 TITLES = {"itt": "individual time trial"}
-BETTER, WORSE, INK, GRID = "#1f6f8b", "#c4572f", "#222222", "#dddddd"
+BETTER, WORSE, NEUTRAL, INK, GRID = "#1f6f8b", "#c4572f", "#9a9a9a", "#222222", "#dddddd"
+CLEAR = 0.05
+
+
+def bar_colour(value: float) -> str:
+    if value < -CLEAR:
+        return BETTER
+    if value > CLEAR:
+        return WORSE
+    return NEUTRAL
 
 
 @dataclass(frozen=True)
@@ -73,7 +83,7 @@ def draw(gaps: list[ClassGap], path: Path) -> None:
             positions,
             values,
             height=0.5,
-            color=[BETTER if value < 0 else WORSE for value in values],
+            color=[bar_colour(value) for value in values],
         )
         for position, value in zip(positions, values, strict=True):
             axis.text(
@@ -99,7 +109,8 @@ def draw(gaps: list[ClassGap], path: Path) -> None:
     axes[0].invert_yaxis()
     fig.supxlabel(
         "Log loss of the winner, minus the comparison's (below 0: Plackett-Luce is better). "
-        "Test season 2021, stages with an earlier stage. Class means, no interval by class.",
+        "Grey: within 0.05 of 0. Test season 2021, stages with an earlier stage.\n"
+        "Means over classes of unequal size, no interval by class.",
         fontsize=7.5,
         color=INK,
     )
@@ -112,7 +123,7 @@ def draw(gaps: list[ClassGap], path: Path) -> None:
 def main() -> None:
     gaps = class_gaps(REPORT_PATH.read_text(encoding="utf-8"), GROUP)
     draw(gaps, FIGURE_PATH)
-    print(f"{FIGURE_PATH.as_posix()} written")
+    print(f"{FIGURE_PATH.relative_to(ROOT).as_posix()} written")
 
 
 if __name__ == "__main__":

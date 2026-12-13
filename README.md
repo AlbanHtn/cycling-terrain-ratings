@@ -29,7 +29,10 @@ Most of the gain over the reference is already in the Elo by terrain, a simpler 
 same split by terrain: -0.32 of the -0.38 on the log loss, and -0.0071 of the -0.0078 on the Brier score.
 Plackett-Luce adds -0.06 and -0.0007.
 
-![The log loss of Plackett-Luce against the reference and the Elo by terrain, by terrain class, 2021](docs/figures/gain_by_class.png)
+![Log loss of the winner, Plackett-Luce minus the reference and minus the Elo by terrain, by terrain class, 2021. Below 0 favours Plackett-Luce. Against the reference: flat -0.55, hilly +0.11, mountain -0.49, time trial -1.59. Against the Elo by terrain: -0.04, -0.01, -0.01, -0.47.](docs/figures/gain_by_class.png)
+
+Bars are means over classes of unequal size (49, 69, 49 and 17 stages), without an interval by
+class. Gaps within 0.05 of 0 are grey.
 
 The same model draws races: `simulate_race.py` replays a stage race many times from the ratings of
 its start and sets the stage wins expected beside the ones that happened.
