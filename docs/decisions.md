@@ -1953,3 +1953,42 @@ trials; a global calibration that holds with favourites above 0.7 over-estimated
 on two seasons; criteria that hold for stage races with an earlier stage and not for the classics;
 C5 not passed on real races, so no claim on the deviation of a rider by terrain, and the uncertainty
 of the ratings not validated; CC BY for the UCI results and CC BY-SA for the Wikipedia tables.
+
+## 2026-12-13: The race simulator
+
+Written before the code of `simulate_race.py`. The engine of the draws, `simulate.draw_orders`, was
+checked on the synthetic peloton (C5, frequencies). What is decided here is how a race is built from
+the ratings.
+
+- One model. The simulator uses Plackett-Luce with the setting of `frozen.py`, and takes the model
+  of the forecasts: it learns the editions that ended before the start of the race, as the forecasts
+  do, and nothing else.
+- Two scales, as in the evaluation. The probability of winning and the stage wins use the beta of
+  the winner, 1.064; the podium, the top 10 and the median place use the beta of the top 10, 1.064
+  times 0.801, which C4 checked. The numbers are those of `frozen.NUMBERS`, rounded to three decimals;
+  the evaluation used the unrounded ones, and the difference is below 0.0005 on a beta. The app says
+  which probability comes from which scale.
+- A stage race. Its field is the riders classified in the first stage, the rule of the forecasts for
+  the stages with an earlier stage and the one the vision gives for replaying a race. The ratings
+  are those of the start and nothing is learnt during the race. Every stage is drawn on its own with
+  the class of its terrain; a stage without a class takes the global rating. No withdrawal, fatigue,
+  team tactics or general classification: these are the limits of the vision, shown in the app.
+- Outputs. For a finish: the probability of winning, exact; the probability of the podium and of the
+  top 10, the median place and the interval from the 10th to the 90th percentile of the place, from
+  the draws. For a stage race: the stage wins expected, by rider and by team; the probability of at
+  least one stage win; the stage that suits each rider best, by the probability of winning it. Next
+  to them the real stage wins, when the race is over.
+- The uncertainty of the ratings is an option, off by default and shown as not validated, since C5
+  has not passed on real races. A draw takes, for each rider, an error of the rating, shared by all
+  the stages, and an error of the deviation of each class, shared by the stages of that class, from
+  the variances the model keeps and taken as independent. The model is not changed: the variances
+  are read by a subclass in the simulator.
+- Draws. 1,000 to 10,000, with a seed that is shown, so that the same seed gives the same table. A
+  stage winner is the largest Gumbel score, an exact draw of the model.
+- Checks. The simulated stage wins converge to the sum of the exact probabilities of the stages, and
+  the probability of at least one win to one minus the product of the failures; the table does not
+  change when the results that were not known at the start are changed. They are tests, on a small
+  synthetic race, and the simulator is shown on a stage race of 2020, the buffer season, never on 2021
+  before the 2021 tables of the app are decided.
+- Left to the phase of the app: the tables the app reads, and the Tour de France of 2021, which needs
+  a reader of 2021 beside `scripts/evaluate_test.py`.
