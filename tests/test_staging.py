@@ -304,3 +304,21 @@ def test_the_report_checks_the_restored_rows_against_the_stage_results(built, ma
     assert "| Restored with the same rider | 1 |" in report
     assert "| Restored with another rider | 0 |" in report
     assert "Without the restored rows: 0.0%." in report
+
+
+def in_season(staging, year):
+    races = staging.races.with_columns(
+        year=pl.lit(year, pl.Int64),
+        start_date=pl.col("start_date").dt.replace(year=year),
+        end_date=pl.col("end_date").dt.replace(year=year),
+    )
+    return replace(staging, races=races)
+
+
+def test_the_tables_of_the_test_season_pass_the_checks(built):
+    validate(in_season(built(*tour()), 2021))
+
+
+def test_a_season_after_the_test_season_is_refused(built):
+    with pytest.raises(StagingError, match="races"):
+        validate(in_season(built(*tour()), 2022))

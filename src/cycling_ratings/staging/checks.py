@@ -4,6 +4,7 @@ import pandera.polars as pa
 import polars as pl
 
 from cycling_ratings.ingest.scope import ROAD_DISCIPLINES
+from cycling_ratings.splits import SPLIT_SEASONS, TEST_SEASON
 from cycling_ratings.stages import MIN_RIDERS
 from cycling_ratings.staging.build import Staging
 from cycling_ratings.terrain import CLASSES, SOURCES
@@ -20,7 +21,9 @@ SCHEMAS = {
     "races": pa.DataFrameSchema(
         {
             "edition_id": pa.Column(pl.String, unique=True),
-            "year": pa.Column(pl.Int64, pa.Check.in_range(2010, 2020)),
+            "year": pa.Column(
+                pl.Int64, pa.Check.in_range(SPLIT_SEASONS["warmup"].start, TEST_SEASON)
+            ),
             "competition": pa.Column(pl.String),
             "tier": pa.Column(pl.String, pa.Check.isin(["first", "second"])),
             "kind": pa.Column(pl.String, pa.Check.isin(["one_day", "stages"])),
