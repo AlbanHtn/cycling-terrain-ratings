@@ -2039,6 +2039,8 @@ less than the reports. Nothing under a digest, no frozen number and no report ch
 - Checked, no change: with the two betas, the probability of the podium stays above that of the win
   for a leader of the field on a grid of gaps (0 to 8) and field sizes (5, 20, 150).
 
+Confirmed by the author from the terminal history of the run: the message of the first run of the
+test season held five examples of the value 2021 and nothing else.
+
 Not done here: the figures of Plackett-Luce are not yet reproduced by a versioned script and a make
-target for the tuning; the first run of the test season stopped with five examples of the value 2021
-in its message, which has to be confirmed from the terminal history of the run.
+target for the tuning.
