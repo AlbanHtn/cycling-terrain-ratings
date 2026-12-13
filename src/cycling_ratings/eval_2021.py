@@ -427,6 +427,7 @@ def run_season(
     steps: Steps,
     expected: Expected,
     models: dict[str, Callable[[], Model]] = MODELS_2019,
+    reruns: Sequence[str] = (),
 ) -> Run:
     """The checks of `prepare`, then those that need the season, and only then the scores."""
     prepared = prepare(load_test, steps)
@@ -446,18 +447,20 @@ def run_season(
         classes.note(),
         confirmation.note,
     ]
-    report = render_test(measures, coverage(tables, season), len(sample), checks, head_commit())
+    report = render_test(
+        measures, coverage(tables, season), len(sample), checks, head_commit(), reruns
+    )
     return Run(report, measures)
 
 
-def run_test_season(load_test: Gate) -> Run:
+def run_test_season(load_test: Gate, reruns: Sequence[str] = ()) -> Run:
     confirmed = pl.read_csv(CONFIRMED_2021_PATH, schema_overrides={"stage": pl.String})
     expected = Expected(
         pl.read_csv(EDITIONS_2021_PATH, schema=EDITIONS),
         pl.read_csv(TYPES_2021_PATH, schema=TYPES),
         lambda tables: confirmed_from_types(tables, TEST_SEASON, confirmed),
     )
-    return run_season(load_test, TEST_SEASON, default_steps(), expected)
+    return run_season(load_test, TEST_SEASON, default_steps(), expected, reruns=reruns)
 
 
 def announced_from_pages(season: int) -> pl.DataFrame:
