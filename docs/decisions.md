@@ -1911,7 +1911,8 @@ report is not changed.
   interval that excludes 0 rests largely on them. Against the reference the sum is -70.0: flat -26.9,
   hilly +7.9, mountain -24.0, time trials -27.0, so about 39% in the time trials. On the 69 hilly
   stages, the largest class, Plackett-Luce is worse than the reference (3.9220 against 3.8082) and
-  than the global Elo (3.6995), as the Elo by terrain was on 2019. The gain of the ratings by terrain
+  than the global Elo (3.6995). On the hilly stages of 2019 the Elo by terrain was slightly worse than
+  the reference (3.8959 against 3.8840) and better than the global Elo (3.9427). The gain of the ratings by terrain
   is in flat, mountain and time trials, not in hilly.
 - The season is partial. The file was extracted on 2021-10-08 and its last edition ends on
   2021-09-21; Paris-Roubaix, Il Lombardia and the Tour Down Under have no row, for a reason the
@@ -1920,7 +1921,7 @@ report is not changed.
 - The one-day races and first stages are not a forecast with a field known before the start: their
   field is the riders classified in the finish, so they are conditional on finishing and use
   information posterior to the start. Their 62 finishes are given as such. The interval of the log
-  loss against the reference holds 0, and the slope of 0.93 (0.83 to 1.05) proves no calibration.
+  loss against the reference holds 0, and the slope of 0.93 (0.83 to 1.05) is compatible with 1 and with 0.8.
   What the product aims at, the classics with a field before the start, is not evaluated.
 - Over-confidence at the top. Riders given 0.7 or more for the top 10 finish there 73.6% of the
   time for a mean of 0.810 on the stages with an earlier stage (144 riders), 69.5% for 0.819 in the
@@ -1992,3 +1993,52 @@ the ratings.
   before the 2021 tables of the app are decided.
 - Left to the phase of the app: the tables the app reads, and the Tour de France of 2021, which needs
   a reader of 2021 beside `scripts/evaluate_test.py`.
+
+## 2026-12-13: What a second review of the card, the README and the simulator changed
+
+An independent reading of `model_card.md`, `README.md`, the figure and the simulator, after they were
+committed. It found no wrong number and nothing in the models; it found sentences that said more or
+less than the reports. Nothing under a digest, no frozen number and no report changed.
+
+- "No calibration and no advantage" for the one-day group was wrong. On the 62 finishes the Brier
+  gain over the reference excludes 0 (-0.0035, -0.0058 to -0.0012), the log loss gain holds it, and
+  the slope of 0.93 (0.83 to 1.05) is compatible with 1 and with 0.8. The group is conditional on
+  finishing, so it neither shows nor refutes the model. The card, the README and the sentence above
+  in "What a review of the test season added" are reworded.
+- The README asked about one-day races and answered for stages with an earlier stage. It now says
+  that for one-day races with a field known before the start there is no answer yet.
+- The 70% is the share of what Plackett-Luce adds to the Elo by terrain that lies in 17 time trials,
+  not of the gain over the reference, which is about equal in flat, mountain and time trials.
+  The Elo by terrain already holds 84% of the log loss gain over the reference and 91% of the Brier
+  gain; Plackett-Luce adds -0.06 and -0.0007. Both documents say so.
+- The three missing races are not alike. Checked on the English Wikipedia pages of the races:
+  Paris-Roubaix was run on 2021-10-03, before the extraction of the file on 2021-10-08, and its
+  absence stays unexplained; Il Lombardia was run on 2021-10-09, after it; the 2021 Tour Down Under
+  was cancelled. The earlier "for a reason the audit did not establish" covered all three and was
+  true of one.
+- That the slope hides the over-confidence at the top because it rests on the mass of low
+  probabilities is a hypothesis, not tested, and the shares of favourites have no interval. Said so.
+- C4 checked the top-10 beta on forecasts that update the ratings after each stage; the simulator
+  does not update, so its places are not covered, its stage wins were never compared with the real
+  ones beyond showing both, and its field (the classified of the first stage) is known only after
+  the start. Said in the card and the README. The criteria C1 to C5 are now defined in the card.
+- Not said before: the second tier, where Plackett-Luce minus the Elo by terrain holds 0 (-0.0610,
+  -0.1602 to +0.0373); the hilly stages, where Plackett-Luce is worse than the global Elo; that the
+  reference is weak; a command for the tuning of Plackett-Luce.
+- The figure coloured as better a gap of -0.01 against the Elo by terrain, which has no interval and
+  is far inside any plausible noise. Only gaps beyond 0.05 are coloured now, the legend says that the
+  bars are means over classes of unequal size, and the paths no longer depend on the working
+  directory. 0.05 is a display threshold, not a test.
+- The tests of the simulator now use two scales far from each other (1.3 and 0.5), so that using the
+  beta of the winner for the podium, or the reverse, fails; the podium is checked against its exact
+  marginals; the strongest rider is strictly placed above the weakest; the non-leak test also
+  changes the ranks of the first stage; the error of a class is checked to be shared by its stages
+  against what independent errors would give. Each of these was checked to fail when the behaviour
+  it guards is broken. One change to the code: a real win by a rider outside the field is counted
+  and shown instead of dropped by the join.
+- Checked, no change: with the two betas, the probability of the podium stays above that of the win
+  for a leader of the field on a grid of gaps (0 to 8) and field sizes (5, 20, 150).
+
+Not done here: the figures of Plackett-Luce are not yet reproduced by a versioned script and a make
+target for the tuning; the first run of the test season stopped with five examples of the value 2021
+in its message, which has to be confirmed from the terminal history of the run.
