@@ -60,7 +60,16 @@ same seasons, and with a uniform floor. Intervals are at 95% and resample whole 
 draws, seed 0). Lower is better for the log loss of the winner and the Brier score of the top 10.
 
 The criteria are read on the stages that have an earlier stage in the same race (their field is known
-before the start). The one-day races and first stages form a second group, given beside them.
+before the start). The one-day races and first stages form a second group, given beside them. Each
+criterion was written before the season it is read on:
+
+| Criterion | What it asks | Read on |
+| --- | --- | --- |
+| C1 | The Elo by terrain beats the reference on the log loss of the winner | 2019 |
+| C2 | The Elo by terrain beats the global Elo, otherwise the split by terrain is dropped | 2019 |
+| C3 | Plackett-Luce is below the reference on the log loss of the winner and the Brier score of the top 10, with an interval that excludes 0 | 2021, once |
+| C4 | The calibration slope of the top 10 is between 0.8 and 1.2 | 2021 |
+| C5 | A synthetic peloton gives back known strengths (Spearman 0.9 or more) and simulated frequencies within 1 point of the exact ones | before real data |
 
 ### Test season, 2021 (`reports/eval_2021.md`)
 
@@ -79,7 +88,9 @@ field.
   (-0.0090 to -0.0067).
 - C4 is met. The calibration slope of the top 10 is 1.03 (0.97 to 1.10), within 0.8 to 1.2.
 - Plackett-Luce minus the Elo by terrain, deciding nothing: log loss -0.0627 (-0.1073 to -0.0208),
-  Brier -0.0007 (-0.0010 to -0.0003).
+  Brier -0.0007 (-0.0010 to -0.0003). The Elo by terrain already holds most of the gain over the
+  reference: -0.3179 of the -0.3807 on the log loss (84%) and -0.0071 of the -0.0078 on the Brier
+  score (91%).
 
 ### Tuning season, 2019 (`reports/eval_2019.md`)
 
@@ -90,23 +101,32 @@ before the score. The Elo by terrain beat the global Elo and the reference (C1, 
 
 ## What the evidence does not cover
 
-1. One season, and a partial one. The test is 2021 alone. The file stops at 2021-09-21 for the last
-   edition; Paris-Roubaix, Il Lombardia and the Tour Down Under have no row, for a reason the audit did
-   not establish. The Tour of Norway has no date and is out. The results of 2021 were public before
-   the choices were fixed: what separates them is the guard and the order of the commits.
-2. Where the gain comes from. By class, from the table of the report, the log loss of Plackett-Luce
-   is below the reference for flat, mountain and individual time trial stages, and above it for hilly
-   stages, the largest class (69 stages: 3.9220 against 3.8082). Against the Elo by terrain, about
-   70% of the total gain is in 17 time trials. The interval that excludes 0 rests largely on them.
+1. One season, and a partial one. The test is 2021 alone. The file was extracted on 2021-10-08 and
+   its last edition ends on 2021-09-21, so the autumn is missing. Three races are named in the
+   audit as having no row, and they are not alike (dates from the English Wikipedia pages of the
+   races): Paris-Roubaix was run on 2021-10-03, before the extraction, and its absence is not
+   explained; Il Lombardia was run on 2021-10-09, after it; the Tour Down Under of 2021 was cancelled.
+   The Tour of Norway has no date and is out. The results of 2021 were public before the choices
+   were fixed: what separates them is the guard and the order of the commits.
+2. Where the gain comes from. Against the reference, summed over the 184 stages, the log loss of
+   Plackett-Luce is lower by 26.9 on flat, 24.0 on mountain and 27.0 on the 17 individual time
+   trials, and higher by 7.9 on the 69 hilly stages, the largest class (3.9220 against 3.8082 for the
+   reference and 3.6995 for the global Elo). Most of the gain over the reference is already in the
+   Elo by terrain (see above). What Plackett-Luce adds to it is concentrated: about 70% of that
+   difference is in the 17 time trials, and the interval that excludes 0 rests largely on them. In
+   the second tier (64 stages) it holds 0: -0.0610 (-0.1602 to +0.0373).
 3. One-day races are conditional on finishing. The field of a one-day race or of a first stage is
    the riders classified at the finish, which is known only after the start. For these 62 finishes,
    Plackett-Luce minus the reference is -0.1967 on the log loss, with an interval from -0.4741 to
-   +0.0971, and the slope is 0.93 (0.83 to 1.05). They show no calibration and no advantage, and the
-   classics, with a field known before the start, are not evaluated.
+   +0.0971, which holds 0, and -0.0035 on the Brier score (-0.0058 to -0.0012), which does not. The
+   slope is 0.93 (0.83 to 1.05), compatible with 1 and with 0.8. Because of the field, these figures
+   neither show nor refute the model on a field known before the start. The classics are not
+   evaluated, and they are what the product aims at.
 4. Favourites are over-estimated. Riders given 0.7 or more for the top 10 finish there 73.6% of the
    time for a mean of 0.810 on the 2021 stages with an earlier stage (144 riders), 69.5% for 0.819 in
-   the one-day group (59), and 71.1% for 0.824 on 2019 (166). The slope does not show it, since it
-   rests on the mass of low probabilities.
+   the one-day group (59), and 71.1% for 0.824 on 2019 (166). These shares have no interval. The
+   slope of 1.03 does not show the gap; a plausible reason is that it rests mostly on the mass of
+   low probabilities, which was not tested.
 5. Ratings by terrain are not shown to be right for one rider. C5 asks a synthetic peloton to give
    back known strengths (Spearman 0.9 or more). The setting that passed it (prior 0.5, deviation prior
    1, correlations 0.959 to 0.971) is not the setting retained on real races, which gives 0.708 to
@@ -126,8 +146,14 @@ before the score. The Elo by terrain beat the global Elo and the reference (C1, 
 
 Riders are independent: no team tactics, no breakaway, no fatigue, no withdrawal during a stage race.
 Ratings are those of the start and are not updated during the race, and each stage is drawn on its
-own. Probabilities of the podium and of the top 10 come from the top-10 beta, which C4 checked; the
-probability of winning and the stage wins come from the beta of the winner.
+own. The probability of winning and the stage wins use the beta of the winner; the probabilities of
+the podium and of the top 10 use the top-10 beta.
+
+C4 checked that beta on forecasts that update the ratings after each stage of a race. The simulator
+does not, so C4 does not cover its places, and its stage wins have not been compared with the real
+ones beyond showing both side by side. The field is the riders classified in the first stage, known
+only after the start: the first stage is conditional on finishing, and riders who withdraw later stay
+in the field of the following stages.
 
 ## How to reproduce
 

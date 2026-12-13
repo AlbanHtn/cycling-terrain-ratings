@@ -21,6 +21,14 @@ on the 184 stages that have an earlier stage in the same race:
 The difference with the reference is -0.38 on the log loss (95% interval -0.55 to -0.20) and -0.0078
 on the Brier score (-0.0090 to -0.0067). The calibration slope of the top 10 is 1.03 (0.97 to 1.10).
 
+That answer is for stages whose field is known before the start. For one-day races, which the
+question asks about, there is none yet: their field in the data is the riders who finished, and the
+62 such finishes of 2021 are given apart in `reports/eval_2021.md`.
+
+Most of the gain over the reference is already in the Elo by terrain, a simpler rating with the
+same split by terrain: -0.32 of the -0.38 on the log loss, and -0.0071 of the -0.0078 on the Brier score.
+Plackett-Luce adds -0.06 and -0.0007.
+
 ![The log loss of Plackett-Luce against the reference and the Elo by terrain, by terrain class, 2021](docs/figures/gain_by_class.png)
 
 The same model draws races: `simulate_race.py` replays a stage race many times from the ratings of
@@ -41,22 +49,30 @@ its start and sets the stage wins expected beside the ones that happened.
 
 ## Where it breaks
 
-- The test is one season, and a partial one: the file stops in September 2021, and Paris-Roubaix, Il
-  Lombardia and the Tour Down Under have no row. Its results were public before the choices were
-  fixed.
+- The test is one season, and a partial one: the file was extracted on 2021-10-08 and stops at
+  2021-09-21. Paris-Roubaix (2021-10-03) has no row, for a reason not established; Il Lombardia
+  (2021-10-09) came after the extraction; the Tour Down Under was cancelled. Its results were public
+  before the choices were fixed.
 - The gain is not spread over the terrain classes. In 2021 the log loss is below the reference's for
-  flat, mountain and time trial stages and above it for hilly stages, the largest class (69
-  stages). Against an Elo by terrain, about 70% of the gain is in 17 time trials.
+  flat, mountain and time trial stages, by about the same total on each, and above it for hilly
+  stages, the largest class (69 stages). What Plackett-Luce adds to the Elo by terrain is
+  concentrated: about 70% of it is in 17 time trials.
 - Favourites are over-estimated. Riders given 0.7 or more for the top 10 finish there 74% of the time
-  for a mean of 0.81 (144 riders in 2021), and 71% for 0.82 in 2019.
+  for a mean of 0.81 (144 riders in 2021), 70% for 0.82 among the one-day finishes of 2021, and 71%
+  for 0.82 in 2019. These shares have no interval, and why the calibration slope does not show the
+  gap was not tested.
 - One-day races are not evaluated as forecasts: their field is the riders who finished, which is
-  known only after the start.
+  known only after the start. On the 62 finishes of 2021 the log loss gain over the reference holds
+  0 and the Brier gain does not, so they neither show nor refute the model.
 - With the setting retained, a synthetic peloton gives back the strengths with a correlation of 0.71
   to 0.80, where 0.9 was asked. Nothing is claimed on one rider's strength on one terrain, and the
   uncertainty of the ratings is not checked.
 - Stage types are read from Wikipedia pages written after the races, and disqualifications are
   retroactive in the results file.
+- The reference is a points ranking, not an expert's or a market's forecast.
 - Riders are independent in the simulator: no team tactics, no breakaway, no fatigue, no withdrawal.
+  Its ratings do not update during a race, its field is the riders classified in the first stage, and
+  the check of the top-10 probabilities was made on forecasts that do update.
 
 ## Run it
 
@@ -129,6 +145,9 @@ tables, and stops if a setting, a fitted number or a terrain class is no longer 
 the terrain classes rests on, in `reports/terrain_checks.md`, and
 `uv run python -m cycling_ratings.announced_check` whether it holds with the types announced before
 the races, in `reports/announced_types.md`.
+
+`uv run python -m cycling_ratings.tuning_plackett_luce` chooses the setting of Plackett-Luce on the
+seasons 2012 to 2018.
 
 `uv run python -m cycling_ratings.simulate_race 2020-tour-de-france --draws 10000 --seed 0` replays a
 stage race of 2012 to 2020 from the ratings of its start: stage wins expected by rider and by team,
