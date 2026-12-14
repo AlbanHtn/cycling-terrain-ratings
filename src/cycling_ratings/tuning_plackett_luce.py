@@ -12,6 +12,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import dataclass
 from functools import partial
 from itertools import product
+from multiprocessing import get_context
 from pathlib import Path
 
 import numpy as np
@@ -137,10 +138,13 @@ ONE_THREAD = {
 def process_pool(workers: int | None = None, **options) -> ProcessPoolExecutor:
     """Processes that compute on one thread each, one fewer than the cores by default.
 
-    The limits are read when a process starts, so they are set before the pool is made.
+    The limits are read when a process starts, so they are set before the pool is made. The
+    processes are spawned: a fork, the default on Linux, can hang on the threads Polars holds.
     """
     os.environ.update(ONE_THREAD)
-    return ProcessPoolExecutor(workers or max(1, (os.cpu_count() or 2) - 1), **options)
+    return ProcessPoolExecutor(
+        workers or max(1, (os.cpu_count() or 2) - 1), mp_context=get_context("spawn"), **options
+    )
 
 
 def score_on_races(

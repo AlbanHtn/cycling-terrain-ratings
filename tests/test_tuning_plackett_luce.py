@@ -255,6 +255,18 @@ def test_each_process_of_a_pool_computes_on_one_thread():
     assert found == ["1"] * len(names)
 
 
+def test_a_pool_never_forks_a_process_whose_threads_are_running(monkeypatch):
+    options = {}
+    monkeypatch.setattr(
+        "cycling_ratings.tuning_plackett_luce.ProcessPoolExecutor",
+        lambda workers, **given: options.update(given),
+    )
+
+    process_pool(2)
+
+    assert options["mp_context"].get_start_method() == "spawn"
+
+
 def test_the_setting_recorded_from_real_races_reads_some_places_and_has_deviations():
     assert SETTING.places is not None
     assert SETTING.rho > 0
