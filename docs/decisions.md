@@ -2044,3 +2044,29 @@ test season held five examples of the value 2021 and nothing else.
 
 Not done here: the figures of Plackett-Luce are not yet reproduced by a versioned script and a make
 target for the tuning.
+
+## 2026-12-14: The app shows the finish of a race, not riders moving along a route
+
+The results file holds no position during a race, no split time and no profile of a route, and the
+model draws finishing orders without any time. A race played along a course would be invented. The
+file does hold the finish time or gap of each classified rider, which the staging tables do not keep
+yet.
+
+Decided, for the first version of the app:
+
+- Three pages: a race, a stage race replayed, reliability and method.
+- The race page has three views, each labelled for what it is: the forecast before the start; one
+  draw of the model, an order of finish with no time; the real finish, riders set at their official
+  gaps.
+- Left to a later version: the rider page, the rankings by terrain, the free scenario, removing a
+  rider and the display of the uncertainty.
+
+Rejected: riders moving along a course, a drawn profile, and gaps in seconds on a simulated draw.
+
+Seen on 2012 to 2019 with a throwaway script, on standings that only approximate the finishes of
+the staging tables: the times agree with the order among the first 20 in 96% of them, and 3.9% of
+riders carry a time that contradicts their rank. Both are measured again on the staging tables
+before anything is shown.
+
+Not decided here: a second reader of 2021, which the app needs to show the Tour de France of that
+season.
