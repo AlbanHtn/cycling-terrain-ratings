@@ -2070,3 +2070,19 @@ before anything is shown.
 
 Not decided here: a second reader of 2021, which the app needs to show the Tour de France of that
 season.
+
+## 2026-12-14: What the first version of the app holds
+
+Follows "The app shows the finish of a race, not riders moving along a route", and closes what
+that entry left open.
+
+- The race page shows the finish line in three views, labelled model, simulated and observed.
+  A second page replays a stage race. No rider moves along a course.
+- The rider page and the rankings by terrain go to a later version.
+- The Tour de France of 2021, and the second reader of 2021 it needs, go to a later version.
+  The app covers 2012 to 2020 and says why: the results of 2021 are read by
+  `scripts/evaluate_test.py` only. The report of that test is shown.
+- The first version is the published repository, the gaps at the finish, the tables of the app,
+  the race, stage race and reliability pages, the README and the close: about ten working
+  sessions, tagged v1.0 before 2027-01-31. If time runs short, a shorter version goes online
+  first: the gaps, the tables, a first race page with the observed finish, and the README.
