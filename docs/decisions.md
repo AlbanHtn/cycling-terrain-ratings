@@ -2086,3 +2086,39 @@ that entry left open.
   the race, stage race and reliability pages, the README and the close: about ten working
   sessions, tagged v1.0 before 2027-01-31. If time runs short, a shorter version goes online
   first: the gaps, the tables, a first race page with the observed finish, and the README.
+
+## 2026-12-14: How the gap of a rider is read
+
+Written after the approximate measure on 2012 to 2019 given in "The app shows the finish of a race"
+(96% of finishes agreeing with the order among their first 20, 3.9% of riders contradicting it) and
+before anything is measured on the finishes of the staging tables. The thresholds below were chosen
+with those two figures in mind.
+
+What `result` says:
+
+- It is a time or a gap behind the winner. A leading apostrophe and surrounding spaces are removed.
+- A time is `h:mm:ss` or `m:ss`, also written with `h`, `'` and `''`, or with dots, as the
+  restoration of rows already reads them. Decimals after the seconds are dropped. A fraction of a
+  day (`0.` and at least five digits) is turned into seconds and rounded.
+- A gap is `+` followed by one of these forms, or by a plain number of seconds (`+00`, `+99`).
+- Anything else is unread: empty, `NA`, `LAP`, a number without `+`, any other text.
+- The gap of a full time is that time minus the time of the winner. Without a time read for the
+  winner, full times give no gap; gaps written with `+` still do.
+
+Times that contradict the ranking:
+
+- A negative gap contradicts it.
+- Among the others, the riders kept are the largest set whose gaps never decrease in the order of
+  the ranking and, among sets of that size, the one with the greatest total of gaps: the defect seen
+  is the winner's time carried far down the order. There is only one such set. Every rider outside
+  it is marked as contradicting. No gap is corrected or interpolated.
+- Riders tied on a rank do not contradict each other.
+
+How good a finish is:
+
+- `usable`: every rider of ranks 1 to 10 has a gap, and at least 95% of its riders do.
+- `insufficient`: under 50% of its riders do.
+- `check`: everything else.
+
+Limit: the rule follows the majority. In a finish where the wrong times outnumber the right ones,
+the right ones are set aside. When that reaches the first ten riders, the finish is not `usable`.
