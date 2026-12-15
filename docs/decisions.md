@@ -2145,3 +2145,20 @@ Seasons 2010 to 2020, 362,465 results in 2,576 finishes; the table is in `report
   3,472 unread texts of the `insufficient` finishes; the effect on their quality was not measured.
   A bare number such as `0` can be a gap of 0 or an unmarked time, which the rules left unread on
   purpose.
+
+## 2026-12-15: A short public version goes online first
+
+Changes one point of "What the first version of the app holds": the shorter version was what would
+go online if time ran short. It is now the first step, whatever the time left.
+
+- Step one, online around 2027-01-11: the gaps at the finish, the tables of the app, a race page
+  with the observed finish, and the README with a link to the app and a short animated capture.
+- Step two, tagged v1.0 before 2027-01-31: the model and simulated views of the race page, the
+  stage race page, the reliability page and the close.
+- Until step one is online, work that does not serve it waits.
+- Until step two, the app shows the simulated finish nowhere, and says so.
+- A natural-language query mode, which would turn a question into parameters of the simulator, is
+  deferred to V2. The first version holds no code, no dependency and no key for it.
+
+Unchanged: the content of v1.0, the seasons covered (2012 to 2020) and the absence of 2021 results
+from the app.
