@@ -264,6 +264,27 @@ def test_the_report_gives_the_verdict_on_places_one_to_twenty(built):
     assert "| 3 | 1 | 0.0% |" in render(short)
 
 
+def test_the_report_counts_the_gaps_at_the_finish(built):
+    classic = standing("Ann ALPHA", "Classic B", ONE_DAY, riders=20)
+    classic[5]["result"] = "3:00:00"
+
+    report = render(built(*tour(), classic))
+
+    assert "## Gaps at the finish" in report
+    assert "| Status | Results | Share | Share without the restored rows |" in report
+    assert "| ok | 55 | 98.2% | 98.2% |" in report
+    assert "| contradicts_rank | 1 | 1.8% | 1.8% |" in report
+    assert "| unreadable | 0 | 0.0% | 0.0% |" in report
+    assert "| Season | Finishes | Usable | Check | Insufficient |" in report
+    assert "| 2015 | 4 | 3 | 1 | 0 |" in report
+    assert "ranks 1 to 20 has a gap: 0.0% (0 of 1)." in report
+    assert "Without the restored rows: 0.0% (0 of 1)." in report
+
+
+def test_the_report_gives_no_share_of_gaps_without_a_long_finish(built):
+    assert "ranks 1 to 20 has a gap: none (0 of 0)." in render(built(*tour()))
+
+
 def holed_tour():
     """The third place of the last stage is a row the file already holds."""
     first, second, third = tour()

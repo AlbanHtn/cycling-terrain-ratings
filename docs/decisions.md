@@ -2122,3 +2122,25 @@ How good a finish is:
 
 Limit: the rule follows the majority. In a finish where the wrong times outnumber the right ones,
 the right ones are set aside. When that reaches the first ten riders, the finish is not `usable`.
+
+## 2026-12-15: What the gaps read on the staging tables
+
+Measured with the rules of "How the gap of a rider is read", unchanged since they were written.
+Seasons 2010 to 2020, 362,465 results in 2,576 finishes; the table is in `reports/staging_qc.md`.
+
+- 96.1% of the results have a gap, 2.9% contradict the ranking, 1.0% are unread. The restored rows
+  change none of these shares at one decimal: 1,706 of the 1,712 are read, 5 contradict, 1 is
+  unread.
+- 2,399 finishes are `usable`, 79 `check`, 98 `insufficient`. All 98 are in 2017 to 2020 (38, 19, 20
+  and 21), none before.
+- Of the 2,573 finishes listing at least 20 riders, 95.1% (2,448) give a gap to every rider of ranks
+  1 to 20, against 96% in the approximate measure. This count is stricter than that one: an unread
+  text counts against a finish, not only a contradiction.
+- The `insufficient` finishes come from texts the rules do not read, not from contradictions. In
+  them: 1,278 times written with `"` as the mark of seconds (`5h55'28""`), 1,265 bare numbers (`0`,
+  `'00`), 600 times mixing marks (`3:31'54`), 237 other texts (for instance `+ 00:00:50`, a space
+  after the plus sign) and 92 `LAP`. Over all finishes, 1,324 bare numbers are unread.
+- Not changed: the rules and thresholds stand as written. Reading those forms would be a change
+  made after seeing these counts, to be decided and recorded as such. It would turn most of the 98
+  `insufficient` finishes into readable ones; a bare number such as `0` can be a gap of 0 or an
+  unmarked time, which the rules left unread on purpose.

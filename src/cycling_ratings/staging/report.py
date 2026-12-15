@@ -5,6 +5,13 @@ from difflib import SequenceMatcher
 
 import polars as pl
 
+from cycling_ratings.gaps import (
+    INSUFFICIENT_SHARE,
+    TOP_RANKS,
+    USABLE_SHARE,
+    add_gaps,
+    finish_quality,
+)
 from cycling_ratings.riders import folded_words, names_match
 from cycling_ratings.stages import ALIKE
 from cycling_ratings.staging.build import Staging
@@ -153,6 +160,72 @@ def _against_pages(staging: Staging) -> list:
     ]
 
 
+def _share(part: int, whole: int) -> str:
+    return f"{part / whole:.1%}" if whole else "none"
+
+
+def _read_to(read: pl.DataFrame) -> tuple[int, int]:
+    """Of the finishes listing at least TOP riders, how many give a gap to every rider of ranks 1
+    to TOP, and how many there are."""
+    long = (
+        read.group_by("finish_id")
+        .agg(
+            (pl.len() >= TOP).alias("long"),
+            (pl.col("gap_status") == "ok").filter(pl.col("rank") <= TOP).all().alias("read"),
+        )
+        .filter(pl.col("long"))
+    )
+    return long["read"].sum(), long.height
+
+
+def _gaps(staging: Staging) -> list[str]:
+    read = add_gaps(staging.results)
+    file_only = add_gaps(staging.results.filter(~pl.col("restored")))
+    counts = dict(read["gap_status"].value_counts().iter_rows())
+    kept = dict(file_only["gap_status"].value_counts().iter_rows())
+    statuses = [
+        [
+            status,
+            counts.get(status, 0),
+            _share(counts.get(status, 0), read.height),
+            _share(kept.get(status, 0), file_only.height),
+        ]
+        for status in ("ok", "contradicts_rank", "unreadable")
+    ]
+    seasons = staging.finishes.join(staging.races, on="edition_id").select("finish_id", "year")
+    names = ("usable", "check", "insufficient")
+    by_season = (
+        finish_quality(read)
+        .join(seasons, on="finish_id")
+        .group_by("year")
+        .agg(
+            pl.len().alias("finishes"),
+            *((pl.col("quality") == name).sum().alias(name) for name in names),
+        )
+        .sort("year")
+        .rows()
+    )
+    (good, long), (good_file, long_file) = _read_to(read), _read_to(file_only)
+    return [
+        "## Gaps at the finish",
+        "",
+        "The gap of each rider is read from `result` by the rules of `docs/decisions.md`, "
+        '"How the gap of a rider is read".',
+        "",
+        *_table(["Status", "Results", "Share", "Share without the restored rows"], statuses),
+        "",
+        f"Quality of the finishes: `usable` when each of the first {TOP_RANKS} riders and "
+        f"{USABLE_SHARE:.0%} of all have a gap, `insufficient` under {INSUFFICIENT_SHARE:.0%}, "
+        "`check` otherwise.",
+        "",
+        *_table(["Season", "Finishes", "Usable", "Check", "Insufficient"], by_season),
+        "",
+        f"Finishes listing at least {TOP} riders in which every rider of ranks 1 to {TOP} has a "
+        f"gap: {_share(good, long)} ({good} of {long}). Without the restored rows: "
+        f"{_share(good_file, long_file)} ({good_file} of {long_file}).",
+    ]
+
+
 def render(staging: Staging) -> str:
     left_out = staging.excluded.group_by("reason").agg(pl.col("count").sum()).sort("reason").rows()
     homonyms = staging.riders.filter(pl.col("rider_id").str.contains(r"-\d{4}$")).height
@@ -230,6 +303,8 @@ def render(staging: Staging) -> str:
         "read:",
         "",
         *_table(["Count", ""], _against_pages(staging)),
+        "",
+        *_gaps(staging),
         "",
         "## Riders",
         "",
