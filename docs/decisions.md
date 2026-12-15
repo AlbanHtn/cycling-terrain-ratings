@@ -2208,3 +2208,20 @@ What the trial showed, to be checked again on the staging tables once written:
 
 Limit: the rule follows the majority. In the 4 finishes where 56% to 70% of the times are under the
 winner's, the times above it are read as full times; whether they are was not checked.
+
+## 2026-12-15: What the gaps read on the staging tables, with the added forms
+
+Follows "Gaps written without a plus sign, and four more forms of text", measured again on the
+staging tables of 2010 to 2020 (`reports/staging_qc.md`). The trial in memory is confirmed to the
+unit: 2,477 `usable`, 89 `check`, 10 `insufficient`.
+
+- 99.1% of the results have a gap (96.1% before), 0.5% contradict the ranking (2.9%), 0.4% are
+  unread (1.0%). Restored rows change none of these shares at one decimal.
+- The 10 `insufficient` finishes are 9 in 2017 and 1 in 2018, as in the trial.
+- Finishes listing at least 20 riders in which ranks 1 to 20 all have a gap: 98.2% (2,526 of 2,573),
+  against 95.1% before and 96% in the approximate measure.
+- The terrain classes and the frozen inputs are unchanged: `check_inputs` passes on the rebuilt
+  tables. No file under the fingerprint of `frozen.py` was touched.
+- The quality of a finish says how many riders have a gap, not that the gap is right. The 1,907
+  riders who still contradict the ranking are listed as such, with no gap, and left for the app to
+  show apart.
