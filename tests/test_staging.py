@@ -207,6 +207,13 @@ def test_a_rider_listed_twice_in_a_finish_is_left_out_of_it(built):
     assert staging.riders.height == 10
 
 
+def test_results_keep_the_time_the_file_writes(built):
+    staging = built(standing("Ann ALPHA", "Classic B", ONE_DAY, time="4:00:00"))
+
+    assert staging.results["result"].unique().to_list() == ["4:00:00"]
+    validate(staging)
+
+
 def test_sound_tables_pass_the_checks(built):
     validate(built(*tour(), standing("Ann ALPHA", "Classic B", ONE_DAY)))
 
@@ -272,8 +279,8 @@ def test_a_missing_row_is_restored_and_marked(built):
     staging = built(*holed_tour())
 
     restored = staging.results.filter(pl.col("restored"))
-    assert restored.select("finish_id", "rider_id", "rank").rows() == [
-        ("2015-tour-a-03", "delta-dina-fra", 3)
+    assert restored.select("finish_id", "rider_id", "rank", "result").rows() == [
+        ("2015-tour-a-03", "delta-dina-fra", 3, "+00")
     ]
     assert staging.finishes.filter(pl.col("finish_id") == "2015-tour-a-03")["riders"].item() == 12
     validate(staging)

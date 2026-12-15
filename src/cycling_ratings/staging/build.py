@@ -269,6 +269,7 @@ def build(
         "rank",
         "restored",
         pl.col("team").replace_strict(teams, default=None, return_dtype=pl.String),
+        "result",
     ).sort("finish_id", "rank", "rider_id")
     counts = dict(results.group_by("finish_id").len().iter_rows())
     return Staging(
