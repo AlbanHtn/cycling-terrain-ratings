@@ -2161,3 +2161,50 @@ go online if time ran short. It is now the first step, whatever the time left.
 
 Unchanged: the content of v1.0, the seasons covered (2012 to 2020) and the absence of 2021 results
 from the app.
+
+## 2026-12-15: Gaps written without a plus sign, and four more forms of text
+
+Corrects "What the gaps read on the staging tables" and changes the rules of "How the gap of a rider
+is read" after the counts of that entry were seen. Both changes are made for that reason, and
+decided by Alban on 2026-12-15.
+
+What the earlier entry got wrong: it said the 98 `insufficient` finishes come from texts the rules do
+not read, "not from contradictions". Of the 98, 71 have more than half of their riders marked as
+contradicting the ranking, 26 have more than half unread and 1 has neither. In the 71 the gap of each
+rider is written without a `+` (the winner at `6:31:40`, the next riders at `0:00:10`), so it was read
+as a full time under the winner's and set aside.
+
+Tried in memory on the staging tables of 2010 to 2020 before any change to the code, nothing written:
+
+| Reading | `usable` | `check` | `insufficient` |
+| --- | --- | --- | --- |
+| The rules as written | 2,399 | 79 | 98 |
+| The four forms below only | 2,416 | 79 | 81 |
+| The four forms and the gaps without a plus | 2,477 | 89 | 10 |
+
+No finish that is `usable` under the rules as written changes quality. Of the 98, 77 become `usable`
+and 11 `check`. One `check` finish becomes `usable`.
+
+The rules added:
+
+- Four more forms of text are read: `"` as the mark of seconds (`5h55'28""`, `22'25""`); minutes and
+  seconds after a colon (`3:31'54`, read as hours, minutes and seconds); a space after the plus sign
+  (`+ 00:00:50`); a fraction of a day in scientific notation (`8.0185185185185193E-2`).
+- Gaps without a plus: in a finish whose winner has a time, if more than half of the full times read
+  after the winner are under the winner's, each of those times is a gap, not a full time. A time under
+  the winner's cannot be a time of arrival. The other times of that finish are left as they are.
+- Still unread: bare numbers (`0`, `'00`, `15`), `LAP`, `NA`. A bare number can be a gap of 0 or an
+  unmarked time, which is why the rules leave it.
+- The thresholds of quality are not changed.
+
+What the trial showed, to be checked again on the staging tables once written:
+
+- 84 finishes have some full time under the winner's. In 77 of them it holds for more than 95% of the
+  times read, in 4 for 56% to 70%, in 2 for 25% and 34%, in 1 for under 5%. The rule converts the 81
+  above one half and leaves the other 3.
+- In the 81 finishes, 58 of 10,287 riders still contradict the ranking after the conversion.
+- 10 finishes stay `insufficient`: 9 with bare numbers behind a winner's time, and the Grand Prix of
+  Argovie 2018, written entirely as `LAP`.
+
+Limit: the rule follows the majority. In the 4 finishes where 56% to 70% of the times are under the
+winner's, the times above it are read as full times; whether they are was not checked.
