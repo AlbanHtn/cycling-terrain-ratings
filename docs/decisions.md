@@ -2141,6 +2141,7 @@ Seasons 2010 to 2020, 362,465 results in 2,576 finishes; the table is in `report
   `'00`), 600 times mixing marks (`3:31'54`), 237 other texts (for instance `+ 00:00:50`, a space
   after the plus sign) and 92 `LAP`. Over all finishes, 1,324 bare numbers are unread.
 - Not changed: the rules and thresholds stand as written. Reading those forms would be a change
-  made after seeing these counts, to be decided and recorded as such. It would turn most of the 98
-  `insufficient` finishes into readable ones; a bare number such as `0` can be a gap of 0 or an
-  unmarked time, which the rules left unread on purpose.
+  made after seeing these counts, to be decided and recorded as such. Those forms are 3,380 of the
+  3,472 unread texts of the `insufficient` finishes; the effect on their quality was not measured.
+  A bare number such as `0` can be a gap of 0 or an unmarked time, which the rules left unread on
+  purpose.
