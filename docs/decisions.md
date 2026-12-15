@@ -2152,11 +2152,10 @@ Changes one point of "What the first version of the app holds": the shorter vers
 go online if time ran short. It is now the first step, whatever the time left.
 
 - Step one, online around 2027-01-11: the gaps at the finish, the tables of the app, a race page
-  with the observed finish, and the README with a link to the app and a short animated capture.
+  with a table of forecast against result and the observed finish, and the README with a link to the app and a short animated capture.
 - Step two, tagged v1.0 before 2027-01-31: the model and simulated views of the race page, the
   stage race page, the reliability page and the close.
 - Until step one is online, work that does not serve it waits.
-- Until step two, the app shows the simulated finish nowhere, and says so.
 - A natural-language query mode, which would turn a question into parameters of the simulator, is
   deferred to V2. The first version holds no code, no dependency and no key for it.
 
