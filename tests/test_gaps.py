@@ -23,6 +23,13 @@ from cycling_ratings.gaps import add_gaps, finish_quality, parse_result
         ("+2:14.35", ("gap", 134)),
         ("+1'02''", ("gap", 62)),
         ("'+02:49", ("gap", 169)),
+        ('5h55\'28""', ("time", 21328)),
+        ('22\'25""', ("time", 1345)),
+        ("3:31'54", ("time", 12714)),
+        ("+ 00:00:50", ("gap", 50)),
+        ("+ 00:00", ("gap", 0)),
+        ("8.0185185185185193E-2", ("time", 6928)),
+        ("5.347222222222222E-2", ("time", 4620)),
     ],
 )
 def test_reads_times_and_gaps(text, expected):
@@ -30,7 +37,25 @@ def test_reads_times_and_gaps(text, expected):
 
 
 @pytest.mark.parametrize(
-    "text", [None, "", "NA", "LAP", "9", "999", "s.t.", "+", "+s.t.", "1:2", "4:00:00 LAP"]
+    "text",
+    [
+        None,
+        "",
+        "NA",
+        "LAP",
+        "9",
+        "999",
+        "s.t.",
+        "+",
+        "+s.t.",
+        "1:2",
+        "4:00:00 LAP",
+        "0",
+        "'00",
+        "+ ",
+        "1.5E-2",
+        "2.0185185185185193E-2 s",
+    ],
 )
 def test_leaves_other_texts_unread(text):
     assert parse_result(text) is None
@@ -71,9 +96,9 @@ def test_counts_full_times_from_the_winner():
 
 
 def test_flags_a_time_under_the_winner():
-    results = finish("4:00:00", "3:59:00")
-    assert gaps(results) == [0, None]
-    assert statuses(results) == ["ok", "contradicts_rank"]
+    results = finish("4:00:00", "4:00:10", "3:59:00", "4:00:20")
+    assert gaps(results) == [0, 10, None, 20]
+    assert statuses(results) == ["ok", "ok", "contradicts_rank", "ok"]
 
 
 def test_keeps_gaps_without_a_winner_time():
@@ -86,6 +111,50 @@ def test_needs_the_winner_time_for_full_times():
     results = finish("NA", "4:00:05")
     assert gaps(results) == [None, None]
     assert statuses(results) == ["unreadable", "unreadable"]
+
+
+def test_reads_gaps_written_without_a_plus_as_gaps():
+    results = finish("6:31:40", "0:00:00", "0:00:10", "0:01:11")
+    assert gaps(results) == [0, 0, 10, 71]
+    assert statuses(results) == ["ok"] * 4
+
+
+def test_keeps_full_times_when_most_of_them_are_over_the_winner():
+    results = finish("4:00:00", "4:00:10", "3:59:00", "4:01:00")
+    assert gaps(results) == [0, 10, None, 60]
+    assert statuses(results)[2] == "contradicts_rank"
+
+
+def test_does_not_turn_times_into_gaps_on_exactly_half():
+    results = finish("4:00:00", "0:00:10", "4:00:20")
+    assert gaps(results) == [0, None, 20]
+
+
+def test_turns_only_the_times_under_the_winner_into_gaps():
+    results = finish("4:00:00", "0:00:05", "0:00:10", "4:00:30")
+    assert gaps(results) == [0, 5, 10, 30]
+
+
+def test_does_not_turn_times_into_gaps_without_a_winner_time():
+    results = finish("NA", "0:00:10", "0:00:20")
+    assert gaps(results) == [None, None, None]
+    assert statuses(results) == ["unreadable", "unreadable", "unreadable"]
+
+
+def test_leaves_bare_numbers_unread_behind_a_winner_time():
+    results = finish("4:30:01", "0", "0", "0")
+    assert gaps(results) == [0, None, None, None]
+    assert statuses(results) == ["ok", "unreadable", "unreadable", "unreadable"]
+
+
+def test_a_gap_without_a_plus_is_decided_finish_by_finish():
+    results = pl.concat(
+        [
+            finish("6:31:40", "0:00:00", "0:00:10", finish_id="a"),
+            finish("3:00:00", "3:00:10", "3:00:20", finish_id="b"),
+        ]
+    )
+    assert gaps(results) == [0, 0, 10, 0, 10, 20]
 
 
 def test_ties_do_not_contradict_each_other():

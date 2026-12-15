@@ -9,8 +9,10 @@ from itertools import groupby
 import polars as pl
 
 _DAY_FRACTION = re.compile(r"0\.\d{5,}")
+_SCIENTIFIC_DAY_FRACTION = re.compile(r"\d\.\d{5,}E-\d{1,2}")
 _CLOCK = re.compile(
-    r"(?:(\d{1,2}(?::\d{2}){1,2}|\d{1,2}h\d{2}'\d{2}(?:'')?|\d{1,2}'\d{2}(?:'')?)(?:[.,]\d+)?"
+    r"(?:(\d{1,2}(?::\d{2}){1,2}|\d{1,2}:\d{2}'\d{2}|\d{1,2}h\d{2}'\d{2}(?:''|\"\"?)?"
+    r"|\d{1,2}'\d{2}(?:''|\"\"?)?)(?:[.,]\d+)?"
     r"|(\d{1,2}(?:\.\d{2}){1,2}))"
 )
 _PLAIN_SECONDS = re.compile(r"\d+")
@@ -35,10 +37,10 @@ def parse_result(text: str | None) -> tuple[str, int] | None:
     """`("gap", seconds)` or `("time", seconds)`, or None for a text that is neither."""
     text = (text or "").strip().lstrip("'").strip()
     if text.startswith("+"):
-        written = text[1:]
+        written = text[1:].strip()
         seconds = int(written) if _PLAIN_SECONDS.fullmatch(written) else _seconds(written)
         return None if seconds is None else ("gap", seconds)
-    if _DAY_FRACTION.fullmatch(text):
+    if _DAY_FRACTION.fullmatch(text) or _SCIENTIFIC_DAY_FRACTION.fullmatch(text):
         return "time", round(float(text) * 86400)
     seconds = _seconds(text)
     return None if seconds is None else ("time", seconds)
@@ -66,6 +68,19 @@ def _kept(gaps: list[int]) -> set[int]:
     return kept
 
 
+def _times_under_the_winner(
+    rows: list[int], read: list[tuple[str, int] | None], ranks: list[int], winner: int | None
+) -> set[int]:
+    """The rows whose full time is really a gap: those under the winner's time, when they are more
+    than half of the full times read after the winner. A time under the winner's is not a time of
+    arrival."""
+    if winner is None:
+        return set()
+    others = [row for row in rows if ranks[row] > 1 and read[row] and read[row][0] == "time"]
+    under = {row for row in others if read[row][1] < winner}
+    return under if 2 * len(under) > len(others) else set()
+
+
 def add_gaps(results: pl.DataFrame) -> pl.DataFrame:
     """`results` with `gap_seconds` and `gap_status`, finish by finish in the order of the ranks.
     Needs the columns `finish_id`, `rider_id`, `rank` and `result`."""
@@ -78,12 +93,13 @@ def add_gaps(results: pl.DataFrame) -> pl.DataFrame:
         rows = list(group)
         first = [read[row] for row in rows if ranks[row] == 1 and read[row]]
         winner = min((seconds for kind, seconds in first if kind == "time"), default=None)
+        under = _times_under_the_winner(rows, read, ranks, winner)
         behind = {}
         for row in rows:
             if read[row] is None:
                 continue
             kind, seconds = read[row]
-            if kind == "gap":
+            if kind == "gap" or row in under:
                 behind[row] = seconds
             elif winner is not None:
                 behind[row] = seconds - winner
