@@ -1,0 +1,136 @@
+/* one hue for the forecast rank, stepped again for a dark background */
+.finish-line {
+  --top3: #0f4a96;
+  --top10: #257de0;
+  --other: #84b9f3;
+  --out: #8a8f98;
+  color: var(--st-text-color);
+  font-family: var(--st-font);
+  font-size: 0.875rem;
+}
+
+.finish-line[data-mode="dark"] {
+  --top3: #b6d5f8;
+  --top10: #519ced;
+  --other: #1b64be;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.play {
+  min-width: 4.5rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--st-border-color);
+  border-radius: var(--st-button-radius);
+  background: var(--st-background-color);
+  color: var(--st-text-color);
+  font: inherit;
+  cursor: pointer;
+}
+
+.clock {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--st-primary-color);
+}
+
+.time {
+  min-width: 4.5rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.road {
+  position: relative;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  touch-action: pan-y;
+}
+
+svg text {
+  fill: currentColor;
+  font-size: 11px;
+}
+
+.surface {
+  fill: var(--st-secondary-background-color);
+}
+
+.axis,
+.group-tick {
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.45;
+}
+
+.line {
+  stroke: currentColor;
+  stroke-width: 3;
+}
+
+.cursor {
+  stroke: var(--st-primary-color);
+  stroke-width: 2;
+}
+
+.dot.top3 { fill: var(--top3); }
+.dot.top10 { fill: var(--top10); }
+.dot.other { fill: var(--other); }
+.dot.out { fill: none; stroke: var(--out); stroke-width: 1.5; }
+.dot.restored { stroke: currentColor; stroke-width: 1; stroke-dasharray: 2 1.5; }
+.dot.winner { stroke: currentColor; stroke-width: 1.5; stroke-dasharray: none; }
+.dot.coming { opacity: 0.18; }
+.dot.pointed { stroke: var(--st-primary-color); stroke-width: 2.5; stroke-dasharray: none; }
+
+.tip {
+  position: absolute;
+  z-index: 1;
+  max-width: 16rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--st-border-color);
+  border-radius: var(--st-base-radius);
+  background: var(--st-background-color);
+  white-space: pre-line;
+  pointer-events: none;
+}
+
+.tip[hidden] {
+  display: none;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.key {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.key.top3 { background: var(--top3); }
+.key.top10 { background: var(--top10); }
+.key.other { background: var(--other); }
+.key.out { border: 1.5px solid var(--out); }
+.key.winner { border: 1.5px solid currentColor; border-radius: 0; transform: rotate(45deg); }
+.key.restored { border: 1px dashed currentColor; }

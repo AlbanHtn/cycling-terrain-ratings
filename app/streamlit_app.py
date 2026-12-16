@@ -8,8 +8,10 @@ import polars as pl
 import streamlit as st
 
 APP = Path(__file__).resolve().parent
-# the host is not known to install the project itself
-sys.path.insert(0, str(APP.parent / "src"))
+# the host is not known to install the project itself, nor every process to know this folder
+sys.path[:0] = [str(APP.parent / "src"), str(APP)]
+
+from finish_line_component import finish_line  # noqa: E402
 
 from cycling_ratings.course import (  # noqa: E402
     finish_label,
@@ -19,6 +21,7 @@ from cycling_ratings.course import (  # noqa: E402
     start_view,
     winner_summary,
 )
+from cycling_ratings.finish_line import apart, contradiction_share, road  # noqa: E402
 
 # the first mountain stage of the 2019 Tour that was announced as one before its start, in a
 # season on which no setting was chosen
@@ -93,6 +96,22 @@ result = result_view(riders, finish_id)
 st.info("\n".join(f"- {said}" for said in notices(finish, result["place"].to_list())))
 st.markdown(f"**{winner_summary(riders, finish_id, finish['group'])}**")
 
+st.subheader("Finish line (observed)")
+if finish["gaps"] == "insufficient":
+    st.markdown("No road is drawn: most gaps of this finish are not available.")
+else:
+    finish_line(road(riders, finish_id), key="road")
+    st.caption(
+        "Distance on this road is time behind the winner, not metres. Riders of the same time "
+        "are one group. Past two minutes, where the axis is broken, the scale is tighter. "
+        "Colour is the rank the forecast gave the rider."
+    )
+    aside = apart(riders, finish_id)
+    if aside.height:
+        who = "rider of this finish is" if aside.height == 1 else "riders of this finish are"
+        st.markdown(f"{aside.height} {who} listed apart, with no usable gap:")
+        st.table(aside, hide_index=True)
+
 before, after = st.tabs(["Forecast (model)", "Forecast and result (model, observed)"])
 with before:
     table(start_view(riders, finish_id), "Chances the model gave each rider of the field")
@@ -113,6 +132,8 @@ st.markdown(
 st.subheader("Limits")
 st.markdown(
     "- Gaps are official times, not positions on the road.\n"
+    f"- {contradiction_share(riders):.1%} of the times contradict the ranking: those riders "
+    "are not placed on the road.\n"
     "- Favourites are over-estimated: riders given 0.7 or more for the top 10 finish there less "
     "often than said.\n"
     "- On hilly stages of 2021, the chance given to the winner was no better than a points "

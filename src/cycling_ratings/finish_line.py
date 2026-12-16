@@ -89,6 +89,11 @@ def road(riders: pl.DataFrame, finish_id: str) -> dict:
     return {"knots": knots, "ticks": ticks, "groups": groups}
 
 
+def contradiction_share(riders: pl.DataFrame) -> float:
+    """The share of the read times of classified riders that contradict the ranking."""
+    return (riders["gap_status"].drop_nulls() == "contradicts_rank").mean()
+
+
 def apart(riders: pl.DataFrame, finish_id: str) -> pl.DataFrame:
     """The classified riders who cannot be drawn, with the reason."""
     rows = _classified(riders, finish_id).filter(pl.col("gap_status") != "ok")

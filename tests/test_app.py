@@ -1,10 +1,15 @@
 """The race page, run on the published tables."""
 
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import polars as pl
 from streamlit.testing.v1 import AppTest
+
+from cycling_ratings.course import load
+from cycling_ratings.finish_line import road
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "app/streamlit_app.py"
@@ -82,3 +87,66 @@ def test_the_page_credits_both_sources_and_says_why_2021_is_absent():
 
     for expected in ("CC BY 4.0", "CC BY-SA 4.0", "10.17632/mkzht8948x", "eval_2021.md"):
         assert expected in text
+
+
+def chosen(season, race, finish_id):
+    # chosen before the first run: after a season change the harness keeps the old finish
+    app = AppTest.from_file(str(PAGE), default_timeout=60)
+    app.session_state["season"] = season
+    app.session_state["race"] = race
+    app.session_state["finish"] = finish_id
+    app.run()
+    assert app.selectbox(key="finish").value == finish_id
+    return app
+
+
+def markdown(app):
+    return " ".join(element.value for element in app.markdown)
+
+
+def test_the_road_is_given_the_finish_line_of_the_chosen_finish():
+    app = chosen(2019, "Tour de France", "2019-tour-de-france-12")
+
+    (component,) = app.get("bidi_component")
+    _, riders = load(ROOT / "app/data")
+
+    assert not app.exception
+    assert json.loads(component.proto.json) == road(riders, "2019-tour-de-france-12")
+
+
+def test_the_riders_apart_are_listed_under_the_road():
+    app = chosen(2019, "Tour de France", "2019-tour-de-france-01")
+
+    assert "6 riders of this finish are listed apart" in markdown(app)
+    (table,) = app.table
+    assert table.value.columns.tolist() == ["place", "rider", "team", "why"]
+    assert len(table.value) == 6
+
+
+def test_a_finish_with_too_few_gaps_draws_no_road_and_says_so():
+    app = chosen(2017, "Santos Tour Down Under", "2017-santos-tour-down-under-04")
+
+    assert not app.exception
+    assert not app.get("bidi_component")
+    assert "No road is drawn" in markdown(app)
+
+
+def test_the_page_gives_the_share_of_times_that_contradict_the_ranking():
+    _, riders = load(ROOT / "app/data")
+    statuses = riders["gap_status"].drop_nulls()
+    share = (statuses == "contradicts_rank").mean()
+
+    assert f"{share:.1%} of the times contradict the ranking" in markdown(page())
+
+
+def test_the_page_runs_in_a_process_that_does_not_have_its_folder_on_the_path(tmp_path):
+    # a process started by a pool after a page test runs the page again, without the server
+    run = subprocess.run(
+        [sys.executable, "-c", f"import runpy; runpy.run_path({str(PAGE)!r})"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+
+    assert run.returncode == 0, run.stderr[-2000:]
