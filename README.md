@@ -8,6 +8,10 @@ stage types from [Wikipedia](https://en.wikipedia.org) (CC BY-SA 4.0). Nothing i
 
 ## The answer, so far
 
+**[Try the app](https://cycling-terrain-ratings.streamlit.app/)**: what the model gave each rider for a
+race of 2012 to 2020, and what happened. It is hosted on a free plan and sleeps after 12 hours without
+a visit; the button on the page wakes it.
+
 A Plackett-Luce rating, one per rider plus a deviation for each of five terrain classes, forecasts
 stages better than a points ranking over the last 12 months. On the 2021 season, which was scored once,
 on the 184 stages that have an earlier stage in the same race:
