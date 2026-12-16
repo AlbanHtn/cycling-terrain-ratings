@@ -2344,3 +2344,23 @@ What the app has to say, which the tables alone do not:
 Rebuilt with the three corrections: the two runs give the same files to the byte, the figures of
 2019 are those of "The tables of the app, once built", no rider of a field has another team than
 before the start, and the files weigh 3.49 MB in all.
+
+## 2026-12-16: What the first race page shows
+
+`app/streamlit_app.py` reads `app/data/` and nothing else; what it shows is prepared by the pure
+functions of `course.py`, which are tested on their own.
+
+- Two tabs: the forecast, then the forecast beside the result. The first lists the riders of the
+  field only, without place or gap, so that nothing of the result is in it. A single table was the
+  other choice; a rider outside the field would then have stood in the view of what was known before
+  the start.
+- The page opens on `2019-tour-de-france-05`, the first mountain stage of the 2019 Tour: a season on
+  which no setting was chosen, a race and a terrain named in advance. The forecast of that stage was
+  not looked at when it was picked.
+- One sentence says where the forecast had the winner, ahead of the tables.
+- 2019 is not presented as a neutral test: it decided that Plackett-Luce was kept over the Elo by
+  terrain.
+- The page says when a finish has a place that no rider of the file holds. 754 of the 2,181 finishes
+  have one, 178 of them among the first ten. Added after the page was first read on screen.
+- The page puts `src/` on the path itself. The documentation of the host does not say whether it
+  installs the project, and finding out by a failed deployment was not worth two lines.

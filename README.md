@@ -92,6 +92,7 @@ make marts
 make ratings
 make eval
 make figure
+make app
 ```
 
 `make data` downloads the results file (727 MB) into `data/raw/uci/` and checks its SHA-256. It goes
@@ -135,7 +136,7 @@ before the start: a sample of 2015 to 2019 (`reports/stage_type_revisions.md`), 
 on the seasons 2010 to 2018. The measure is first run on a synthetic peloton, and stops there if it
 does not behave as expected.
 
-`make marts` writes the tables the app will read into `app/data/`, under the licences given in
+`make marts` writes the tables the app reads into `app/data/`, under the licences given in
 [`app/data/LICENSE.md`](app/data/LICENSE.md): the dated finishes of 2012 to 2020, and for each rider the
 forecast of Plackett-Luce as frozen, the real place and the gap. The forecasts of 2012 to 2018 are
 in sample, and each finish says its split. The field of a one-day race or first stage is the riders
@@ -165,6 +166,9 @@ stage race of 2012 to 2020 from the ratings of its start: stage wins expected by
 the chance of at least one win, and the real wins beside them. `make figure` draws the figure above
 from `reports/eval_2021.md`.
 
+`make app` serves the race page from `app/data/` alone: for a finish of 2012 to 2020, what the model
+gave each rider and what happened. It needs neither the results file nor the staging tables.
+
 ## Notes
 
 - Attribution: UCI race results, Jesse Korf, [doi:10.17632/mkzht8948x](https://doi.org/10.17632/mkzht8948x),
@@ -172,4 +176,3 @@ from `reports/eval_2021.md`.
   in `terrain/` is published under the same licence, in its own folder, and so is
   `app/data/wikipedia.parquet`.
 - The model is described, with its limits, in `model_card.md`.
-- The Streamlit app is not built yet.
