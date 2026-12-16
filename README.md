@@ -9,7 +9,7 @@ stage types from [Wikipedia](https://en.wikipedia.org) (CC BY-SA 4.0). Nothing i
 ## The answer, so far
 
 A Plackett-Luce rating, one per rider plus a deviation for each of five terrain classes, forecasts
-stages better than a points ranking over the last 12 months. On the 2021 season, which was read once,
+stages better than a points ranking over the last 12 months. On the 2021 season, which was scored once,
 on the 184 stages that have an earlier stage in the same race:
 
 | | Log loss of the winner | Brier score, top 10 |
@@ -104,7 +104,7 @@ Without an account, download `results_2021_10_08.csv` in a browser from
 [Mendeley Data](https://doi.org/10.17632/mkzht8948x.2), put it in `data/raw/uci/` and run
 `make data`: the file is only checked, against the checksum Mendeley publishes.
 
-The file holds the 2021 results, read once by `scripts/evaluate_test.py`, whose report is
+The file holds the 2021 results, scored once by `scripts/evaluate_test.py`, whose report is
 `reports/eval_2021.md`; it cannot be run a second time.
 
 `make data` then reads the Wikipedia pages of the races of 2010 to 2020 through the MediaWiki API,
@@ -139,8 +139,8 @@ does not behave as expected.
 `make marts` writes the tables the app reads into `app/data/`, under the licences given in
 [`app/data/LICENSE.md`](app/data/LICENSE.md): the dated finishes of 2012 to 2020, and for each rider the
 forecast of Plackett-Luce as frozen, the real place and the gap. The forecasts of 2012 to 2018 are
-in sample, and each finish says its split. The field of a one-day race or first stage is the riders
-who finished, so its forecast is conditional on finishing. It needs the staging tables and takes
+in sample, and each finish says its split. The field of a one-day race, or of a stage with no earlier stage in the
+file, is the riders who finished, so its forecast is conditional on finishing. It needs the staging tables and takes
 several minutes.
 
 `make ratings` chooses the settings of a multi-rider Elo, first on a synthetic peloton whose

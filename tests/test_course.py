@@ -82,8 +82,22 @@ def test_the_result_view_keeps_every_rider_and_marks_those_apart():
     ]
 
 
-def test_an_unread_gap_is_said_not_read():
-    assert gap_text(5, None, "unreadable") == "not read"
+def test_a_gap_that_is_not_kept_is_said_not_given():
+    assert gap_text(5, None, "unreadable") == "not given"
+
+
+def test_a_row_put_back_outside_the_field_carries_both_notes():
+    riders = RIDERS.with_columns(restored=pl.Series([False, None, True, False, True]))
+
+    assert result_view(riders, "f")["note"].to_list()[3] == (
+        "not in the forecast field, row put back"
+    )
+
+
+def test_a_conditional_finish_is_not_called_a_first_stage():
+    finish = {"split": "dev", "group": "conditional", "gaps": "usable", "terrain": "flat"}
+
+    assert "a stage with no earlier stage in the file" in notices(finish)[1]
 
 
 @pytest.mark.parametrize(

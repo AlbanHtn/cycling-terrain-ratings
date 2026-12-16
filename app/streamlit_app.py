@@ -20,8 +20,9 @@ from cycling_ratings.course import (  # noqa: E402
     winner_summary,
 )
 
-# the first mountain stage of the 2019 Tour: a season not used to set the model
-DEFAULT_FINISH = "2019-tour-de-france-05"
+# the first mountain stage of the 2019 Tour that was announced as one before its start, in a
+# season on which no setting was chosen
+DEFAULT_FINISH = "2019-tour-de-france-11"
 REPOSITORY = "https://github.com/AlbanHtn/cycling-terrain-ratings"
 COLUMNS = {
     "place": st.column_config.NumberColumn("Place"),
@@ -29,8 +30,8 @@ COLUMNS = {
     "team": "Team",
     "gap": st.column_config.TextColumn("Gap", width="medium"),
     "forecast_rank": st.column_config.NumberColumn("Forecast rank"),
-    "p_win": st.column_config.NumberColumn("Win", format="percent"),
-    "p_top10": st.column_config.NumberColumn("Top 10", format="percent"),
+    "p_win": st.column_config.NumberColumn("Win", format="%.3g%%"),
+    "p_top10": st.column_config.NumberColumn("Top 10", format="%.3g%%"),
     "median_place": st.column_config.NumberColumn("Median place"),
     "note": "Note",
 }
@@ -46,6 +47,8 @@ def day(value: date) -> str:
 
 
 def table(view: pl.DataFrame, alt: str) -> None:
+    # in percent with three significant figures, so that no chance reads as zero
+    view = view.with_columns(pl.col("p_win", "p_top10") * 100)
     st.dataframe(view, column_config=COLUMNS, hide_index=True, placeholder="-", alt=alt)
 
 
@@ -54,7 +57,7 @@ finishes, riders = tables()
 default = finishes.row(by_predicate=pl.col("finish_id") == DEFAULT_FINISH, named=True)
 
 st.title("Cycling Terrain Ratings")
-st.markdown("What a model gave each rider before a race, and what happened.")
+st.markdown("What a model gave each rider for a race, and what happened.")
 
 choose_season, choose_race, choose_finish = st.columns(3)
 seasons = sorted(finishes["season"].unique(), reverse=True)
@@ -95,10 +98,15 @@ with before:
     table(start_view(riders, finish_id), "Chances the model gave each rider of the field")
 with after:
     table(result, "Result of the finish beside what the model gave")
+    st.caption(
+        "Row put back: the results file had lost the row of this rider, and it was restored. "
+        "Not in the forecast field: classified, but not one of the riders the forecast was given "
+        "for."
+    )
 
 st.subheader("Coverage")
 st.markdown(
-    "2012 to 2020. 2021 is the frozen test season, read once by `scripts/evaluate_test.py` and "
+    "2012 to 2020. 2021 is the frozen test season, scored once by `scripts/evaluate_test.py` and "
     f"not shown here; see [reports/eval_2021.md]({REPOSITORY}/blob/main/reports/eval_2021.md)."
 )
 
@@ -107,7 +115,9 @@ st.markdown(
     "- Gaps are official times, not positions on the road.\n"
     "- Favourites are over-estimated: riders given 0.7 or more for the top 10 finish there less "
     "often than said.\n"
-    "- On hilly stages the model does no better than a points ranking.\n"
+    "- On hilly stages of 2021, the chance given to the winner was no better than a points "
+    "ranking's.\n"
+    "- Stage types are read from Wikipedia as it is now; some were changed after the race.\n"
     "- Nothing is claimed about one rider's strength on one terrain.\n"
     "- Team time trials are not covered.\n\n"
     "The model and its limits are described in "
@@ -121,6 +131,8 @@ st.markdown(
     f"[app/data/LICENSE.md]({REPOSITORY}/blob/main/app/data/LICENSE.md).\n"
     "- Race dates, stage labels and stage types: contributors of "
     "[English Wikipedia](https://en.wikipedia.org), "
-    "[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).\n"
+    "[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the pages and revisions "
+    f"are listed from [app/data/LICENSE.md]({REPOSITORY}/blob/main/app/data/LICENSE.md). The "
+    "classes of one-day races come from a catalogue written by hand.\n"
     f"- [Code and decisions]({REPOSITORY})."
 )

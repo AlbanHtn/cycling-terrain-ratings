@@ -1,22 +1,44 @@
 """The race page, run on the published tables."""
 
+import json
 from pathlib import Path
 
+import polars as pl
 from streamlit.testing.v1 import AppTest
 
-PAGE = Path(__file__).resolve().parents[1] / "app/streamlit_app.py"
+ROOT = Path(__file__).resolve().parents[1]
+PAGE = ROOT / "app/streamlit_app.py"
 
 
 def page():
     return AppTest.from_file(str(PAGE), default_timeout=60).run()
 
 
-def test_the_page_opens_on_the_first_mountain_stage_of_the_2019_tour():
+def test_the_page_opens_on_the_first_mountain_stage_announced_so_before_the_start():
+    announced = pl.read_csv(ROOT / "terrain/stage_types_before_start_2019.csv")
+    first = announced.filter(
+        pl.col("finish_id").str.starts_with("2019-tour-de-france-"),
+        pl.col("terrain") == "mountain",
+        pl.col("confirmed"),
+    )["finish_id"].sort()[0]
+
     app = page()
 
     assert not app.exception
-    assert app.selectbox(key="finish").value == "2019-tour-de-france-05"
+    assert app.selectbox(key="finish").value == first
     assert app.selectbox(key="race").value == "Tour de France"
+
+
+def test_no_chance_of_a_table_is_written_as_zero():
+    for table in page().dataframe:
+        columns = json.loads(table.proto.columns)
+        for name in ("p_win", "p_top10"):
+            shown = columns[name]["type_config"]["format"]
+            chances = table.value[name].dropna()
+
+            assert shown == "%.3g%%"
+            assert chances.max() > 1
+            assert all(shown % chance != "0%" for chance in chances)
 
 
 def test_only_the_second_table_shows_the_result():
@@ -47,6 +69,12 @@ def test_a_one_day_race_is_said_to_be_given_among_finishers():
     assert not app.exception
     assert "Among the riders who finished" in " ".join(e.value for e in app.markdown)
     assert "the rider finishes" in app.info[0].value
+
+
+def test_the_page_says_that_stage_types_may_have_changed_after_the_race():
+    text = " ".join(element.value for element in page().markdown)
+
+    assert "some were changed after the race" in text
 
 
 def test_the_page_credits_both_sources_and_says_why_2021_is_absent():

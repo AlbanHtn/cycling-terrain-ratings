@@ -13,8 +13,9 @@ SPLIT_NOTICES = {
     "buffer": "2020 only updates the ratings: nothing was chosen or scored on it.",
 }
 GROUP_NOTICES = {
-    "conditional": "One-day race or first stage: the field is the riders who finished, known "
-    "only after the start. Chances are given that the rider finishes.",
+    "conditional": "One-day race, or a stage with no earlier stage in the file: the field is "
+    "the riders who finished, known only after the start. Chances are given that the rider "
+    "finishes.",
     "later_stage": "The field is the riders classified on the previous stage. The forecast uses "
     "only what is dated before this stage, earlier stages included.",
 }
@@ -25,7 +26,7 @@ GAPS_NOTICES = {
 NO_TERRAIN = "No terrain class: the forecast uses the rider's overall rating only."
 EMPTY_PLACE = "Some places of this finish have no rider in the results file."
 TERRAIN_NAMES = {"itt": "time trial"}
-GAP_NOT_GIVEN = {"contradicts_rank": "time contradicts the ranking", "unreadable": "not read"}
+GAP_NOT_GIVEN = {"contradicts_rank": "time contradicts the ranking", "unreadable": "not given"}
 
 
 def load(folder: Path) -> tuple[pl.DataFrame, pl.DataFrame]:
@@ -113,11 +114,12 @@ def result_view(riders: pl.DataFrame, finish_id: str) -> pl.DataFrame:
     ]
     return rows.with_columns(
         gap=pl.Series(gaps, dtype=pl.String),
-        note=pl.when(pl.col("p_win").is_null())
-        .then(pl.lit("not in the forecast field"))
-        .when(pl.col("restored"))
-        .then(pl.lit("row put back"))
-        .otherwise(pl.lit("")),
+        note=pl.concat_str(
+            pl.when(pl.col("p_win").is_null()).then(pl.lit("not in the forecast field")),
+            pl.when(pl.col("restored")).then(pl.lit("row put back")),
+            separator=", ",
+            ignore_nulls=True,
+        ),
     ).select(
         "place",
         pl.col("name").alias("rider"),
