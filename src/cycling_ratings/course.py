@@ -98,11 +98,14 @@ def start_view(riders: pl.DataFrame, finish_id: str) -> pl.DataFrame:
     )
 
 
+def with_forecast_rank(rows: pl.DataFrame) -> pl.DataFrame:
+    """The rows of one finish with the rank the forecast gave each rider of its field."""
+    return rows.with_columns(forecast_rank=pl.col("p_win").rank("min", descending=True))
+
+
 def result_view(riders: pl.DataFrame, finish_id: str) -> pl.DataFrame:
     """Every rider of the finish: the classified in their places, then the field without one."""
-    rows = riders.filter(pl.col("finish_id") == finish_id).with_columns(
-        forecast_rank=pl.col("p_win").rank("min", descending=True)
-    )
+    rows = with_forecast_rank(riders.filter(pl.col("finish_id") == finish_id))
     classified = rows.filter(pl.col("place").is_not_null()).sort("place", "rider_id")
     unplaced = rows.filter(pl.col("place").is_null()).sort(
         "p_win", "rider_id", descending=[True, False]
