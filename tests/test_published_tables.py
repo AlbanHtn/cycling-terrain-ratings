@@ -40,6 +40,15 @@ def test_the_published_tables_hold_2012_to_2020_and_weigh_under_the_limit():
     assert sum(path.stat().st_size for path in PUBLISHED.glob("*.parquet")) <= SIZE_LIMIT
 
 
+def test_the_published_tables_carry_no_stage_label_and_no_order_of_the_result():
+    riders = published("riders.parquet")
+
+    assert "stage" not in published("finishes.parquet").columns
+    assert riders.select("finish_id", "rider_id").equals(
+        riders.select("finish_id", "rider_id").sort("finish_id", "rider_id")
+    )
+
+
 @pytest.mark.parametrize("group", GROUPS)
 def test_the_published_tables_give_the_2019_scores_of_the_report(group):
     wanted = published("finishes.parquet").filter(

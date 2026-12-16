@@ -136,9 +136,11 @@ on the seasons 2010 to 2018. The measure is first run on a synthetic peloton, an
 does not behave as expected.
 
 `make marts` writes the tables the app will read into `app/data/`, under the licences given in
-[`app/data/LICENSE.md`](app/data/LICENSE.md): the finishes of 2012 to 2020, and for each rider the
+[`app/data/LICENSE.md`](app/data/LICENSE.md): the dated finishes of 2012 to 2020, and for each rider the
 forecast of Plackett-Luce as frozen, the real place and the gap. The forecasts of 2012 to 2018 are
-in sample, and each finish says its split. It needs the staging tables and takes several minutes.
+in sample, and each finish says its split. The field of a one-day race or first stage is the riders
+who finished, so its forecast is conditional on finishing. It needs the staging tables and takes
+several minutes.
 
 `make ratings` chooses the settings of a multi-rider Elo, first on a synthetic peloton whose
 strengths are known, then on the seasons 2012 to 2018. It does so for one rating per rider

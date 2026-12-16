@@ -88,7 +88,8 @@ def _riders(
         .join(sources, on="finish_id", how="left")
         .join(earlier, on=["source", "rider_id"], how="left")
         .join(names, on="rider_id", how="left")
-        .with_columns(team=pl.when(pl.col("place").is_null()).then("team_before").otherwise("team"))
+        # the team of the result is not known before the start; outside the field there is no other
+        .with_columns(team=pl.when(pl.col("p_win").is_null()).then("team").otherwise("team_before"))
         .select(
             "finish_id",
             "rider_id",
@@ -102,7 +103,8 @@ def _riders(
             "gap_status",
             "restored",
         )
-        .sort("finish_id", "place", "rider_id", nulls_last=True)
+        # not by place: riders of equal chances would be listed in the order of the finish
+        .sort("finish_id", "rider_id")
     )
 
 
@@ -139,14 +141,19 @@ def build(tables: Tables, names: pl.DataFrame, scales: Scales, draws: int = DRAW
             split=pl.col("year").replace_strict(splits, return_dtype=pl.String),
             tier="tier",
             stage_order="stage_order",
-            stage="stage_label",
             group="group",
             field_size="field_size",
             gaps="quality",
         ),
         riders=_riders(tables, field, results, names),
         wikipedia=finishes.select(
-            "finish_id", "start_date", "end_date", "terrain", "terrain_source", "listed_index"
+            "finish_id",
+            "start_date",
+            "end_date",
+            stage="stage_label",
+            terrain="terrain",
+            terrain_source="terrain_source",
+            listed_index="listed_index",
         ),
     )
 

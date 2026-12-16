@@ -1,6 +1,6 @@
 # Licences of this folder
 
-The tables are written by `make marts` for the finishes of 2012 to 2020. The MIT licence at the
+The tables are written by `make marts` for the dated finishes of 2012 to 2020. The MIT licence at the
 root of the repository does not apply to them.
 
 ## `finishes.parquet` and `riders.parquet`: CC BY 4.0
@@ -21,6 +21,8 @@ The authors of what comes from English Wikipedia are the contributors of the pag
 
 - `start_date` and `end_date` are read from the page of the edition or from a season page. The
   revisions read are listed in `src/cycling_ratings/ingest/wikipedia_revisions.csv`.
+- `stage` is the label of the stage in the stage list of the page of the edition, one of the
+  revisions listed in the same file.
 - `terrain` comes from where `terrain_source` says:
   - `stage list`: the stage table of the page of the edition, mapped to `flat`, `hilly`,
     `mountain` or `itt`. `terrain/wikipedia_stage_types.csv` names the page and revision, in the

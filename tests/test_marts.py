@@ -58,7 +58,7 @@ def make_tables():
                     "finish_id": finish,
                     "edition_id": edition,
                     "stage_order": number if staged else None,
-                    "stage_label": str(number) if staged else None,
+                    "stage_label": f"Stage {number} (ITT)" if staged else None,
                     "listed_index": number - 1 if staged else None,
                     "terrain": terrain,
                     "terrain_source": "none" if terrain is None else "stage list",
@@ -114,17 +114,22 @@ def test_a_finish_says_its_split_group_and_field():
     ]
 
 
-def test_dates_and_terrain_are_only_in_the_wikipedia_table():
+def test_what_comes_from_wikipedia_is_only_in_its_table():
     assert marts().wikipedia.columns == [
         "finish_id",
         "start_date",
         "end_date",
+        "stage",
         "terrain",
         "terrain_source",
         "listed_index",
     ]
     others = set(marts().finishes.columns) | set(marts().riders.columns)
     assert others & set(marts().wikipedia.columns) == {"finish_id"}
+    labels = set(make_tables().finishes["stage_label"].drop_nulls())
+    for table in (marts().finishes, marts().riders):
+        for values in table.select(pl.col(pl.String)):
+            assert labels.isdisjoint(values.drop_nulls())
 
 
 def test_the_chances_of_winning_are_those_of_the_evaluation_and_sum_to_one():
@@ -162,29 +167,33 @@ def test_a_classified_rider_outside_the_field_is_listed_with_no_forecast():
     assert (found["place"], found["gap_seconds"], found["gap_status"]) == (12, 24, "ok")
 
 
-def test_a_rider_of_the_field_not_classified_keeps_the_team_of_the_stage_before():
+def test_a_rider_of_the_field_not_classified_has_a_forecast_and_no_place():
     found = row("2012-b-02", "r00")
 
     assert found["p_win"] > 0
     assert (found["place"], found["gap_seconds"], found["gap_status"]) == (None, None, None)
-    assert found["team"] == "team of r00 at 2012-b-01"
 
 
-def test_riders_are_listed_by_name_and_place_with_the_unclassified_last():
-    found = rows("2012-b-02")
+def test_the_team_is_the_one_known_before_the_start():
+    for rider in ("r00", "r01", "r11"):
+        assert row("2012-b-02", rider)["team"] == f"team of {rider} at 2012-b-01"
+    # outside the field, only the result names a team
+    assert row("2012-b-02", "r12")["team"] == "team of r12 at 2012-b-02"
 
-    assert found["place"].to_list() == [*range(1, 13), None]
-    assert found["name"].to_list()[0] == "R11"
+
+def test_the_rows_of_a_finish_do_not_follow_the_result():
+    for finish_id in marts().finishes["finish_id"]:
+        assert rows(finish_id)["rider_id"].is_sorted()
 
 
 @pytest.mark.parametrize("finish_id", ["2012-b-01", "2012-b-02", "2019-c"])
-def test_cutting_the_tables_to_what_was_known_leaves_the_forecast_unchanged(finish_id):
+def test_cutting_the_tables_to_what_was_known_leaves_what_is_shown_before_unchanged(finish_id):
     cut = build(known_at(make_tables(), finish_id), NAMES, SCALES, DRAWS)
-    forecast = ["rider_id", "p_win", "p_top10", "median_place"]
+    before = ["rider_id", "name", "team", "p_win", "p_top10", "median_place"]
 
     def of(table):
         known = rows(finish_id, table).filter(pl.col("p_win").is_not_null())
-        return known.select(forecast).sort("rider_id")
+        return known.select(before)
 
     assert_frame_equal(of(cut.riders), of(marts().riders))
 

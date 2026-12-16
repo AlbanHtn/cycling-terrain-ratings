@@ -2340,3 +2340,7 @@ What the app has to say, which the tables alone do not:
   was known before the start.
 - A rider with no place has no place in the file, whatever the reason: they are not said to have
   abandoned.
+
+Rebuilt with the three corrections: the two runs give the same files to the byte, the figures of
+2019 are those of "The tables of the app, once built", no rider of a field has another team than
+before the start, and the files weigh 3.49 MB in all.
