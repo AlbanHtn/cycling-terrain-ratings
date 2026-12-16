@@ -2256,3 +2256,49 @@ Measured again on the staging tables of 2010 to 2020 (`reports/staging_qc.md`).
   others, five with bare numbers and the Grand Prix of Argovie 2018.
 - Finishes listing at least 20 riders in which ranks 1 to 20 all have a gap: 98.6% (2,538 of 2,573).
 - `check_inputs` passes on the rebuilt tables.
+
+## 2026-12-16: What the tables of the app hold
+
+Written before the tables are built and decided by Alban on 2026-12-16. The app reads these tables
+and nothing else. `make marts` writes them into `app/data/`, which is committed; `/data/` stays
+ignored.
+
+They cover the dated finishes of 2012 to 2020. The seasons 2010 and 2011 are learnt from and not
+shown.
+
+- `finishes.parquet`, one row per finish: race, season, split, tier, stage, group
+  (`later_stage` or `conditional`), size of the field, quality of the gaps.
+- `riders.parquet`, one row per finish and rider: name, team, chance of winning, chance of the top
+  10, median place, real place, gap in seconds, status of the gap, restored row.
+- `wikipedia.parquet`, one row per finish: start and end of the edition, terrain, where the
+  terrain comes from, place of the stage in the list read from its page.
+
+The forecasts are those of Plackett-Luce as frozen, with the fields of "How forecasts are
+evaluated":
+
+- The chance of winning is exact, the log strengths being multiplied by 1.064.
+- The chance of the top 10 and the median place come from the same 10,000 draws, at 1.064 times
+  0.801, seeded by the finish as in the evaluation. A rider given more than 0.5 for the top 10 so
+  has a median place of 10 or better.
+- A rider classified at a finish and not in its field is listed with no forecast. A rider of the
+  field who is not classified has a forecast and no place; their team is the one of the finish the
+  field comes from.
+
+Splits. The setting and the numbers of the model were chosen on 2012 to 2018, so what is shown for
+those seasons is in sample. `split` says so (`dev`), and the app has to say it too. 2019 was scored
+once. 2020 only updates the ratings: nothing is chosen or scored on it.
+
+Licences. `finishes.parquet` and `riders.parquet` come from the UCI race results (CC BY 4.0).
+`wikipedia.parquet` holds what comes from Wikipedia, in a file of its own under CC BY-SA 4.0.
+
+Checks. The run stops if a setting, a terrain class or the code of the models is not what is frozen.
+The numbers are read from `frozen.py`, none is fitted, so there is no fitted number to compare.
+Before the tables are accepted:
+
+- two runs give the same files to the byte;
+- the log loss and the Brier score of 2019, computed from the tables alone, are within 0.001 of
+  those of `reports/eval_2019.md`, in both groups;
+- the files weigh less than 10 MB in all.
+
+Left for later: the race cards and the places of a stage race, to the stage race page; distances
+and towns, after the short version.
