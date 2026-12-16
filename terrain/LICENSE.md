@@ -15,6 +15,9 @@ winner and stages without a type are left out. `edition_id` identifies the race,
 
 The table is written by `make staging`.
 
+`app/data/wikipedia.parquet`, under the same licence, gives these types finish by finish with the
+dates of the editions; see `app/data/LICENSE.md`.
+
 `stage_types_before_start_2019.csv` is under the same licence. For each classed stage of 2019 that
 has an earlier stage, it gives the type announced by the revision of its page written before the
 race (`old_revision`), next to the type read today. `stage_types_before_start_2010_2018.csv`, under

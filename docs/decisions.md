@@ -2302,3 +2302,19 @@ Before the tables are accepted:
 
 Left for later: the race cards and the places of a stage race, to the stage race page; distances
 and towns, after the short version.
+
+## 2026-12-16: The tables of the app, once built
+
+The three checks of "What the tables of the app hold" pass.
+
+- Two runs of `make marts` give the same files to the byte.
+- 2019, from the tables alone: log loss 3.4763 and Brier score 0.0540 on the 220 stages with an
+  earlier stage, as in `reports/eval_2019.md`; 2.9222 and 0.0657 on the 79 one-day races and first
+  stages, where the report gives 2.9223 and 0.0657.
+- 3.70 MB in all, 3.66 MB of it for the riders.
+
+They hold 2,181 finishes and 313,509 rows: 313,175 riders of a field, 7,571 of them not classified,
+and 334 riders classified outside the field. The gaps of 2,100 finishes are `usable`, 69 `check`,
+12 `insufficient`.
+
+A test keeps the committed tables in line with the report of 2019 and under the size limit.

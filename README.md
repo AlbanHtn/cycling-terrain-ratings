@@ -88,6 +88,7 @@ make test
 make data
 make audit
 make staging
+make marts
 make ratings
 make eval
 make figure
@@ -134,6 +135,11 @@ before the start: a sample of 2015 to 2019 (`reports/stage_type_revisions.md`), 
 on the seasons 2010 to 2018. The measure is first run on a synthetic peloton, and stops there if it
 does not behave as expected.
 
+`make marts` writes the tables the app will read into `app/data/`, under the licences given in
+[`app/data/LICENSE.md`](app/data/LICENSE.md): the finishes of 2012 to 2020, and for each rider the
+forecast of Plackett-Luce as frozen, the real place and the gap. The forecasts of 2012 to 2018 are
+in sample, and each finish says its split. It needs the staging tables and takes several minutes.
+
 `make ratings` chooses the settings of a multi-rider Elo, first on a synthetic peloton whose
 strengths are known, then on the seasons 2012 to 2018. It does so for one rating per rider
 (`reports/elo_settings.md`) and for a rating plus a deviation by terrain class
@@ -161,6 +167,7 @@ from `reports/eval_2021.md`.
 
 - Attribution: UCI race results, Jesse Korf, [doi:10.17632/mkzht8948x](https://doi.org/10.17632/mkzht8948x),
   CC BY 4.0. Stage types and race dates: English Wikipedia, CC BY-SA 4.0; the table of stage types
-  in `terrain/` is published under the same licence, in its own folder.
+  in `terrain/` is published under the same licence, in its own folder, and so is
+  `app/data/wikipedia.parquet`.
 - The model is described, with its limits, in `model_card.md`.
 - The Streamlit app is not built yet.
