@@ -15,7 +15,14 @@ _CLOCK = re.compile(
     r"|\d{1,2}'\d{2}(?:''|\"\"?)?)(?:[.,]\d+)?"
     r"|(\d{1,2}(?:\.\d{2}){1,2}))"
 )
-_PLAIN_SECONDS = re.compile(r"\d+")
+# a gap alone: a plain number of seconds, which the file also writes with ".00"
+_PLAIN_SECONDS = re.compile(r"(\d+)(?:\.00)?")
+
+# Finishes whose gaps are written with a field too many: none above 0 can be told apart.
+_MISWRITTEN = frozenset(
+    [f"2017-santos-tour-down-under-0{stage}" for stage in (4, 5, 6)]
+    + [f"2017-tour-of-oman-0{stage}" for stage in (1, 2, 3)]
+)
 
 # How good a finish is: the ranks that must all have a gap, and the shares of its riders.
 TOP_RANKS = 10
@@ -38,7 +45,8 @@ def parse_result(text: str | None) -> tuple[str, int] | None:
     text = (text or "").strip().lstrip("'").strip()
     if text.startswith("+"):
         written = text[1:].strip()
-        seconds = int(written) if _PLAIN_SECONDS.fullmatch(written) else _seconds(written)
+        plain = _PLAIN_SECONDS.fullmatch(written)
+        seconds = int(plain[1]) if plain else _seconds(written)
         return None if seconds is None else ("gap", seconds)
     if _DAY_FRACTION.fullmatch(text) or _SCIENTIFIC_DAY_FRACTION.fullmatch(text):
         return "time", round(float(text) * 86400)
@@ -108,7 +116,10 @@ def add_gaps(results: pl.DataFrame) -> pl.DataFrame:
             key=lambda row: (ranks[row], behind[row], row),
         )
         kept = {order[place] for place in _kept([behind[row] for row in order])}
+        miswritten = finishes[rows[0]] in _MISWRITTEN
         for row in behind:
+            if miswritten and behind[row] > 0:
+                continue
             if row in kept:
                 gaps[row], statuses[row] = behind[row], "ok"
             else:

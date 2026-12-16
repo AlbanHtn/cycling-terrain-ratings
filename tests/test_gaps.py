@@ -21,6 +21,9 @@ from cycling_ratings.gaps import add_gaps, finish_quality, parse_result
         ("+02:49", ("gap", 169)),
         ("+1:02:03", ("gap", 3723)),
         ("+2:14.35", ("gap", 134)),
+        ("+6.00", ("gap", 6)),
+        ("+58.00", ("gap", 58)),
+        ("+ 0.00", ("gap", 0)),
         ("+1'02''", ("gap", 62)),
         ("'+02:49", ("gap", 169)),
         ('5h55\'28""', ("time", 21328)),
@@ -155,6 +158,24 @@ def test_a_gap_without_a_plus_is_decided_finish_by_finish():
         ]
     )
     assert gaps(results) == [0, 0, 10, 0, 10, 20]
+
+
+def test_counts_the_majority_on_full_times_alone():
+    results = finish("4:00:00", "+05", "+06", "+07", "0:00:10", "0:00:12")
+    assert gaps(results) == [0, 5, 6, 7, 10, 12]
+
+
+def test_a_time_equal_to_the_winner_is_not_under_it():
+    results = finish("4:00:00", "4:00:00", "4:00:00", "4:00:10")
+    assert gaps(results) == [0, 0, 0, 10]
+
+
+def test_gives_no_gap_above_zero_in_a_finish_written_with_a_field_too_many():
+    results = finish(
+        "3:00:00", "+00", "56", "01:04:00", "+05", finish_id="2017-santos-tour-down-under-04"
+    )
+    assert gaps(results) == [0, 0, None, None, None]
+    assert statuses(results) == ["ok", "ok", "unreadable", "unreadable", "unreadable"]
 
 
 def test_ties_do_not_contradict_each_other():

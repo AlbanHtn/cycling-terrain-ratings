@@ -2225,3 +2225,23 @@ unit: 2,477 `usable`, 89 `check`, 10 `insufficient`.
 - The quality of a finish says how many riders have a gap, not that the gap is right. The 1,907
   riders who still contradict the ranking are listed as such, with no gap, and left for the app to
   show apart.
+
+## 2026-12-16: Two readings of the gaps were wrong
+
+A review of the reading of the gaps found gaps marked `ok` that are wrong, in two places. Both are
+corrected, after the counts had been seen, and decided by Alban on 2026-12-16. The figures of "What
+the gaps read on the staging tables, with the added forms" counted these gaps as read.
+
+- `+N.00` means N seconds. It was read with the form of a time written with a dot, so `+6.00` gave 6
+  minutes. 694 results are written `+N.00` with N above 0, in 16 finishes: 536 of them had a wrong
+  gap marked `ok`. Every gap written with a dot in the file ends in `.00`. A full time written with a
+  dot is still read as minutes and seconds.
+- In six finishes of 2017, gaps of minutes and seconds are written with a field too many (`01:04:00`
+  after `56`, for 64 seconds) or as a fraction of a day of the same value. 232 results had a gap of
+  more than 0 marked `ok`, all but one of 1,000 seconds or more. No gap above 0 is given to anyone in
+  these finishes; their gaps of 0 are kept. They are `2017-santos-tour-down-under-04`, `-05`, `-06`
+  and `2017-tour-of-oman-01`, `-02`, `-03`.
+
+The six are named one by one rather than caught by a new rule, which would be guessed from six cases.
+Limit: another finish with the same defect and smaller gaps would not be seen. The review looked at
+the finishes where some full time is under the winner's, not at all of them.
