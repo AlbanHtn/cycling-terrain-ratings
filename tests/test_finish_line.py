@@ -1,13 +1,14 @@
 """The finish line of a finish: where each rider is drawn and who is left aside."""
 
 import json
+from collections import Counter
 from pathlib import Path
 
 import polars as pl
 import pytest
 
 from cycling_ratings.course import load
-from cycling_ratings.finish_line import apart, position, road
+from cycling_ratings.finish_line import apart, contradiction_share, position, road
 
 DATA = Path(__file__).resolve().parents[1] / "app/data"
 
@@ -64,6 +65,19 @@ def test_a_finish_within_two_minutes_is_drawn_to_scale():
 
     assert drawn["knots"] == [[0, 0.0], [60, 1.0]]
     assert [group["at"] for group in drawn["groups"]] == pytest.approx([0.0, 0.5, 1.0])
+
+
+@pytest.mark.parametrize("longest", [130, 200])
+def test_a_road_is_not_broken_when_that_would_stretch_its_far_end(longest):
+    drawn = road(riders(("a", 1, 0, 0.2), ("b", 2, 120, 0.1), ("c", 3, longest, 0.1)), "f")
+
+    assert drawn["knots"] == [[0, 0.0], [longest, 1.0]]
+
+
+def test_a_road_is_broken_as_soon_as_that_tightens_its_far_end():
+    drawn = road(riders(("a", 1, 0, 0.2), ("b", 2, 201, 0.1)), "f")
+
+    assert drawn["knots"] == [[0, 0.0], [120, 0.6], [201, 1.0]]
 
 
 def test_a_finish_in_one_time_is_one_group_on_the_line():
@@ -141,25 +155,43 @@ def test_riders_without_a_place_are_neither_drawn_nor_listed():
 
 
 @pytest.mark.parametrize(
-    "finish_id",
-    ["2019-tour-de-france-01", "2019-tour-de-france-18", "2019-tour-de-france-12"],
+    ("finish_id", "knots"),
+    [
+        ("2019-tour-de-france-01", [[0, 0.0], [10, 1.0]]),
+        ("2019-tour-de-france-18", [[0, 0.0], [120, 0.6], [1387, 1.0]]),
+        ("2019-tour-de-france-12", [[0, 0.0], [120, 0.6], [415, 1.0]]),
+    ],
     ids=["bunch sprint", "mountain", "time trial"],
 )
-def test_a_published_finish_is_drawn_at_the_gaps_of_its_table(finish_id):
+def test_a_published_finish_is_drawn_at_the_gaps_of_its_table(finish_id, knots):
     _, table = load(DATA)
     classified = table.filter(pl.col("finish_id") == finish_id, pl.col("place").is_not_null())
-    gaps = dict(
+    # counted, not mapped: two riders of one name must both be drawn
+    gaps = Counter(
         classified.filter(pl.col("gap_status") == "ok").select("name", "gap_seconds").iter_rows()
     )
 
     drawn = json.loads(json.dumps(road(table, finish_id)))
 
-    shown = {
-        rider["name"]: group["seconds"] for group in drawn["groups"] for rider in group["riders"]
-    }
-    assert shown == gaps
-    assert all(
-        group["at"] == pytest.approx(position(group["seconds"], drawn["knots"]))
-        for group in drawn["groups"]
+    shown = Counter(
+        (rider["name"], group["seconds"]) for group in drawn["groups"] for rider in group["riders"]
     )
-    assert len(shown) + apart(table, finish_id).height == classified.height
+    assert shown == gaps
+    assert drawn["knots"] == knots
+    assert all(
+        group["at"] == pytest.approx(position(group["seconds"], knots)) for group in drawn["groups"]
+    )
+    assert shown.total() + apart(table, finish_id).height == classified.height
+
+
+def test_the_share_of_contradicting_times_is_among_the_times_read():
+    table = riders(
+        ("a", 1, 0, 0.2),
+        ("b", 2, 5, 0.1),
+        ("c", 3, 5, 0.1),
+        ("d", 4, "contradicts_rank", 0.1),
+        ("e", 5, "unreadable", 0.1),
+        ("f", None, None, 0.1),
+    )
+
+    assert contradiction_share(table) == 0.25

@@ -137,7 +137,8 @@ function clockText(at, knots, last) {
       break
     }
   }
-  const whole = Math.round(Math.min(seconds, last))
+  // rounded down: no time is shown before the riders of that time are filled
+  const whole = Math.floor(Math.min(seconds, last) + 1e-6)
   const minutes = Math.floor(whole / 60)
   const rest = String(whole % 60).padStart(2, "0")
   return `+${minutes}:${rest}`

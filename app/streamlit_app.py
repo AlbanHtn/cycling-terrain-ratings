@@ -100,12 +100,18 @@ st.subheader("Finish line (observed)")
 if finish["gaps"] == "insufficient":
     st.markdown("No road is drawn: most gaps of this finish are not available.")
 else:
-    finish_line(road(riders, finish_id), key="road")
-    st.caption(
-        "Distance on this road is time behind the winner, not metres. Riders of the same time "
-        "are one group. Past two minutes, where the axis is broken, the scale is tighter. "
-        "Colour is the rank the forecast gave the rider."
-    )
+    drawn = road(riders, finish_id)
+    finish_line(drawn, key="road")
+    said = [
+        "Distance on this road is time behind the winner, not metres.",
+        "Riders of the same time are one group.",
+        "A large group extends behind its mark on the axis.",
+    ]
+    # a broken road has a knot between its two ends
+    if len(drawn["knots"]) > 2:
+        said.append("Past two minutes, where the axis is broken, the scale is tighter.")
+    said.append("Colour is the rank the forecast gave the rider.")
+    st.caption(" ".join(said))
     aside = apart(riders, finish_id)
     if aside.height:
         who = "rider of this finish is" if aside.height == 1 else "riders of this finish are"

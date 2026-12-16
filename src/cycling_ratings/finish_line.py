@@ -12,6 +12,8 @@ from cycling_ratings.course import GAP_NOT_GIVEN, gap_text, percent, with_foreca
 # the first two minutes are drawn to scale on three fifths of a longer road
 BREAK_SECONDS = 120
 BREAK_AT = 0.6
+# on a shorter road, the three fifths would stretch what comes after the break instead
+UNBROKEN_SECONDS = BREAK_SECONDS / BREAK_AT
 # the shortest road: a finish in one time still has a length
 SHORTEST_SECONDS = 10
 ROUND_SECONDS = (0, 10, 30, 60, 120, 300, 600, 1200, 1800, 3000)
@@ -26,7 +28,7 @@ def position(seconds: float, knots: list) -> float:
 
 
 def _knots(longest: int) -> list:
-    if longest <= BREAK_SECONDS:
+    if longest <= UNBROKEN_SECONDS:
         return [[0, 0.0], [max(longest, SHORTEST_SECONDS), 1.0]]
     return [[0, 0.0], [BREAK_SECONDS, BREAK_AT], [longest, 1.0]]
 
@@ -91,7 +93,8 @@ def road(riders: pl.DataFrame, finish_id: str) -> dict:
 
 def contradiction_share(riders: pl.DataFrame) -> float:
     """The share of the read times of classified riders that contradict the ranking."""
-    return (riders["gap_status"].drop_nulls() == "contradicts_rank").mean()
+    read = riders.filter(pl.col("gap_status").is_in(["ok", "contradicts_rank"]))
+    return (read["gap_status"] == "contradicts_rank").mean()
 
 
 def apart(riders: pl.DataFrame, finish_id: str) -> pl.DataFrame:

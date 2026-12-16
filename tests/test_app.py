@@ -132,11 +132,24 @@ def test_a_finish_with_too_few_gaps_draws_no_road_and_says_so():
 
 
 def test_the_page_gives_the_share_of_times_that_contradict_the_ranking():
-    _, riders = load(ROOT / "app/data")
-    statuses = riders["gap_status"].drop_nulls()
-    share = (statuses == "contradicts_rank").mean()
+    assert "0.5% of the times contradict the ranking" in markdown(page())
 
-    assert f"{share:.1%} of the times contradict the ranking" in markdown(page())
+
+def caption_under_the_road(app):
+    (said,) = [c.value for c in app.caption if c.value.startswith("Distance on this road")]
+    return said
+
+
+def test_the_break_of_the_axis_is_spoken_of_only_under_a_broken_road():
+    broken = caption_under_the_road(chosen(2019, "Tour de France", "2019-tour-de-france-12"))
+    whole = caption_under_the_road(chosen(2019, "Tour de France", "2019-tour-de-france-01"))
+
+    assert "axis is broken" in broken
+    assert "axis is broken" not in whole
+
+
+def test_the_page_says_that_a_large_group_extends_behind_its_mark():
+    assert "A large group extends behind its mark" in caption_under_the_road(page())
 
 
 def test_the_page_runs_in_a_process_that_does_not_have_its_folder_on_the_path(tmp_path):
