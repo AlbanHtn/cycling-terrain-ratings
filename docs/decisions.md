@@ -2413,3 +2413,26 @@ only draws them.
 Seen in a browser on stages 1, 13 and 20 of the 2019 Tour: the number of dots at each time matches
 the table, no two dots overlap, and a finish of 198 riders in one time fits. A phone was emulated by
 its width only; no real phone was tried.
+
+## 2026-12-16: What a review of the finish line changed
+
+The review found nothing of the result in the forecast, and no rider lost or drawn twice by the
+component itself. It found a scale and statements that were wrong, corrected before the page was
+published and decided by Alban on 2026-12-16.
+
+- The road was broken as soon as the last rider was more than 120 seconds behind. Below 200 seconds
+  the three fifths given to the first two minutes then stretched the rest, on 84 finishes, the
+  opposite of what the page said. It is now broken only beyond 200 seconds. This replaces the rule
+  of "How the finish line is drawn".
+- The caption spoke of a broken axis under roads that had none, and did not say that a large group
+  extends behind its mark.
+- The clock rounded to the nearest second, and could show a time before its riders had arrived. It
+  rounds down.
+- The share of times that contradict the ranking counted the unreadable ones as read. It is among
+  the times read; the figure shown stays 0.5%.
+
+Found and not corrected: one rider, Josu Zabala, has two identifiers, with Portugal and with Spain as
+country, on 23 finishes of 2017 and 2018. Each of the two is in the forecast field, so the field of
+those finishes counts one rider too many, and the road draws two dots. The two seasons are among
+those the settings were chosen on. Joining them changes the staging tables and published figures: it
+is left for a change of its own.
