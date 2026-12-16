@@ -1,0 +1,126 @@
+"""The race page. It reads the tables of app/data and nothing else."""
+
+import sys
+from datetime import date
+from pathlib import Path
+
+import polars as pl
+import streamlit as st
+
+APP = Path(__file__).resolve().parent
+# the host is not known to install the project itself
+sys.path.insert(0, str(APP.parent / "src"))
+
+from cycling_ratings.course import (  # noqa: E402
+    finish_label,
+    load,
+    notices,
+    result_view,
+    start_view,
+    winner_summary,
+)
+
+# the first mountain stage of the 2019 Tour: a season not used to set the model
+DEFAULT_FINISH = "2019-tour-de-france-05"
+REPOSITORY = "https://github.com/AlbanHtn/cycling-terrain-ratings"
+COLUMNS = {
+    "place": st.column_config.NumberColumn("Place"),
+    "rider": "Rider",
+    "team": "Team",
+    "gap": st.column_config.TextColumn("Gap", width="medium"),
+    "forecast_rank": st.column_config.NumberColumn("Forecast rank"),
+    "p_win": st.column_config.NumberColumn("Win", format="percent"),
+    "p_top10": st.column_config.NumberColumn("Top 10", format="percent"),
+    "median_place": st.column_config.NumberColumn("Median place"),
+    "note": "Note",
+}
+
+
+@st.cache_resource
+def tables() -> tuple[pl.DataFrame, pl.DataFrame]:
+    return load(APP / "data")
+
+
+def day(value: date) -> str:
+    return f"{value.day} {value:%B %Y}"
+
+
+def table(view: pl.DataFrame, alt: str) -> None:
+    st.dataframe(view, column_config=COLUMNS, hide_index=True, placeholder="-", alt=alt)
+
+
+st.set_page_config(page_title="Cycling Terrain Ratings: a race", layout="wide")
+finishes, riders = tables()
+default = finishes.row(by_predicate=pl.col("finish_id") == DEFAULT_FINISH, named=True)
+
+st.title("Cycling Terrain Ratings")
+st.markdown("What a model gave each rider before a race, and what happened.")
+
+choose_season, choose_race, choose_finish = st.columns(3)
+seasons = sorted(finishes["season"].unique(), reverse=True)
+season = choose_season.selectbox(
+    "Season", seasons, index=seasons.index(default["season"]), key="season"
+)
+of_season = finishes.filter(pl.col("season") == season)
+races = sorted(of_season["race"].unique())
+race = choose_race.selectbox(
+    "Race",
+    races,
+    index=races.index(default["race"]) if default["race"] in races else 0,
+    key="race",
+)
+of_race = {
+    row["finish_id"]: row
+    for row in of_season.filter(pl.col("race") == race).sort("stage_order").iter_rows(named=True)
+}
+options = list(of_race)
+finish_id = choose_finish.selectbox(
+    "Finish",
+    options,
+    index=options.index(DEFAULT_FINISH) if DEFAULT_FINISH in options else 0,
+    format_func=lambda option: finish_label(of_race[option]),
+    key="finish",
+)
+finish = of_race[finish_id]
+
+start, end = finish["start_date"], finish["end_date"]
+dates = day(start) if start == end else f"{day(start)} to {day(end)}"
+st.markdown(f"{race}, {dates}. {finish['field_size']} riders in the field of the forecast.")
+result = result_view(riders, finish_id)
+st.info("\n".join(f"- {said}" for said in notices(finish, result["place"].to_list())))
+st.markdown(f"**{winner_summary(riders, finish_id, finish['group'])}**")
+
+before, after = st.tabs(["Forecast (model)", "Forecast and result (model, observed)"])
+with before:
+    table(start_view(riders, finish_id), "Chances the model gave each rider of the field")
+with after:
+    table(result, "Result of the finish beside what the model gave")
+
+st.subheader("Coverage")
+st.markdown(
+    "2012 to 2020. 2021 is the frozen test season, read once by `scripts/evaluate_test.py` and "
+    f"not shown here; see [reports/eval_2021.md]({REPOSITORY}/blob/main/reports/eval_2021.md)."
+)
+
+st.subheader("Limits")
+st.markdown(
+    "- Gaps are official times, not positions on the road.\n"
+    "- Favourites are over-estimated: riders given 0.7 or more for the top 10 finish there less "
+    "often than said.\n"
+    "- On hilly stages the model does no better than a points ranking.\n"
+    "- Nothing is claimed about one rider's strength on one terrain.\n"
+    "- Team time trials are not covered.\n\n"
+    "The model and its limits are described in "
+    f"[model_card.md]({REPOSITORY}/blob/main/model_card.md)."
+)
+
+st.subheader("Sources")
+st.markdown(
+    "- [UCI race results](https://doi.org/10.17632/mkzht8948x) by Jesse Korf, "
+    "[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes made are listed in "
+    f"[app/data/LICENSE.md]({REPOSITORY}/blob/main/app/data/LICENSE.md).\n"
+    "- Race dates, stage labels and stage types: contributors of "
+    "[English Wikipedia](https://en.wikipedia.org), "
+    "[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).\n"
+    f"- [Code and decisions]({REPOSITORY})."
+)

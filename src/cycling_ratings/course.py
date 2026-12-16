@@ -1,6 +1,6 @@
 """What the race page shows, read from the tables of the app."""
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 import polars as pl
@@ -23,6 +23,7 @@ GAPS_NOTICES = {
     "insufficient": "Most gaps of this finish are not available.",
 }
 NO_TERRAIN = "No terrain class: the forecast uses the rider's overall rating only."
+EMPTY_PLACE = "Some places of this finish have no rider in the results file."
 TERRAIN_NAMES = {"itt": "time trial"}
 GAP_NOT_GIVEN = {"contradicts_rank": "time contradicts the ranking", "unreadable": "not read"}
 
@@ -50,12 +51,20 @@ def finish_label(finish: Mapping) -> str:
     return label if terrain is None else f"{label} · {TERRAIN_NAMES.get(terrain, terrain)}"
 
 
-def notices(finish: Mapping) -> list[str]:
+def _has_empty_place(places: Sequence[int | None]) -> bool:
+    # tied riders share a place, so a place is only empty when one comes later than its turn
+    given = sorted(place for place in places if place is not None)
+    return any(place > turn for turn, place in enumerate(given, start=1))
+
+
+def notices(finish: Mapping, places: Sequence[int | None] = ()) -> list[str]:
     said = [SPLIT_NOTICES[finish["split"]], GROUP_NOTICES[finish["group"]]]
     if finish["gaps"] in GAPS_NOTICES:
         said.append(GAPS_NOTICES[finish["gaps"]])
     if finish["terrain"] is None:
         said.append(NO_TERRAIN)
+    if _has_empty_place(places):
+        said.append(EMPTY_PLACE)
     return said
 
 

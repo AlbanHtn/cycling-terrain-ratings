@@ -1,4 +1,4 @@
-.PHONY: setup lint test data audit staging marts ratings eval figure
+.PHONY: setup lint test data audit staging marts ratings eval figure app
 
 setup:
 	uv sync
@@ -34,3 +34,6 @@ eval:
 
 figure:
 	uv run python -m cycling_ratings.plotting.class_gain
+
+app:
+	uv run streamlit run app/streamlit_app.py

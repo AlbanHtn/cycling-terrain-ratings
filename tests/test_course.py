@@ -162,3 +162,15 @@ def test_a_finish_with_nothing_to_warn_of_still_says_its_season_and_field():
 
     assert [text.split()[0] for text in said] == ["2019", "The"]
     assert "not a neutral test" in said[0]
+
+
+@pytest.mark.parametrize(
+    ("places", "empty"),
+    [([1, 2, 3], False), ([1, 1, 3], False), ([3, 1, 4], True), ([2, 3, None], True)],
+)
+def test_a_place_the_file_gives_to_nobody_is_said(places, empty):
+    finish = {"split": "tune", "group": "later_stage", "gaps": "usable", "terrain": "flat"}
+
+    said = notices(finish, places)
+
+    assert ("Some places of this finish have no rider in the results file." in said) is empty
