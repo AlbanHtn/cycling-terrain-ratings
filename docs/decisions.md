@@ -2245,3 +2245,14 @@ the gaps read on the staging tables, with the added forms" counted these gaps as
 The six are named one by one rather than caught by a new rule, which would be guessed from six cases.
 Limit: another finish with the same defect and smaller gaps would not be seen. The review looked at
 the finishes where some full time is under the winner's, not at all of them.
+
+## 2026-12-16: The gaps after the two corrections
+
+Measured again on the staging tables of 2010 to 2020 (`reports/staging_qc.md`).
+
+- 99.1% of the results have a gap (359,073), 0.5% contradict the ranking (1,640), 0.5% are unread
+  (1,752).
+- 2,490 finishes are `usable`, 74 `check`, 12 `insufficient`: the six finishes named above, and six
+  others, five with bare numbers and the Grand Prix of Argovie 2018.
+- Finishes listing at least 20 riders in which ranks 1 to 20 all have a gap: 98.6% (2,538 of 2,573).
+- `check_inputs` passes on the rebuilt tables.

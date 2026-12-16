@@ -114,9 +114,9 @@ The gap of each rider is read from `result` by the rules of `docs/decisions.md`,
 
 | Status | Results | Share | Share without the restored rows |
 | --- | --- | --- | --- |
-| ok | 359090 | 99.1% | 99.1% |
-| contradicts_rank | 1907 | 0.5% | 0.5% |
-| unreadable | 1468 | 0.4% | 0.4% |
+| ok | 359073 | 99.1% | 99.1% |
+| contradicts_rank | 1640 | 0.5% | 0.5% |
+| unreadable | 1752 | 0.5% | 0.5% |
 
 Quality of the finishes: `usable` when each of the first 10 riders and 95% of all have a gap, `insufficient` under 50%, `check` otherwise.
 
@@ -129,12 +129,12 @@ Quality of the finishes: `usable` when each of the first 10 riders and 95% of al
 | 2014 | 192 | 184 | 8 | 0 |
 | 2015 | 206 | 201 | 5 | 0 |
 | 2016 | 294 | 281 | 13 | 0 |
-| 2017 | 308 | 281 | 18 | 9 |
-| 2018 | 327 | 315 | 11 | 1 |
-| 2019 | 300 | 289 | 11 | 0 |
-| 2020 | 173 | 166 | 7 | 0 |
+| 2017 | 308 | 281 | 16 | 11 |
+| 2018 | 327 | 318 | 8 | 1 |
+| 2019 | 300 | 293 | 7 | 0 |
+| 2020 | 173 | 172 | 1 | 0 |
 
-Finishes listing at least 20 riders in which every rider of ranks 1 to 20 has a gap: 98.2% (2526 of 2573). Without the restored rows: 98.2% (2526 of 2573).
+Finishes listing at least 20 riders in which every rider of ranks 1 to 20 has a gap: 98.6% (2538 of 2573). Without the restored rows: 98.6% (2538 of 2573).
 
 ## Riders
 
