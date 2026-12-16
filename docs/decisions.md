@@ -2364,3 +2364,27 @@ functions of `course.py`, which are tested on their own.
   have one, 178 of them among the first ten. Added after the page was first read on screen.
 - The page puts `src/` on the path itself. The documentation of the host does not say whether it
   installs the project, and finding out by a failed deployment was not worth two lines.
+
+## 2026-12-16: What a review of the race page changed
+
+The review found nothing later than the start in the view of the forecast, on any of the 2,181
+finishes. It found statements and a display that were wrong or incomplete, corrected before the
+page was published and decided by Alban on 2026-12-16.
+
+- The default stage of "What the first race page shows" was wrong for its purpose. The class of
+  `2019-tour-de-france-05` is mountain as built, but its page announced it as hilly before the start
+  (`reports/stage_type_revisions_2019.md`). The page now opens on `2019-tour-de-france-11`, the first
+  mountain stage of that Tour announced as one before its start. This was changed after the forecast
+  of the first choice had been seen on screen (the winner 35th of 176, with 0.8%); the forecast of
+  the new one was not looked at before it was fixed.
+- The page did not say that stage types are read from Wikipedia as it is now. It does.
+- The tables wrote 0.00% for 1,186 riders of 426 finishes. Chances are written with three
+  significant figures.
+- "First stage" covered 36 finishes labelled stage 2 to 7, the first of their race in the file.
+- The limit on hilly stages said more than was measured: it is the chance given to the winner, on
+  2021.
+- 2021 was read by two runs, the first stopped by the staging checks, and scored once. The page and
+  the README say scored.
+
+Left as is: the sentence on the winner and the notices stand above both tabs. They give results, but
+in a part of the page that is not presented as known before the start.
