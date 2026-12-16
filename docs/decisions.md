@@ -2318,3 +2318,25 @@ and 334 riders classified outside the field. The gaps of 2,100 finishes are `usa
 12 `insufficient`.
 
 A test keeps the committed tables in line with the report of 2019 and under the size limit.
+
+## 2026-12-16: What a review of the tables changed
+
+A review of the tables of the app found nothing later than the start in the forecasts, and three
+defects around them. Corrected before the tables were published, and decided by Alban on 2026-12-16.
+
+- The stage label is read from the stage list of Wikipedia, and was in `finishes.parquet`, under
+  CC BY. `stage` moves to `wikipedia.parquet`.
+- The team of a classified rider was read from the result of the finish forecast: in 13 finishes,
+  66 riders of a field had another team than before the start. Every rider of a field now has the
+  team of the finish the field comes from. A rider outside the field keeps that of the result.
+- The rows were sorted by the real place, so the 2,598 groups of riders with the same chance of
+  winning were listed in the order of the finish. The rows of a finish are now sorted by rider.
+
+What the app has to say, which the tables alone do not:
+
+- A forecast of a `conditional` finish, one-day race or first stage, is given among the riders who
+  finished. It is labelled so, not shown as a forecast made before the start.
+- A rider outside the field is there because of the result: they are not listed in a view of what
+  was known before the start.
+- A rider with no place has no place in the file, whatever the reason: they are not said to have
+  abandoned.
