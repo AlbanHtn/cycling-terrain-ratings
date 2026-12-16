@@ -2388,3 +2388,28 @@ page was published and decided by Alban on 2026-12-16.
 
 Left as is: the sentence on the winner and the notices stand above both tabs. They give results, but
 in a part of the page that is not presented as known before the start.
+
+## 2026-12-16: How the finish line is drawn
+
+The race page draws the observed finish: each classified rider at their official gap behind the
+winner. `finish_line.py` prepares groups, positions and labels; the component in `app/components`
+only draws them.
+
+- The dots do not move. Play sweeps a clock from the line to the far end, and a dot fills when the
+  clock reaches its time, so that a paused picture is exact. Dots running to the line would have
+  been an animated race, and would have piled up on it.
+- The road is linear over the first 120 seconds, on three fifths of its width, and linear again on
+  the rest up to the last rider; the break is marked. A finish within 120 seconds is linear
+  throughout. One linear scale crushed the front of mountain stages.
+- A group is the riders of one official time, with no threshold. A group too large for one column
+  extends behind its place; its mark on the axis stays at the exact time.
+- Colour is the rank the forecast gave the rider, in three steps of one hue (1 to 3, 4 to 10,
+  beyond), checked for both themes. A rider outside the forecast field is a grey ring.
+- Riders whose time contradicts the ranking, or cannot be read, are listed under the road. The 12
+  finishes with most gaps missing have no road.
+- The page puts its own folder on `sys.path`: after a page test, the processes of a pool run the
+  script again without it, and four tests of the tuning failed.
+
+Seen in a browser on stages 1, 13 and 20 of the 2019 Tour: the number of dots at each time matches
+the table, no two dots overlap, and a finish of 198 riders in one time fits. A phone was emulated by
+its width only; no real phone was tried.

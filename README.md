@@ -171,7 +171,8 @@ the chance of at least one win, and the real wins beside them. `make figure` dra
 from `reports/eval_2021.md`.
 
 `make app` serves the race page from `app/data/` alone: for a finish of 2012 to 2020, what the model
-gave each rider and what happened. It needs neither the results file nor the staging tables.
+gave each rider and what happened, with the finish drawn at the official time gaps. It needs neither
+the results file nor the staging tables.
 
 ## Notes
 
