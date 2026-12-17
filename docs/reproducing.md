@@ -69,11 +69,12 @@ strengths are known, then on the seasons 2012 to 2018. It does so for one rating
 
 `make ratings-plackett-luce` does the same for Plackett-Luce, into
 `reports/plackett_luce_settings.md`. It keeps each score in `data/plackett_luce_scores.jsonl`, so a
-run that was stopped goes on where it was, and it stops if the search no longer gives the setting
-kept. A full run takes about 45 minutes on 11 processes.
+run that was stopped goes on where it was. If the search no longer gives the setting kept, it stops,
+after having written the report. A full run takes about 45 minutes on 11 processes.
 
 `make check-plackett-luce` computes again, with that setting, its two fitted numbers and its log loss
-on 2012 to 2018, and replays its forecasts for 50 finishes. It takes several minutes, writes
+on 2012 to 2018, and replays its forecasts for 50 finishes. It takes several minutes, up to 20 on a
+busy machine, writes
 nothing, and stops if a figure is not the one published.
 
 ## Scores
@@ -82,7 +83,8 @@ nothing, and stops if a figure is not the one published.
 reference every model has to beat), both Elos and a uniform floor, into `reports/eval_dev.md`. It
 first checks that no forecast changes when everything unknown at its date is removed from the
 tables, and stops if a setting, a fitted number or a terrain class is no longer the one fixed before
-2019. It then scores 2019, on which nothing is chosen, with the same checks and Plackett-Luce, into
+2019. It then scores 2019, with the same checks and Plackett-Luce: no setting or number is chosen
+there, but it decides which model is kept. The report is
 `reports/eval_2019.md`. `uv run python -m cycling_ratings.terrain_checks` shows what the gain of
 the terrain classes rests on, in `reports/terrain_checks.md`, and
 `uv run python -m cycling_ratings.announced_check` whether it holds with the types announced before

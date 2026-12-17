@@ -11,10 +11,13 @@ stage types from [Wikipedia](https://en.wikipedia.org) (CC BY-SA 4.0). Nothing i
 ## The answer, so far
 
 **[Try the app](https://cycling-terrain-ratings.streamlit.app/)**: what the model gave each rider for a
-race of 2012 to 2020, and what happened. It is hosted on a free plan and sleeps after 12 hours without
+race of 2012 to 2020, and what happened (before 2019, in sample). It is hosted on a free plan and sleeps after 12 hours without
 a visit; the button on the page wakes it.
 
 ![The finish of stage 12 of the 2019 Tour de France as drawn by the app: riders arrive on a road where distance is time behind the winner, coloured by the rank the forecast gave them.](docs/figures/finish_line.gif)
+
+Stage 12 of the 2019 Tour de France: three riders arrive together, and the three the model had
+given the best chances come 9 minutes 35 seconds later. Past two minutes the axis is broken.
 
 A rating by terrain forecasts stages better than a ranking by the points of the last 12 months. The
 model kept is a Plackett-Luce rating: one per rider plus a deviation for each of five terrain classes
@@ -44,11 +47,13 @@ class. Gaps within 0.05 of 0 are grey.
 
 ## How I know
 
-- **Seasons have one role each.** 2012 to 2018 chooses every setting and number, 2019 is scored once,
-  2020 only updates the ratings, and 2021 is read by a single script, `scripts/evaluate_test.py`,
+- **Seasons have one role each.** 2012 to 2018 chooses every setting and number, 2019 is scored once
+  and decides which model is kept, 2020 only updates the ratings, and 2021 is read by a single script, `scripts/evaluate_test.py`,
   which refuses to write its report twice. A test checks that nothing else reads it.
-- **No forecast sees its future.** It uses only what is dated before the start. Before each score, a
-  sample of finishes is replayed on tables cut at its date, and the run stops if a forecast changes.
+- **No forecast reads a result dated after its start.** Before each score, a sample of finishes is
+  replayed on tables cut at its date, and the run stops if a forecast changes. Two things do come
+  from after a race: stage types are read from pages written later, and disqualifications are
+  retroactive.
 - **Every figure has something to beat.** The reference, the floor, and an interval that resamples
   whole editions. Each model is first tested on a synthetic peloton whose strengths are known.
 - **Choices are written before they are used.** The setting and numbers kept are fixed in
@@ -60,21 +65,22 @@ class. Gaps within 0.05 of 0 are grey.
 - **One season, and a partial one.** The results file stops at 2021-09-21: Paris-Roubaix
   (2021-10-03) has no row, for a reason not established, and Il Lombardia (2021-10-09) came after the
   file was extracted. The results of 2021 were public before the choices were fixed.
-- **Nothing is gained on hilly stages.** In 2021 the log loss is below the reference's on flat,
+- **On hilly stages the winner gets no more than with the points ranking.** In 2021 the log loss is below the reference's on flat,
   mountain and time trial stages, and above it on hilly stages, the largest class (69 stages). What
   Plackett-Luce adds to the Elo by terrain is concentrated: about 70% of it is in 17 time trials.
 - **Favourites are over-estimated.** Riders given 0.7 or more for the top 10 finish there 74% of the
-  time for a mean of 0.81 (144 riders in 2021), 70% for 0.82 among the one-day finishes of 2021, and
-  71% for 0.82 in 2019.
+  time for a mean of 0.81 (144 riders in 2021), 70% for 0.82 among the one-day races and first stages
+  of 2021, and 71% for 0.82 in 2019. These shares have no interval, and why the calibration slope
+  does not show the gap was not tested.
 - **One-day races are not evaluated**, although the question asks about them: their field in the data
-  is the riders who finished, known only after the start. On the 62 such finishes of 2021 the log loss
-  gain over the reference holds 0 and the Brier gain does not, so they neither show nor refute the
-  model.
+  is the riders who finished, known only after the start. First stages of a race are in the same
+  case. On these 62 finishes of 2021 the log loss gain over the reference holds 0 and the Brier gain
+  does not, so they neither show nor refute the model.
 - **Nothing is claimed on one rider on one terrain.** With the setting kept, a synthetic peloton gives
   back the strengths with a correlation of 0.71 to 0.80, where 0.9 was asked.
 
-The other limits (stage types written after the races, retroactive disqualifications, a simulator
-without team tactics) are in `model_card.md`.
+`model_card.md` gives the other limits, among them the second tier, where what Plackett-Luce adds
+to the Elo by terrain is not distinguishable from 0, and a race simulator that knows no team tactics.
 
 ## Run it
 
