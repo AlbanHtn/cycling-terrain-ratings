@@ -2436,3 +2436,24 @@ country, on 23 finishes of 2017 and 2018. Each of the two is in the forecast fie
 those finishes counts one rider too many, and the road draws two dots. The two seasons are among
 those the settings were chosen on. Joining them changes the staging tables and published figures: it
 is left for a change of its own.
+
+## 2026-12-17: What the public page shows, and what reproduces Plackett-Luce
+
+The README is cut for a reader with five minutes. "Where it breaks" keeps the five limits that change
+how the answer reads; the stage types written after the races, the retroactive disqualifications and
+the simulator without team tactics are in `model_card.md`. The rider counted twice on 23 finishes of
+2017 and 2018 is named in the card and not in the README: it is too small to change the answer. The
+animation and the screenshot are taken from the online app, on the finish it opens on.
+
+The chance given to the winner, 3.0% against 2.1%, is new in the README. It is the exponential of
+minus the log loss of `reports/eval_2021.md`, and reads nothing else.
+
+Plackett-Luce has two targets. `make ratings-plackett-luce` runs the search of its setting.
+`make check-plackett-luce` computes again the log loss on 2012 to 2018, the two fitted numbers and
+the replay of 50 finishes, which came from a run that left no script. It stops on a figure that
+differs from the one published. The figures of 2019 already came out of `make eval`. Those of 2021
+cannot be computed again, since the test season is read once: a test checks that the README and the
+card quote its report.
+
+Earlier entries called the reviews of the work independent readings. They now say reviews: nothing
+in the repository shows who made them.
