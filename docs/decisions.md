@@ -2442,7 +2442,8 @@ is left for a change of its own.
 The README is cut for a reader with five minutes. "Where it breaks" keeps the five limits that change
 how the answer reads; the stage types written after the races, the retroactive disqualifications and
 the simulator without team tactics are in `model_card.md`. The rider counted twice on 23 finishes of
-2017 and 2018 is named in the card and not in the README: it is too small to change the answer. The
+2017 and 2018 is named in the card and not in the README; what they change in the figures was not
+measured. The
 animation and the screenshot are taken from the online app, on the finish it opens on.
 
 The chance given to the winner, 3.0% against 2.1%, is new in the README. It is the exponential of
@@ -2460,3 +2461,23 @@ in the repository shows who made them.
 
 Run once on 2026-12-17 with no earlier score read, `make ratings-plackett-luce` scored the 640
 settings again and wrote `reports/plackett_luce_settings.md` without a change.
+
+## 2026-12-17: What a review of the public page changed
+
+The review found the figures right and nothing of the result in a forecast. It found sentences of the
+shortened README and of `docs/reproducing.md` that said more than the reports, and a check that could
+agree with itself.
+
+- 2019 chose no setting and no number, but it did decide which model is kept. Both documents say so.
+- "These shares have no interval" had been dropped from the favourites. It is back.
+- On hilly stages the Brier score of the top 10 is slightly below the reference's. "Nothing is
+  gained" is now about the winner alone.
+- "No forecast sees its future" left out the stage types read later and the retroactive
+  disqualifications. They are named beside it.
+- `make check-plackett-luce` compared the log loss with the report that
+  `make ratings-plackett-luce` writes again. It now holds 3.7432 itself, and a test checks that the
+  committed report gives the same.
+
+The animation says which stage it shows. Not changed: the search still writes its report before it
+stops on another setting, which `docs/reproducing.md` now says, and several secondary figures of the
+README are not covered by a test.
