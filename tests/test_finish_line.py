@@ -51,6 +51,13 @@ def test_riders_with_the_same_gap_form_one_group_in_the_order_of_their_places():
     assert [group["label"] for group in drawn["groups"]] == ["+0:00", "+0:14 (2)"]
 
 
+def test_the_road_says_it_is_the_observed_finish():
+    drawn = road(riders(("a", 1, 0, 0.2)), "f")
+
+    assert drawn["view"] == "observed"
+    assert drawn["label"] == "Observed · official gaps"
+
+
 def test_the_first_two_minutes_take_three_fifths_of_a_long_road():
     drawn = road(riders(("a", 1, 0, 0.2), ("b", 2, 120, 0.1), ("c", 3, 1320, 0.1)), "f")
 

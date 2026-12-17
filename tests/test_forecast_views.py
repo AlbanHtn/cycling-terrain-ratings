@@ -1,0 +1,168 @@
+"""The forecast view and the draw: what they show and what they may read."""
+
+from pathlib import Path
+
+import numpy as np
+import polars as pl
+import pytest
+
+from cycling_ratings.course import load
+from cycling_ratings.forecast_views import (
+    DRAW_SEED,
+    draw_view,
+    drawn,
+    field_view,
+    place_distribution,
+)
+from cycling_ratings.frozen import NUMBERS
+from cycling_ratings.simulate import place_frequencies
+
+DATA = Path(__file__).resolve().parents[1] / "app/data"
+TOP10_MULTIPLE = NUMBERS["plackett_luce"][1]
+# what a rider of a view is said with: nothing of the result and no time
+SAID = {"name", "team", "forecast", "chance", "top10", "p_top10", "band"}
+
+
+def riders(*rows, outside=()):
+    """One finish. A row is (rider, forecast chance); `outside` are riders without a forecast."""
+    ids = [rider for rider, _ in rows] + list(outside)
+    chances = [chance for _, chance in rows] + [None] * len(outside)
+    return pl.DataFrame(
+        {
+            "finish_id": ["f"] * len(ids),
+            "rider_id": ids,
+            "name": [rider.upper() for rider in ids],
+            "team": ["T"] * len(ids),
+            "p_win": chances,
+            "p_top10": chances,
+            "median_place": [1.0] * len(ids),
+            "place": list(range(1, len(ids) + 1)),
+            "gap_seconds": list(range(len(ids))),
+            "gap_status": ["ok"] * len(ids),
+            "restored": [False] * len(ids),
+        },
+        schema_overrides={"p_win": pl.Float64, "p_top10": pl.Float64},
+    )
+
+
+def field_of(count):
+    weights = np.arange(count, 0, -1, dtype=float)
+    return riders(*[(f"r{i:02d}", p) for i, p in enumerate(weights / weights.sum())])
+
+
+def names(view):
+    return [rider["name"] for rider in view["riders"]]
+
+
+def test_the_forecast_view_orders_the_field_by_chance_then_by_rider():
+    view = field_view(riders(("c", 0.25), ("b", 0.25), ("a", 0.5), outside=["z"]), "f")
+
+    assert view["view"] == "model"
+    assert names(view) == ["A", "B", "C"]
+    assert [rider["forecast"] for rider in view["riders"]] == [1, 2, 2]
+    assert view["riders"][0]["chance"] == "50.0%"
+
+
+def test_neither_view_says_anything_but_the_forecast_and_the_order():
+    table = riders(("a", 0.5), ("b", 0.5), outside=["z"])
+
+    model, draw = field_view(table, "f"), draw_view(table, "f", DRAW_SEED)
+
+    assert set(model) == {"view", "label", "riders"}
+    assert set(draw) == {"view", "label", "seed", "riders"}
+    assert all(set(rider) == SAID for rider in model["riders"])
+    assert all(set(rider) == SAID | {"order"} for rider in draw["riders"])
+
+
+def test_neither_view_depends_on_the_result():
+    table = riders(*[(f"r{i}", 0.125) for i in range(8)], outside=["z"])
+    other = (
+        table.filter(pl.col("p_win").is_not_null())
+        .reverse()
+        .with_columns(
+            place=pl.int_range(1, pl.len() + 1),
+            gap_seconds=pl.lit(999),
+            gap_status=pl.lit("unreadable"),
+            restored=pl.lit(True),
+        )
+    )
+
+    assert field_view(other, "f") == field_view(table, "f")
+    assert draw_view(other, "f", 3) == draw_view(table, "f", 3)
+
+
+def test_the_same_seed_gives_the_same_draw_and_another_seed_another():
+    table = field_of(30)
+
+    first, again, other = (draw_view(table, "f", seed) for seed in (5, 5, 6))
+
+    assert first == again
+    assert names(first) != names(other)
+    assert [rider["order"] for rider in first["riders"]] == list(range(1, 31))
+    assert first["label"] == "Simulated · one draw, seed 5, no time"
+
+
+def test_the_order_shown_is_the_first_of_the_draws_of_its_seed():
+    table = field_of(30)
+
+    field, orders = drawn(table, "f", 4, 100)
+
+    assert names(draw_view(table, "f", 4)) == field["name"].gather(orders[0]).to_list()
+
+
+def test_a_draw_follows_the_scale_of_the_top_10():
+    table = riders(("a", 0.9), ("b", 0.1))
+    expected = 0.9**TOP10_MULTIPLE / (0.9**TOP10_MULTIPLE + 0.1**TOP10_MULTIPLE)
+
+    places = place_distribution(table, "f", "a", DRAW_SEED)
+
+    assert places.chance == pytest.approx(expected)
+    assert places.wins == pytest.approx(expected, abs=0.01)
+    assert 0.9 - places.wins > 0.02
+
+
+def test_the_distribution_counts_each_draw_once():
+    table = field_of(12)
+
+    places = place_distribution(table, "f", "r00", DRAW_SEED, draws=500)
+
+    assert places.places["place"].to_list() == list(range(1, 13))
+    counts = places.places["draws"].to_numpy()
+    assert counts.sum() == 500
+    assert places.wins == counts[0] / 500
+    assert places.top10 == counts[:10].sum() / 500
+    reached = np.repeat(places.places["place"].to_numpy(), counts)
+    assert places.median == np.median(reached)
+
+
+@pytest.fixture(scope="module")
+def published():
+    return load(DATA)[1]
+
+
+def strongest_favourite(table):
+    return table.sort("p_win", descending=True, nulls_last=True)["finish_id"][0]
+
+
+@pytest.mark.parametrize(
+    "finish_id",
+    ["2019-tour-de-france-11", "2013-giro-d-italia-01", None],
+    ids=["opening finish", "largest field", "strongest favourite"],
+)
+def test_10000_draws_give_each_rider_their_chance_to_win_within_a_point(published, finish_id):
+    finish_id = finish_id or strongest_favourite(published)
+    field, orders = drawn(published, finish_id, DRAW_SEED, 10_000)
+    exact = field["p_win"].cast(pl.Float64).to_numpy() ** TOP10_MULTIPLE
+
+    share = place_frequencies(orders)[:, 0]
+
+    assert np.abs(share - exact / exact.sum()).max() < 0.01
+
+
+def test_the_strengths_read_from_the_tables_give_back_their_top_10(published):
+    field, orders = drawn(published, "2019-tour-de-france-11", DRAW_SEED, 100_000)
+
+    top10 = place_frequencies(orders)[:, :10].sum(axis=1)
+
+    # the tables come from 10,000 draws of their own
+    assert np.abs(top10 - field["p_top10"].to_numpy()).max() < 0.015

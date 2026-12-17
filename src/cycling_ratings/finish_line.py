@@ -37,7 +37,7 @@ def _clock(seconds: int) -> str:
     return gap_text(1, seconds, "ok").removeprefix("+")
 
 
-def _band(rank: int | None) -> str:
+def forecast_band(rank: int | None) -> str:
     if rank is None:
         return "out"
     if rank <= 3:
@@ -59,7 +59,7 @@ def _rider(row: dict) -> dict:
         "place": row["place"],
         "forecast": rank,
         "chance": None if row["p_win"] is None else percent(row["p_win"]),
-        "band": _band(rank),
+        "band": forecast_band(rank),
         "restored": row["restored"],
     }
 
@@ -88,7 +88,13 @@ def road(riders: pl.DataFrame, finish_id: str) -> dict:
         for seconds in ROUND_SECONDS
         if seconds <= knots[-1][0]
     ]
-    return {"knots": knots, "ticks": ticks, "groups": groups}
+    return {
+        "view": "observed",
+        "label": "Observed · official gaps",
+        "knots": knots,
+        "ticks": ticks,
+        "groups": groups,
+    }
 
 
 def contradiction_share(riders: pl.DataFrame) -> float:
