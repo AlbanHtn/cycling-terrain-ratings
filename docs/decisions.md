@@ -2481,3 +2481,39 @@ agree with itself.
 The animation says which stage it shows. Not changed: the search still writes its report before it
 stops on another setting, which `docs/reproducing.md` now says, and several secondary figures of the
 README are not covered by a test.
+
+## 2026-12-17: The forecast and the draw on the race page
+
+Written before the code of `forecast_views.py`, and decided by Alban on 2026-12-17. The race page
+gets the two views of "What the first version of the app holds" that were left: the forecast before
+the start and one draw of the model. No model, setting or table changes.
+
+- Strengths. They are not in `app/data/`, and need not be: the chance of winning is the softmax of
+  1.064 times the strengths, so 0.801 times its logarithm gives the strengths at the scale of the
+  top 10, up to a constant. Checked before this entry on the finish the page opens on: 100,000
+  draws give back the published chances of the top 10 within 1.1 points.
+- One scale for a draw. The table gives the chance to win at the scale of the winner, and the top
+  10 and the median place at 0.801 times it. An order of finish can follow one only. It follows the
+  scale of the top 10, the rule for places of "What the tables of the app hold", so the places, the
+  top 10 and the median agree with the table. The share of the draws a rider wins then differs from
+  the chance to win of the table, lower for a favourite: over the 2,181 finishes the largest
+  difference of a finish has a median of 3.9 points and reaches 22. The page shows both and says why.
+  Rejected: the scale of the winner, which would make the draws disagree with the top 10; two draws,
+  one per scale, which would be two different finishes under one name.
+- Seed. It starts at 1 for every finish, fixed before any draw is looked at; a new draw adds 1. The
+  order shown is the first of the 10,000 draws of its seed.
+- What the views read. The chances, the names and the team before the start of the riders of the
+  field, never a column of the result, and no time is sent to them. For a one-day race or a first
+  stage the field is the riders who finished, and both views say that chances are given that the
+  rider finishes.
+- What is drawn. The forecast view puts the riders in the order of their chance to win, the axis
+  being a rank. The draw puts them in the order drawn. Neither has a time.
+- Check. Only the chance to win has an exact value at the scale of the draws. Over 10,000 draws at
+  seed 1, the share of draws each rider wins is within one point of it, on three finishes named in
+  advance: the one the page opens on, the largest field (`2013-giro-d-italia-01`) and the finish
+  with the strongest favourite. Over all 2,181 finishes a few could exceed one point by chance.
+- The page still opens on the observed finish, which the README shows.
+
+A phase of visual layout, 5 bis, is added after this one. The integration plan had none, and the
+online page shows its drawing below the first screen of a phone. It changes the theme and the order
+of the page, not what the page says.
