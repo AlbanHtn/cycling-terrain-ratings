@@ -70,7 +70,7 @@ strengths are known, then on the seasons 2012 to 2018. It does so for one rating
 `make ratings-plackett-luce` does the same for Plackett-Luce, into
 `reports/plackett_luce_settings.md`. It keeps each score in `data/plackett_luce_scores.jsonl`, so a
 run that was stopped goes on where it was, and it stops if the search no longer gives the setting
-kept.
+kept. A full run takes about 45 minutes on 11 processes.
 
 `make check-plackett-luce` computes again, with that setting, its two fitted numbers and its log loss
 on 2012 to 2018, and replays its forecasts for 50 finishes. It takes several minutes, writes

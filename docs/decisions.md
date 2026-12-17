@@ -2457,3 +2457,6 @@ card quote its report.
 
 Earlier entries called the reviews of the work independent readings. They now say reviews: nothing
 in the repository shows who made them.
+
+Run once on 2026-12-17 with no earlier score read, `make ratings-plackett-luce` scored the 640
+settings again and wrote `reports/plackett_luce_settings.md` without a change.
