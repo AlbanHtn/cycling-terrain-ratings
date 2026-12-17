@@ -2517,3 +2517,24 @@ the start and one draw of the model. No model, setting or table changes.
 A phase of visual layout, 5 bis, is added after this one. The integration plan had none, and the
 online page shows its drawing below the first screen of a phone. It changes the theme and the order
 of the page, not what the page says.
+
+## 2026-12-17: What a review of the forecast and the draw changed
+
+The review found nothing of the result in either view, and the strengths given back exactly up to a
+constant. It found statements that said more than what is done, and one of them was a defect.
+Corrected before the views were published, and decided by Alban on 2026-12-17.
+
+- The seed did not go back to 1 when the finish changed, against "It starts at 1 for every finish"
+  of "The forecast and the draw on the race page". It does now; a change of view keeps it.
+- A share of the draws below the chance to win of the table holds for the favourite only. The second
+  favourite wins more draws than the table says on 8 of the 2,181 finishes, the third on 19.
+- The axis of the two views is the order of the list, not the rank: riders of equal chances, on
+  1,061 finishes, stand one after the other. None of them is among the first ten.
+- The team is not always read before the start. For a one-day race or a first stage, the tables take
+  it from the row of the finish itself (`marts.py`). It says nothing of the order or the time.
+- The one-point check compares the draws with the same multiple it applies, so it checks the draws,
+  not the agreement with the tables. That is what the check of the chances of the top 10 does.
+- Beside each other, the figures of the draws and those of the tables come from different draws.
+  The page says that small differences are chance.
+
+Left to the phase of layout: the sentence on the winner stands above the view of the forecast.
