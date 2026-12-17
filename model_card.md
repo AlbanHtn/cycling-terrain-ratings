@@ -138,7 +138,8 @@ before the score. The Elo by terrain beat the global Elo and the reference (C1, 
    types alone covers 174 of the 184 stages, so it is not an independent check.
 7. Results are as amended since. Disqualifications are retroactive in the file, so some fields,
    ratings and outcomes use decisions taken after a race. A rider is identified by name, country and
-   age.
+   age; one rider is known to have two identifiers, with two countries, on 23 finishes of 2017 and
+   2018, and is counted twice in their fields.
 8. The reference is weak. It is a points ranking over 12 months, not an expert's or a market's
    forecast, and nothing here says how the model compares with them.
 
@@ -157,7 +158,9 @@ in the field of the following stages.
 
 ## How to reproduce
 
-`README.md`, "Run it". The test season was read once; `scripts/evaluate_test.py` refuses to write
+`docs/reproducing.md`. The setting of Plackett-Luce is chosen again by `make ratings-plackett-luce`,
+and its figures on 2012 to 2018 are checked by `make check-plackett-luce`; those of 2019 come out of
+`make eval`. The test season was read once; `scripts/evaluate_test.py` refuses to write
 `reports/eval_2021.md` again. The run, a first stop at the staging checks and its correction are
 told in `docs/decisions.md`, "A first run of the test season stopped at the staging checks".
 

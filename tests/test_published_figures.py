@@ -4,6 +4,7 @@ The test season is read once: only the report written then is read here, never t
 """
 
 import re
+from math import exp
 from pathlib import Path
 
 import pytest
@@ -134,3 +135,14 @@ def test_the_recovery_of_the_retained_setting_is_the_one_of_its_report():
     values = [float(value) for value in given[1].split(", ")]
 
     assert f"correlation of {min(values):.2f} to {max(values):.2f}" in prose("README.md")
+
+
+def test_the_chance_given_to_the_winners_follows_from_the_log_loss():
+    chances = {
+        model: exp(-float(row["Log loss of the winner"])) for model, row in later_stages().items()
+    }
+
+    assert (
+        f"had been given {chances['plackett_luce']:.1%} on average (geometric mean), against "
+        f"{chances['reference']:.1%} with the points ranking and {chances['floor']:.1%}"
+    ) in prose("README.md")
