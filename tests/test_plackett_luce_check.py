@@ -1,13 +1,12 @@
+from pathlib import Path
+
 import polars as pl
 import pytest
 
 from cycling_ratings.eval_report import SCORES, Evaluation
-from cycling_ratings.plackett_luce_check import check_published
+from cycling_ratings.plackett_luce_check import PUBLISHED_LOG_LOSS, check_published
 
-SETTINGS_REPORT = (
-    "## Real races, 2012 to 2018\n\n640 settings. The best one has a rho of 0.25: log loss of "
-    "the winner 3.7432, beta 1.064. On the same finishes the reference has 4.0944.\n"
-)
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def evaluation_of(*rows):
@@ -43,25 +42,25 @@ def test_the_published_log_loss_passes():
         ("reference", "later_stage", 9.0),
     )
 
-    assert check_published(evaluation, SETTINGS_REPORT) == pytest.approx(3.7432)
+    assert check_published(evaluation) == pytest.approx(3.7432)
 
 
 def test_another_log_loss_stops_the_check():
     evaluation = evaluation_of(("plackett_luce", "later_stage", 3.7434))
 
     with pytest.raises(RuntimeError, match="3.7434"):
-        check_published(evaluation, SETTINGS_REPORT)
+        check_published(evaluation)
 
 
 def test_a_check_with_no_stage_of_the_model_stops():
     evaluation = evaluation_of(("reference", "later_stage", 3.7432))
 
     with pytest.raises(RuntimeError, match="no stage"):
-        check_published(evaluation, SETTINGS_REPORT)
+        check_published(evaluation)
 
 
-def test_a_report_without_the_figure_stops_the_check():
-    evaluation = evaluation_of(("plackett_luce", "later_stage", 3.7432))
+def test_the_log_loss_kept_is_the_one_of_the_settings_report():
+    """The check holds it itself: the search of the setting writes that report again."""
+    report = (ROOT / "reports/plackett_luce_settings.md").read_text(encoding="utf-8")
 
-    with pytest.raises(RuntimeError, match="does not give"):
-        check_published(evaluation, "## Synthetic peloton\n")
+    assert f"log loss of the winner {PUBLISHED_LOG_LOSS}, beta" in report

@@ -4,7 +4,6 @@ Its log loss, its two numbers and the replay of its forecasts, as recorded in do
 "The setting and numbers of Plackett-Luce are fixed". Nothing is chosen and no report is written.
 """
 
-import re
 from functools import partial
 from pathlib import Path
 
@@ -24,25 +23,24 @@ from cycling_ratings.eval_report import (
 from cycling_ratings.frozen import PLACKETT_LUCE, check_inputs, check_numbers
 from cycling_ratings.ratings.plackett_luce import PlackettLuce
 from cycling_ratings.staging.__main__ import TABLES_PATH
-from cycling_ratings.tuning_plackett_luce import REPORT_PATH, process_pool
+from cycling_ratings.tuning_plackett_luce import process_pool
 
 NAME = "plackett_luce"
 CHECKED = {REFERENCE: MODELS[REFERENCE], NAME: partial(PlackettLuce, PLACKETT_LUCE)}
+# held here, since the search of the setting writes its report again
+PUBLISHED_LOG_LOSS = "3.7432"
 # the replay is the long part; each process holds its own copy of the tables
 WORKERS = 4
 
 
-def check_published(evaluation: Evaluation, settings_report: str) -> float:
-    """The log loss of the winner, which has to be the one the report of the settings gives."""
-    given = re.search(r"log loss of the winner (\d+\.\d{4}), beta", settings_report)
-    if given is None:
-        raise RuntimeError("the report does not give the log loss of the setting kept")
+def check_published(evaluation: Evaluation) -> float:
+    """The log loss of the winner, which has to be the one published."""
     losses = evaluation.scores.filter(model=NAME, group="later_stage")["log_loss"]
     if losses.is_empty():
         raise RuntimeError(f"no stage was scored for {NAME}")
     found = float(losses.mean())
-    if f"{found:.4f}" != given[1]:
-        raise RuntimeError(f"log loss of {NAME}: {found:.4f}, published {given[1]}")
+    if f"{found:.4f}" != PUBLISHED_LOG_LOSS:
+        raise RuntimeError(f"log loss of {NAME}: {found:.4f}, published {PUBLISHED_LOG_LOSS}")
     return found
 
 
@@ -66,7 +64,7 @@ def main() -> None:
             replay.result()
         evaluation = fitted.result()
     check_numbers(evaluation.numbers, required=tuple(CHECKED))
-    log_loss = check_published(evaluation, REPORT_PATH.read_text(encoding="utf-8"))
+    log_loss = check_published(evaluation)
     beta, multiple = evaluation.numbers[NAME]
     print(f"replay: {len(sample)} finishes, no forecast changed")
     print(f"{NAME}: log loss {log_loss:.4f}, beta {beta:.3f}, top 10 {multiple:.3f}")
