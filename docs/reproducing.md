@@ -111,5 +111,7 @@ no earlier stage in the file, is the riders who finished, so its forecast is con
 finishing. It needs the staging tables and takes several minutes.
 
 `make app` serves the race page from `app/data/` alone: for a finish of 2012 to 2020, what the model
-gave each rider and what happened, with the finish drawn at the official time gaps. It needs neither
+gave each rider and what happened. The finish line has three views: the forecast, one draw of the
+model, and the real finish drawn at the official time gaps. A draw follows the scale of the top 10,
+so a favourite comes first in fewer draws than the chance to win of the table says. It needs neither
 the results file nor the staging tables.
