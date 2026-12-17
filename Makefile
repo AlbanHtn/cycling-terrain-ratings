@@ -1,4 +1,4 @@
-.PHONY: setup lint test data audit staging marts ratings eval figure app
+.PHONY: setup lint test data audit staging marts ratings ratings-plackett-luce check-plackett-luce eval figure app
 
 setup:
 	uv sync
@@ -27,6 +27,12 @@ marts:
 
 ratings:
 	uv run python -m cycling_ratings.tuning
+
+ratings-plackett-luce:
+	uv run python -m cycling_ratings.tuning_plackett_luce
+
+check-plackett-luce:
+	uv run python -m cycling_ratings.plackett_luce_check
 
 eval:
 	uv run python -m cycling_ratings.eval_report
