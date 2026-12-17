@@ -169,7 +169,7 @@ about reading the file:
 
 ## 2026-12-07: What a review of the audit corrected
 
-An independent reading of the audit found these faults, since fixed:
+A review of the audit found these faults, since fixed:
 
 - Finishes were also cut between riders sharing a rank, which split 4 one-day races. With the
   new rule, set after seeing seasons 2010 to 2020, one-day races with a complete top 20 go from
@@ -838,7 +838,7 @@ Settled before any model exists, so that models and the reference compete on equ
 
 ## 2026-12-08: What a review of the evaluation settled
 
-An independent reading found no leak in the forecasts. Written before any model exists.
+A review found no leak in the forecasts. Written before any model exists.
 
 - C1, C2 and C4 are decided by the figure, as planned. Each is given with its 95% interval,
   resampling whole editions, and a difference whose interval holds 0 is called not
@@ -986,7 +986,7 @@ not to use: there, every place carries the same strength.
 
 ## 2026-12-08: What a review of the global Elo settled
 
-An independent reading found no leak. It found two statements that went further than the work.
+A review found no leak. It found two statements that went further than the work.
 
 The half-life: "The grids of the global Elo" says it is doubled above 730 days. The code only
 halved it below 180, and the best setting had 730. The rule is now applied as written, which adds
@@ -1214,7 +1214,7 @@ is open, and is to be settled before 2019 is computed.
 
 ## 2026-12-08: What a review of the Elo by terrain settled
 
-An independent reading found no leak in the code and recomputed the figures. It found conclusions
+A review found no leak in the code and recomputed the figures. It found conclusions
 that went further than the work.
 
 "Stage types hold, by one stage" says too much. The written rule was applied, but:
@@ -1818,7 +1818,7 @@ variant is scored on 2021.
 
 ## 2026-12-11: What a review of the run of the test season changed
 
-An independent reading of the run, before it was launched and without any result of 2021. Its
+A review of the run, before it was launched and without any result of 2021. Its
 verdict: one fault that would have written a wrong but plausible report, and checks that could pass
 without checking anything.
 
@@ -1899,7 +1899,7 @@ rider by terrain, and the uncertainty of the ratings has no check yet.
 
 ## 2026-12-13: What a review of the test season added
 
-An independent reading of the test season, after the report was written and committed as it came.
+A review of the test season, after the report was written and committed as it came.
 It found no contamination: the numbers and setting are those fixed before, the correction of the
 first run touched no model, number or file under a digest, and nothing was chosen after 2021. It
 found claims in "What the test season gave" that said too little. They are put right here; the
@@ -1996,7 +1996,7 @@ the ratings.
 
 ## 2026-12-13: What a second review of the card, the README and the simulator changed
 
-An independent reading of `model_card.md`, `README.md`, the figure and the simulator, after they were
+A review of `model_card.md`, `README.md`, the figure and the simulator, after they were
 committed. It found no wrong number and nothing in the models; it found sentences that said more or
 less than the reports. Nothing under a digest, no frozen number and no report changed.
 
