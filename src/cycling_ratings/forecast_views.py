@@ -83,6 +83,22 @@ def place_distribution(
     )
 
 
+def comparison(riders: pl.DataFrame, finish_id: str, rider_id: str, places: Places) -> pl.DataFrame:
+    """What the draws gave a rider beside what the tables of the page say."""
+    row = field(riders, finish_id).row(by_predicate=pl.col("rider_id") == rider_id, named=True)
+    return pl.DataFrame(
+        {
+            "Figure": ["Chance to win", "Chance of the top 10", "Median place"],
+            "These draws": [percent(places.wins), percent(places.top10), f"{places.median:g}"],
+            "Tables of the page": [
+                percent(row["p_win"]),
+                percent(row["p_top10"]),
+                f"{row['median_place']:g}",
+            ],
+        }
+    )
+
+
 def _log_strengths(rows: pl.DataFrame) -> np.ndarray:
     # the chance to win is a softmax of the strengths: its logarithm gives them back, up to a
     # constant, at the scale of the winner

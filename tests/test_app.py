@@ -6,10 +6,12 @@ import sys
 from pathlib import Path
 
 import polars as pl
+import pytest
 from streamlit.testing.v1 import AppTest
 
 from cycling_ratings.course import load
 from cycling_ratings.finish_line import road
+from cycling_ratings.forecast_views import draw_view, field, field_view
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "app/streamlit_app.py"
@@ -89,9 +91,11 @@ def test_the_page_credits_both_sources_and_says_why_2021_is_absent():
         assert expected in text
 
 
-def chosen(season, race, finish_id):
+def chosen(season, race, finish_id, view=None):
     # chosen before the first run: after a season change the harness keeps the old finish
     app = AppTest.from_file(str(PAGE), default_timeout=60)
+    if view:
+        app.session_state["view"] = view
     app.session_state["season"] = season
     app.session_state["race"] = race
     app.session_state["finish"] = finish_id
@@ -163,3 +167,80 @@ def test_the_page_runs_in_a_process_that_does_not_have_its_folder_on_the_path(tm
     )
 
     assert run.returncode == 0, run.stderr[-2000:]
+
+
+STAGE = (2019, "Tour de France", "2019-tour-de-france-12")
+
+
+def drawing(app):
+    (component,) = app.get("bidi_component")
+    return json.loads(component.proto.json)
+
+
+def published():
+    return load(ROOT / "app/data")[1]
+
+
+def test_the_page_opens_on_the_observed_finish():
+    assert drawing(page())["view"] == "observed"
+
+
+def test_the_model_view_is_given_the_forecast_only():
+    app = chosen(*STAGE, view="Model")
+
+    assert not app.exception
+    assert drawing(app) == field_view(published(), STAGE[2])
+
+
+def test_the_draw_starts_at_seed_1_and_a_new_draw_adds_1():
+    app = chosen(*STAGE, view="Simulated")
+    first = drawing(app)
+
+    app.button(key="new_draw").click().run()
+
+    assert first == draw_view(published(), STAGE[2], 1)
+    assert app.number_input(key="seed").value == 2
+    assert drawing(app) == draw_view(published(), STAGE[2], 2)
+
+
+def test_the_seed_is_kept_when_the_view_changes():
+    app = chosen(*STAGE, view="Simulated")
+    app.number_input(key="seed").set_value(7).run()
+
+    app.session_state["view"] = "Model"
+    app.run()
+    app.session_state["view"] = "Simulated"
+    app.run()
+
+    assert app.number_input(key="seed").value == 7
+
+
+def test_the_places_of_the_draws_are_first_those_of_the_favourite():
+    app = chosen(*STAGE, view="Simulated")
+
+    app.toggle(key="places").set_value(True).run()
+
+    assert not app.exception
+    favourite = field(published(), STAGE[2])["rider_id"][0]
+    assert app.selectbox(key=f"rider-{STAGE[2]}").value == favourite
+    (table,) = app.table
+    assert table.value["Figure"].tolist()[0] == "Chance to win"
+
+
+def test_a_finish_with_too_few_gaps_still_draws_the_forecast():
+    app = chosen(2017, "Santos Tour Down Under", "2017-santos-tour-down-under-04", view="Model")
+
+    assert not app.exception
+    assert drawing(app)["view"] == "model"
+
+
+@pytest.mark.parametrize("view", ["Model", "Simulated"])
+def test_both_views_say_when_chances_are_given_that_the_rider_finishes(view):
+    one_day = chosen(2012, "Amstel Gold Race", "2012-amstel-gold-race", view=view)
+    later = chosen(*STAGE, view=view)
+
+    def under_the_drawing(app):
+        return " ".join(element.value for element in app.caption)
+
+    assert "given that the rider finishes" in under_the_drawing(one_day)
+    assert "given that the rider finishes" not in under_the_drawing(later)

@@ -1,5 +1,7 @@
-// Draws what cycling_ratings.finish_line.road gives: a group is the riders of one time, `at` its
-// place on the road from 0 (the line) to 1. Nothing is computed about the finish here.
+// Draws one of three views of a finish. Observed, from cycling_ratings.finish_line.road: a group is
+// the riders of one time, `at` its place on the road from 0 (the line) to 1. Model and simulated,
+// from cycling_ratings.forecast_views: riders in the order of the list, by rank and never by time.
+// Nothing is computed about the finish here.
 
 const SVG = "http://www.w3.org/2000/svg"
 const HEIGHT = 272
@@ -11,6 +13,12 @@ const MARGIN_LEFT = 44
 const MARGIN_RIGHT = 14
 const SWEEP_MS = 10000
 const POINTING_REACH = 14
+// the first riders of an order each have a lane and their name, the others share the rows below
+const NAMED = 5
+const LANE = 18
+const ROW = 12
+const ROW_STEP = 3
+const RANK_TICKS = [1, 10, 25, 50, 100, 150, 200]
 
 const states = new WeakMap()
 
@@ -63,18 +71,44 @@ function labels(svg, entries, y, width) {
   }
 }
 
-function draw(svg, road) {
-  const width = svg.clientWidth
+// the ground of every view: the surface, the axis and, where riders cross it, the line
+function ground(svg, width, crossed) {
   const line = width - MARGIN_RIGHT
-  const x = (at) => line - at * (line - MARGIN_LEFT)
   const bottom = ROAD_TOP + ROAD_HEIGHT
   svg.replaceChildren()
   svg.setAttribute("height", HEIGHT)
   svg.setAttribute("viewBox", `0 0 ${width} ${HEIGHT}`)
-
   element("rect", { class: "surface", x: 0, y: ROAD_TOP, width, height: ROAD_HEIGHT }, svg)
   element("line", { class: "axis", x1: 0, x2: line, y1: bottom + 6, y2: bottom + 6 }, svg)
-  element("line", { class: "line", x1: line + 5, x2: line + 5, y1: ROAD_TOP, y2: bottom }, svg)
+  if (crossed) {
+    const at = line + 5
+    element("line", { class: "line", x1: at, x2: at, y1: ROAD_TOP, y2: bottom }, svg)
+  }
+  return { line, bottom, x: (at) => line - at * (line - MARGIN_LEFT) }
+}
+
+function mark(svg, { cx, cy, rider }, { radius, winner }) {
+  const classes = ["dot", rider.band]
+  if (rider.restored) classes.push("restored")
+  if (winner) classes.push("winner")
+  const side = RADIUS * 3.2
+  const shape = winner
+    ? element("rect", {
+        x: cx - side / 2,
+        y: cy - side / 2,
+        width: side,
+        height: side,
+        transform: `rotate(45 ${cx} ${cy})`,
+      })
+    : element("circle", { cx, cy, r: radius })
+  shape.setAttribute("class", classes.join(" "))
+  shape.dataset.name = rider.name
+  svg.append(shape)
+  return shape
+}
+
+function drawObserved(svg, road, width) {
+  const { bottom, line, x } = ground(svg, width, true)
   for (const group of road.groups) {
     const at = x(group.at)
     const tick = { class: "group-tick", x1: at, x2: at, y1: bottom + 1, y2: bottom + 11 }
@@ -85,8 +119,8 @@ function draw(svg, road) {
   if (road.knots.length === 3) {
     const at = x(road.knots[1][1])
     for (const shift of [-3, 3]) {
-      const mark = { x1: at + shift - 3, x2: at + shift + 3, y1: bottom + 11, y2: bottom + 1 }
-      element("line", { class: "axis", ...mark }, svg)
+      const slash = { x1: at + shift - 3, x2: at + shift + 3, y1: bottom + 11, y2: bottom + 1 }
+      element("line", { class: "axis", ...slash }, svg)
     }
   }
   const ticks = road.ticks.map((tick) => ({ at: x(tick.at), text: tick.label }))
@@ -96,34 +130,71 @@ function draw(svg, road) {
 
   const dots = place(road.groups, x)
   for (const dot of dots) {
-    const { rider } = dot
-    const classes = ["dot", rider.band]
-    if (rider.restored) classes.push("restored")
-    if (rider.place === 1) classes.push("winner")
-    const side = RADIUS * 3.2
-    const shape =
-      rider.place === 1
-        ? element("rect", {
-            x: dot.cx - side / 2,
-            y: dot.cy - side / 2,
-            width: side,
-            height: side,
-            transform: `rotate(45 ${dot.cx} ${dot.cy})`,
-          })
-        : element("circle", { cx: dot.cx, cy: dot.cy, r: RADIUS })
-    shape.setAttribute("class", classes.join(" "))
-    Object.assign(shape.dataset, {
+    dot.at = dot.group.at
+    dot.node = mark(svg, dot, { radius: RADIUS, winner: dot.rider.place === 1 })
+    Object.assign(dot.node.dataset, {
       seconds: dot.group.seconds,
-      name: rider.name,
       shift: (x(dot.group.at) - dot.cx).toFixed(1),
     })
-    svg.append(shape)
-    dot.node = shape
   }
   // over its neighbours of the same time
   for (const dot of dots) if (dot.rider.place === 1) svg.append(dot.node)
-  const cursor = element("line", { class: "cursor", y1: ROAD_TOP, y2: bottom }, svg)
-  return { dots, cursor, x }
+  return { dots, x, line }
+}
+
+// The axis is a rank, on a square root scale that opens the front of the field.
+function drawRanked(svg, view, width) {
+  const simulated = view.view === "simulated"
+  const { bottom, line, x } = ground(svg, width, simulated)
+  const count = view.riders.length
+  const along = (index) => Math.sqrt(index / Math.max(count - 1, 1))
+  const ribbon = ROAD_TOP + NAMED * LANE + ROW
+  const rows = Math.floor((bottom - ribbon) / ROW)
+
+  const ticks = RANK_TICKS.filter((rank) => rank <= count).map((rank) => ({
+    at: x(along(rank - 1)),
+    text: rank === 1 ? (simulated ? "place 1" : "rank 1") : String(rank),
+  }))
+  for (const { at } of ticks) {
+    element("line", { class: "group-tick", x1: at, x2: at, y1: bottom + 1, y2: bottom + 11 }, svg)
+  }
+  labels(svg, ticks, HEIGHT - 8, width)
+
+  const dots = view.riders.map((rider, index) => ({
+    rider,
+    index,
+    at: along(index),
+    cx: x(along(index)),
+    cy:
+      index < NAMED
+        ? ROAD_TOP + LANE / 2 + 3 + index * LANE
+        : ribbon + (((index - NAMED) * ROW_STEP) % rows) * ROW + ROW / 2,
+  }))
+  for (const dot of dots) {
+    const radius = simulated ? RADIUS : 1.4 + 5 * Math.sqrt(dot.rider.p_top10)
+    dot.node = mark(svg, dot, { radius, winner: simulated && dot.index === 0 })
+  }
+  for (const dot of dots.slice(0, NAMED)) {
+    const { name, chance } = dot.rider
+    const text = element("text", { class: "name", x: dot.cx - 9, y: dot.cy + 4 }, svg)
+    text.setAttribute("text-anchor", "end")
+    text.textContent = simulated ? name : `${name} · ${chance}`
+    // squeezed rather than cut when a small field leaves a long name little room
+    const room = dot.cx - 11
+    if (text.getComputedTextLength() > room) {
+      text.setAttribute("textLength", room)
+      text.setAttribute("lengthAdjust", "spacingAndGlyphs")
+    }
+    dot.name = text
+  }
+  return { dots, x, line }
+}
+
+function draw(svg, data) {
+  const width = svg.clientWidth
+  const drawn = (data.view === "observed" ? drawObserved : drawRanked)(svg, data, width)
+  const ends = { class: "cursor", y1: ROAD_TOP, y2: ROAD_TOP + ROAD_HEIGHT }
+  return { ...drawn, cursor: element("line", ends, svg) }
 }
 
 // the road of a finish in one time is longer than its last rider
@@ -144,20 +215,46 @@ function clockText(at, knots, last) {
   return `+${minutes}:${rest}`
 }
 
-function description({ group, rider }) {
+function description(view, { group, rider, index }) {
   const forecast =
     rider.forecast === null
       ? "Not in the forecast field"
       : `Forecast rank ${rider.forecast}, ${rider.chance} to win`
-  return [
-    rider.name,
-    rider.team,
-    `Place ${rider.place}, ${group.label.split(" ")[0]}`,
-    forecast,
-    rider.restored ? "Row put back" : null,
-  ]
-    .filter(Boolean)
-    .join("\n")
+  const lines = {
+    observed: () => [
+      `Place ${rider.place}, ${group.label.split(" ")[0]}`,
+      forecast,
+      rider.restored ? "Row put back" : null,
+    ],
+    model: () => [forecast, `${rider.top10} for the top 10`],
+    simulated: () => [`Place ${index + 1} in this draw`, forecast],
+  }
+  return [rider.name, rider.team, ...lines[view]()].filter(Boolean).join("\n")
+}
+
+// what the clock says at `at`, and how a screen reader is told it
+function reading(data, dots, at) {
+  if (data.view === "observed") {
+    const time = clockText(at, data.knots, data.groups.at(-1)?.seconds ?? 0)
+    return [time, `${time} after the winner`]
+  }
+  const across = dots.filter((dot) => dot.at <= at + 1e-9).length
+  return [`${across} of ${dots.length}`, `${across} of ${dots.length} riders across the line`]
+}
+
+function summary(data, dots) {
+  const riders = dots.length
+  if (data.view === "model") {
+    return `Forecast: ${riders} riders, most likely winner ${dots[0]?.rider.name}`
+  }
+  if (data.view === "simulated") {
+    return `One draw: ${riders} riders, first ${dots[0]?.rider.name}`
+  }
+  const winner = dots.find((dot) => dot.rider.place === 1)
+  return (
+    `Finish line: ${riders} riders in ${data.groups.length} groups` +
+    (winner ? `, won by ${winner.rider.name}` : "")
+  )
 }
 
 function isDark(root) {
@@ -184,6 +281,16 @@ export default function ({ data, parentElement }) {
   if (!state || state.finish !== finish) state = { finish, at: 1 }
   states.set(parentElement, state)
   root.dataset.mode = isDark(root) ? "dark" : "light"
+  root.querySelector(".register").textContent = data.label
+  // the forecast has no order of arrival to run through
+  root.querySelector(".controls").hidden = data.view === "model"
+  slider.setAttribute(
+    "aria-label",
+    data.view === "observed" ? "Time after the winner" : "Riders across the line",
+  )
+  for (const entry of root.querySelectorAll("[data-views]")) {
+    entry.hidden = !entry.dataset.views.split(" ").includes(data.view)
+  }
 
   let drawing = null
   let frame = null
@@ -195,11 +302,14 @@ export default function ({ data, parentElement }) {
     drawing.cursor.setAttribute("x2", x)
     drawing.cursor.style.display = state.at < 1 ? "" : "none"
     for (const dot of drawing.dots) {
-      dot.node.classList.toggle("coming", dot.group.at > state.at + 1e-9)
+      const coming = dot.at > state.at + 1e-9
+      dot.node.classList.toggle("coming", coming)
+      if (dot.name) dot.name.style.visibility = coming ? "hidden" : ""
     }
     slider.value = Math.round(state.at * 1000)
-    output.textContent = clockText(state.at, data.knots, data.groups.at(-1)?.seconds ?? 0)
-    slider.setAttribute("aria-valuetext", `${output.textContent} after the winner`)
+    const [shown, said] = reading(data, drawing.dots, state.at)
+    output.textContent = shown
+    slider.setAttribute("aria-valuetext", said)
   }
 
   const stop = () => {
@@ -241,7 +351,7 @@ export default function ({ data, parentElement }) {
     if (!nearest) return
     pointed = nearest
     nearest.node.classList.add("pointed")
-    tip.textContent = description(nearest)
+    tip.textContent = description(data.view, nearest)
     tip.hidden = false
     const left = nearest.cx + 12
     const flipped = left + tip.offsetWidth > box.width
@@ -252,13 +362,7 @@ export default function ({ data, parentElement }) {
   const redraw = () => {
     forget()
     drawing = draw(svg, data)
-    const riders = drawing.dots.length
-    const winner = drawing.dots.find((dot) => dot.rider.place === 1)
-    svg.setAttribute(
-      "aria-label",
-      `Finish line: ${riders} riders in ${data.groups.length} groups` +
-        (winner ? `, won by ${winner.rider.name}` : ""),
-    )
+    svg.setAttribute("aria-label", summary(data, drawing.dots))
     show()
   }
 

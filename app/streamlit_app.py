@@ -17,16 +17,27 @@ from cycling_ratings.course import (  # noqa: E402
     finish_label,
     load,
     notices,
+    percent,
     result_view,
     start_view,
     winner_summary,
 )
 from cycling_ratings.finish_line import apart, contradiction_share, road  # noqa: E402
+from cycling_ratings.forecast_views import (  # noqa: E402
+    DRAW_SEED,
+    comparison,
+    draw_view,
+    field,
+    field_view,
+    place_distribution,
+)
 
 # the first mountain stage of the 2019 Tour that was announced as one before its start, in a
 # season on which no setting was chosen
 DEFAULT_FINISH = "2019-tour-de-france-11"
 REPOSITORY = "https://github.com/AlbanHtn/cycling-terrain-ratings"
+VIEWS = ("Model", "Simulated", "Observed")
+CONDITIONAL = "Chances are given that the rider finishes."
 COLUMNS = {
     "place": st.column_config.NumberColumn("Place"),
     "rider": "Rider",
@@ -53,6 +64,87 @@ def table(view: pl.DataFrame, alt: str) -> None:
     # in percent with three significant figures, so that no chance reads as zero
     view = view.with_columns(pl.col("p_win", "p_top10") * 100)
     st.dataframe(view, column_config=COLUMNS, hide_index=True, placeholder="-", alt=alt)
+
+
+def observed_finish(finish: dict) -> None:
+    finish_id = finish["finish_id"]
+    if finish["gaps"] == "insufficient":
+        st.markdown("No road is drawn: most gaps of this finish are not available.")
+        return
+    drawn = road(riders, finish_id)
+    finish_line(drawn, key="road")
+    said = [
+        "Distance on this road is time behind the winner, not metres.",
+        "Riders of the same time are one group.",
+        "A large group extends behind its mark on the axis.",
+    ]
+    # a broken road has a knot between its two ends
+    if len(drawn["knots"]) > 2:
+        said.append("Past two minutes, where the axis is broken, the scale is tighter.")
+    said.append("Colour is the rank the forecast gave the rider.")
+    st.caption(" ".join(said))
+    aside = apart(riders, finish_id)
+    if aside.height:
+        who = "rider of this finish is" if aside.height == 1 else "riders of this finish are"
+        st.markdown(f"{aside.height} {who} listed apart, with no usable gap:")
+        st.table(aside, hide_index=True)
+
+
+def forecast_before(finish: dict) -> None:
+    finish_line(field_view(riders, finish["finish_id"]), key="road")
+    said = [
+        "The riders of the field by chance to win, the most likely at the right.",
+        "The axis is a rank, not a time; its scale opens the front of the field.",
+        "Colour is the forecast rank, size the chance of the top 10.",
+    ]
+    if finish["group"] == "conditional":
+        said.append(CONDITIONAL)
+    st.caption(" ".join(said))
+
+
+def new_draw() -> None:
+    st.session_state["seed"] += 1
+
+
+def one_draw(finish: dict) -> None:
+    finish_id = finish["finish_id"]
+    with st.container(horizontal=True, vertical_alignment="bottom"):
+        seed = st.number_input("Seed", min_value=1, step=1, key="seed", width=160)
+        st.button("New draw", on_click=new_draw, key="new_draw")
+    finish_line(draw_view(riders, finish_id, seed), key="road")
+    said = [
+        "One order of arrival drawn from the model, with no time and no gap. It is not a race.",
+        "Riders are drawn at the scale of the top 10 and of the places, not that of the Win "
+        "column: a favourite comes first in fewer draws than that column says.",
+    ]
+    if finish["group"] == "conditional":
+        said.append(CONDITIONAL)
+    st.caption(" ".join(said))
+    if st.toggle("Show the places over 10,000 draws", key="places"):
+        places_of_the_draws(finish_id, seed)
+
+
+def places_of_the_draws(finish_id: str, seed: int) -> None:
+    names = dict(field(riders, finish_id).select("rider_id", "name").iter_rows())
+    rider_id = st.selectbox("Rider", list(names), format_func=names.get, key=f"rider-{finish_id}")
+    found = place_distribution(riders, finish_id, rider_id, seed)
+    st.table(
+        comparison(riders, finish_id, rider_id, found),
+        hide_index=True,
+        alt=f"Figures of {names[rider_id]} in the draws and in the tables",
+    )
+    st.markdown(
+        f"At the scale of the draws, the exact chance of this rider to win is "
+        f"{percent(found.chance)}."
+    )
+    st.bar_chart(
+        found.places.with_columns(share=pl.col("draws") * 100 / found.places["draws"].sum()),
+        x="place",
+        y="share",
+        x_label="Place in the draw",
+        y_label="Share of the draws (%)",
+        alt=f"Share of 10,000 draws in which {names[rider_id]} took each place",
+    )
 
 
 st.set_page_config(page_title="Cycling Terrain Ratings: a race", layout="wide")
@@ -96,27 +188,11 @@ result = result_view(riders, finish_id)
 st.info("\n".join(f"- {said}" for said in notices(finish, result["place"].to_list())))
 st.markdown(f"**{winner_summary(riders, finish_id, finish['group'])}**")
 
-st.subheader("Finish line (observed)")
-if finish["gaps"] == "insufficient":
-    st.markdown("No road is drawn: most gaps of this finish are not available.")
-else:
-    drawn = road(riders, finish_id)
-    finish_line(drawn, key="road")
-    said = [
-        "Distance on this road is time behind the winner, not metres.",
-        "Riders of the same time are one group.",
-        "A large group extends behind its mark on the axis.",
-    ]
-    # a broken road has a knot between its two ends
-    if len(drawn["knots"]) > 2:
-        said.append("Past two minutes, where the axis is broken, the scale is tighter.")
-    said.append("Colour is the rank the forecast gave the rider.")
-    st.caption(" ".join(said))
-    aside = apart(riders, finish_id)
-    if aside.height:
-        who = "rider of this finish is" if aside.height == 1 else "riders of this finish are"
-        st.markdown(f"{aside.height} {who} listed apart, with no usable gap:")
-        st.table(aside, hide_index=True)
+st.subheader("Finish line")
+# kept while another view hides the field that sets it
+st.session_state["seed"] = st.session_state.get("seed", DRAW_SEED)
+view = st.segmented_control("View", VIEWS, default="Observed", required=True, key="view")
+{"Model": forecast_before, "Simulated": one_draw, "Observed": observed_finish}[view](finish)
 
 before, after = st.tabs(["Forecast (model)", "Forecast and result (model, observed)"])
 with before:

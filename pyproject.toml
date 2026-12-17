@@ -9,7 +9,7 @@ dependencies = [
     "numpy>=2.5.5",
     "pandera[polars]>=0.36.0",
     "polars",
-    "streamlit>=1.57",
+    "streamlit>=1.68",
 ]
 
 [dependency-groups]

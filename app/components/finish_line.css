@@ -15,6 +15,16 @@
   --other: #1b64be;
 }
 
+.register {
+  margin: 0 0 0.35rem;
+  font-weight: 600;
+}
+
+.controls[hidden],
+.legend li[hidden] {
+  display: none;
+}
+
 .controls {
   display: flex;
   align-items: center;
@@ -57,6 +67,13 @@ svg {
 svg text {
   fill: currentColor;
   font-size: 11px;
+}
+
+/* a name stays readable over the dots it crosses */
+svg text.name {
+  paint-order: stroke;
+  stroke: var(--st-secondary-background-color);
+  stroke-width: 3px;
 }
 
 .surface {

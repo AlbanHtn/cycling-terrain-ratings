@@ -9,6 +9,7 @@ import pytest
 from cycling_ratings.course import load
 from cycling_ratings.forecast_views import (
     DRAW_SEED,
+    comparison,
     draw_view,
     drawn,
     field_view,
@@ -133,6 +134,20 @@ def test_the_distribution_counts_each_draw_once():
     assert places.top10 == counts[:10].sum() / 500
     reached = np.repeat(places.places["place"].to_numpy(), counts)
     assert places.median == np.median(reached)
+
+
+def test_the_draws_of_a_rider_stand_beside_the_figures_of_the_tables():
+    table = riders(("a", 0.9), ("b", 0.1))
+    places = place_distribution(table, "f", "a", DRAW_SEED)
+
+    said = comparison(table, "f", "a", places)
+
+    assert said.columns == ["Figure", "These draws", "Tables of the page"]
+    assert said.rows() == [
+        ("Chance to win", f"{places.wins:.1%}", "90.0%"),
+        ("Chance of the top 10", "100.0%", "90.0%"),
+        ("Median place", "1", "1"),
+    ]
 
 
 @pytest.fixture(scope="module")
