@@ -94,7 +94,8 @@ def forecast_before(finish: dict) -> None:
     finish_line(field_view(riders, finish["finish_id"]), key="road")
     said = [
         "The riders of the field by chance to win, the most likely at the right.",
-        "The axis is a rank, not a time; its scale opens the front of the field.",
+        "The axis is the order of the forecast, not a time; its scale opens the front of the "
+        "field.",
         "Colour is the forecast rank, size the chance of the top 10.",
     ]
     if finish["group"] == "conditional":
@@ -115,7 +116,7 @@ def one_draw(finish: dict) -> None:
     said = [
         "One order of arrival drawn from the model, with no time and no gap. It is not a race.",
         "Riders are drawn at the scale of the top 10 and of the places, not that of the Win "
-        "column: a favourite comes first in fewer draws than that column says.",
+        "column: the favourite comes first in fewer draws than that column says.",
     ]
     if finish["group"] == "conditional":
         said.append(CONDITIONAL)
@@ -132,6 +133,10 @@ def places_of_the_draws(finish_id: str, seed: int) -> None:
         comparison(riders, finish_id, rider_id, found),
         hide_index=True,
         alt=f"Figures of {names[rider_id]} in the draws and in the tables",
+    )
+    st.caption(
+        "The top 10 and the median place of the tables come from other draws: small "
+        "differences between the two columns are chance."
     )
     st.markdown(
         f"At the scale of the draws, the exact chance of this rider to win is "
@@ -189,8 +194,11 @@ st.info("\n".join(f"- {said}" for said in notices(finish, result["place"].to_lis
 st.markdown(f"**{winner_summary(riders, finish_id, finish['group'])}**")
 
 st.subheader("Finish line")
-# kept while another view hides the field that sets it
-st.session_state["seed"] = st.session_state.get("seed", DRAW_SEED)
+# every finish starts at the first seed; a view that hides the field does not lose the seed
+if st.session_state.get("seed_of") != finish_id:
+    st.session_state.update(seed_of=finish_id, seed=DRAW_SEED)
+else:
+    st.session_state["seed"] = st.session_state["seed"]
 view = st.segmented_control("View", VIEWS, default="Observed", required=True, key="view")
 {"Model": forecast_before, "Simulated": one_draw, "Observed": observed_finish}[view](finish)
 

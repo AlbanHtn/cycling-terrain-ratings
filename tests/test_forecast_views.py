@@ -7,6 +7,7 @@ import polars as pl
 import pytest
 
 from cycling_ratings.course import load
+from cycling_ratings.evaluate import DRAWS
 from cycling_ratings.forecast_views import (
     DRAW_SEED,
     comparison,
@@ -106,7 +107,7 @@ def test_the_same_seed_gives_the_same_draw_and_another_seed_another():
 def test_the_order_shown_is_the_first_of_the_draws_of_its_seed():
     table = field_of(30)
 
-    field, orders = drawn(table, "f", 4, 100)
+    field, orders = drawn(table, "f", 4, DRAWS)
 
     assert names(draw_view(table, "f", 4)) == field["name"].gather(orders[0]).to_list()
 

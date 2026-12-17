@@ -215,6 +215,29 @@ def test_the_seed_is_kept_when_the_view_changes():
     assert app.number_input(key="seed").value == 7
 
 
+def test_another_finish_starts_at_seed_1_again():
+    app = chosen(*STAGE, view="Simulated")
+    app.button(key="new_draw").click().run()
+
+    app.selectbox(key="finish").set_value("2019-tour-de-france-11").run()
+
+    assert app.number_input(key="seed").value == 1
+    assert drawing(app) == draw_view(published(), "2019-tour-de-france-11", 1)
+
+
+def test_the_captions_say_no_more_than_what_is_drawn():
+    model = chosen(*STAGE, view="Model")
+    draws = chosen(*STAGE, view="Simulated")
+    draws.toggle(key="places").set_value(True).run()
+
+    def captions(app):
+        return " ".join(element.value for element in app.caption)
+
+    assert "The axis is the order of the forecast, not a time" in captions(model)
+    assert "the favourite comes first in fewer draws" in captions(draws)
+    assert "come from other draws" in captions(draws)
+
+
 def test_the_places_of_the_draws_are_first_those_of_the_favourite():
     app = chosen(*STAGE, view="Simulated")
 

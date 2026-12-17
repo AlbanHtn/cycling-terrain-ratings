@@ -1,6 +1,6 @@
 // Draws one of three views of a finish. Observed, from cycling_ratings.finish_line.road: a group is
 // the riders of one time, `at` its place on the road from 0 (the line) to 1. Model and simulated,
-// from cycling_ratings.forecast_views: riders in the order of the list, by rank and never by time.
+// from cycling_ratings.forecast_views: riders in the order of the list, never placed by time.
 // Nothing is computed about the finish here.
 
 const SVG = "http://www.w3.org/2000/svg"
@@ -142,7 +142,7 @@ function drawObserved(svg, road, width) {
   return { dots, x, line }
 }
 
-// The axis is a rank, on a square root scale that opens the front of the field.
+// The axis is the order of the list, on a square root scale that opens the front of the field.
 function drawRanked(svg, view, width) {
   const simulated = view.view === "simulated"
   const { bottom, line, x } = ground(svg, width, simulated)
@@ -153,7 +153,7 @@ function drawRanked(svg, view, width) {
 
   const ticks = RANK_TICKS.filter((rank) => rank <= count).map((rank) => ({
     at: x(along(rank - 1)),
-    text: rank === 1 ? (simulated ? "place 1" : "rank 1") : String(rank),
+    text: rank === 1 ? (simulated ? "place 1" : "first") : String(rank),
   }))
   for (const { at } of ticks) {
     element("line", { class: "group-tick", x1: at, x2: at, y1: bottom + 1, y2: bottom + 11 }, svg)
