@@ -124,6 +124,7 @@ def test_a_rider_carries_what_the_forecast_gave_and_the_band_of_that_rank():
         "chance": "30.0%",
         "band": "top3",
         "restored": False,
+        "tag": "R00 (winner, forecast 1)",
     }
     assert [by_name[name]["band"] for name in ("R02", "R03", "R09", "R10")] == [
         "top3",
@@ -136,6 +137,46 @@ def test_a_rider_carries_what_the_forecast_gave_and_the_band_of_that_rank():
         None,
         "out",
     )
+
+
+def tags(drawn):
+    return {rider["name"]: rider["tag"] for group in drawn["groups"] for rider in group["riders"]}
+
+
+def test_the_winner_and_the_three_the_forecast_put_first_are_named_on_the_road():
+    table = riders(
+        ("a", 1, 0, 0.01), ("b", 2, 5, 0.4), ("c", 3, 5, 0.3), ("d", 4, 9, 0.2), ("e", 5, 9, 0.02)
+    )
+
+    assert tags(road(table, "f")) == {
+        "A": "A (winner)",
+        "B": "B (1)",
+        "C": "C (2)",
+        "D": "D (3)",
+        "E": None,
+    }
+
+
+def test_a_winner_outside_the_field_is_named_without_a_rank():
+    table = riders(("a", 1, 0, None), ("b", 2, 5, 0.4))
+
+    assert tags(road(table, "f"))["A"] == "A (winner)"
+
+
+@pytest.mark.parametrize(
+    ("name", "surname"),
+    [
+        ("Simon Philip YATES", "YATES"),
+        ("Mikel LANDA MEANA", "LANDA MEANA"),
+        ("Brandon McNULTY", "McNULTY"),
+        ("Gregor MÜHLBERGER", "MÜHLBERGER"),
+        ("no capitals", "no capitals"),
+    ],
+)
+def test_a_rider_is_named_on_the_road_by_the_surname(name, surname):
+    table = riders(("a", 1, 0, 0.5)).with_columns(name=pl.lit(name))
+
+    assert tags(road(table, "f")) == {name: f"{surname} (winner, forecast 1)"}
 
 
 def test_riders_without_a_usable_gap_are_listed_apart_and_not_drawn():

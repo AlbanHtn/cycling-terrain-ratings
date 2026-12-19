@@ -51,6 +51,19 @@ def _classified(riders: pl.DataFrame, finish_id: str) -> pl.DataFrame:
     return rows.filter(pl.col("place").is_not_null()).sort("place", "rider_id")
 
 
+def _tag(row: dict) -> str | None:
+    """What is written beside a rider on the road: the winner and the three put first."""
+    said = ["winner"] if row["place"] == 1 else []
+    rank = row["forecast_rank"]
+    if rank is not None and rank <= 3:
+        said.append(f"forecast {rank}" if said else str(rank))
+    if not said:
+        return None
+    # the file writes surnames in capitals, "McNULTY" included
+    words = [word for word in row["name"].split() if sum(map(str.isupper, word)) > 1]
+    return f"{' '.join(words) or row['name']} ({', '.join(said)})"
+
+
 def _rider(row: dict) -> dict:
     rank = row["forecast_rank"]
     return {
@@ -61,6 +74,7 @@ def _rider(row: dict) -> dict:
         "chance": None if row["p_win"] is None else percent(row["p_win"]),
         "band": forecast_band(rank),
         "restored": row["restored"],
+        "tag": _tag(row),
     }
 
 

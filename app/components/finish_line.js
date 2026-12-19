@@ -18,6 +18,9 @@ const NAMED = 5
 const LANE = 18
 const ROW = 12
 const ROW_STEP = 3
+// room between a group and the name written beside it, and between two such names
+const TAG_GAP = 10
+const TAG_STEP = 14
 const RANK_TICKS = [1, 10, 25, 50, 100, 150, 200]
 
 const states = new WeakMap()
@@ -139,7 +142,35 @@ function drawObserved(svg, road, width) {
   }
   // over its neighbours of the same time
   for (const dot of dots) if (dot.rider.place === 1) svg.append(dot.node)
+  tags(svg, dots, width)
   return { dots, x, line }
+}
+
+// Names are written left of their group, or right of it where there is no room, from the top down.
+function tags(svg, dots, width) {
+  const used = []
+  const named = dots.filter((dot) => dot.rider.tag).sort((a, b) => a.cy - b.cy)
+  for (const dot of named) {
+    const text = element("text", { class: "name" }, svg)
+    text.textContent = dot.rider.tag
+    const long = text.getComputedTextLength()
+    const column = dots.filter((other) => other.group === dot.group).map((other) => other.cx)
+    const before = Math.min(...column) - TAG_GAP - long
+    const left = before >= 0 ? before : Math.min(Math.max(...column) + TAG_GAP, width - long)
+    let middle = dot.cy
+    const taken = ([from, to, at]) =>
+      left < to + 4 && left + long > from - 4 && Math.abs(middle - at) < TAG_STEP
+    while (used.some(taken)) middle += TAG_STEP
+    used.push([left, left + long, middle])
+    text.setAttribute("x", left)
+    text.setAttribute("y", middle + 4)
+    const end = left < dot.cx ? left + long + 2 : left - 2
+    const side = left < dot.cx ? -3 : 3
+    element("line", { class: "leader", x1: end, y1: middle, x2: dot.cx + side, y2: dot.cy }, svg)
+    // the dot stays over its leader
+    svg.append(dot.node)
+    dot.name = text
+  }
 }
 
 // The axis is the order of the list, on a square root scale that opens the front of the field.
