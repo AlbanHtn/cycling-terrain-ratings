@@ -38,7 +38,7 @@ from cycling_ratings.forecast_views import (  # noqa: E402
 DEFAULT_FINISH = "2019-tour-de-france-11"
 REPOSITORY = "https://github.com/AlbanHtn/cycling-terrain-ratings"
 VIEWS = ("Model", "Simulated", "Observed")
-CONDITIONAL = "Chances are given that the rider finishes."
+CONDITIONAL = "Chances are given among the riders who finished, a field known only after the start."
 COLUMNS = {
     "place": st.column_config.NumberColumn("Place", width=55),
     "rider": st.column_config.TextColumn("Rider", width=165),
@@ -95,15 +95,13 @@ def table(view: pl.DataFrame, alt: str) -> None:
 def key_figures(finish: dict, view: str) -> None:
     said = figures(riders, finish["finish_id"], view, st.session_state["seed"])
     (label, name), *numbers = said
-    with st.container(border=True, horizontal=True, gap="xsmall", vertical_alignment="bottom"):
+    with st.container(horizontal=True, gap="xsmall", vertical_alignment="bottom"):
         # the name takes a row of its own on a phone and wraps: a metric would cut a long one
         with st.container(width=300, gap=None):
             st.markdown(f":small[{label}]")
-            st.markdown(f"## {name}", anchors=False)
-        for (figure, value), width in zip(numbers, (130, 110), strict=False):
-            st.metric(figure, value, width=width)
-    if finish["group"] == "conditional":
-        st.caption(CONDITIONAL)
+            st.markdown(f"#### {name}", anchors=False)
+        for figure, value in numbers:
+            st.metric(figure, value, width="content")
 
 
 def observed_finish(finish: dict) -> None:
@@ -121,7 +119,10 @@ def observed_finish(finish: dict) -> None:
     # a broken road has a knot between its two ends
     if len(drawn["knots"]) > 2:
         said.append("Past two minutes, where the axis is broken, the scale is tighter.")
-    said.append("Colour is the rank the forecast gave the rider.")
+    said.append(
+        "Colour is the rank the forecast gave the rider. Names are the winner and, where they are "
+        "on the road, the riders the forecast ranked 1 to 3."
+    )
     st.caption(" ".join(said))
     aside = apart(riders, finish_id)
     if aside.height:
@@ -241,12 +242,14 @@ above = st.container()
 view = st.segmented_control(
     "View", VIEWS, default="Observed", required=True, key="view", label_visibility="collapsed"
 )
+places = result["place"].to_list()
 with above:
     key_figures(finish, view)
+    # what the figures are worth is read with them, before the drawing
+    conditional = [CONDITIONAL] if finish["group"] == "conditional" else []
+    st.caption(" ".join(conditional + short_notices(finish, places)))
 {"Model": forecast_before, "Simulated": one_draw, "Observed": observed_finish}[view](finish)
 
-places = result["place"].to_list()
-st.caption(" ".join(short_notices(finish, places)))
 with st.expander("About these figures"):
     start, end = finish["start_date"], finish["end_date"]
     dates = day(start) if start == end else f"{day(start)} to {day(end)}"

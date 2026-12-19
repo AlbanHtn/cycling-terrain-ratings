@@ -2549,10 +2549,15 @@ height, the foot of the drawing can fall below the first screen, which the secon
 - The key figures follow the view: the winner with what the forecast gave under the observed finish,
   the favourite under the forecast, the first of the draw under the draw. The result is no longer
   written above the forecast.
-- One line stays in sight on what the season is worth, with what is wrong with the finish itself.
-  The full notices are folded under "About these figures". For a one-day race or a first stage,
-  "Chances are given that the rider finishes" stands under the figures.
-- The road of the observed finish names the winner and the three riders the forecast put first.
+- One line under the figures, above the drawing, says what the season is worth and what is wrong
+  with the finish itself. The full notices are folded under "About these figures". For a one-day
+  race, or a stage with no earlier stage in the file, the line starts with the field: the riders
+  who finished, known only after the start. The frame around the figures went so that the drawing
+  stays on the first screen of a phone for the race shown first; on a one-day race, a first stage
+  or the simulated view it starts there and ends below.
+- The road of the observed finish names the winner and, where they are on the road, the riders the
+  forecast ranked 1 to 3, with "forecast" written beside the rank: a bare number beside a finish
+  reads as a place.
 - The tables draw the two chances as bars and leave the team to the column menu.
 - The theme is set in `.streamlit/config.toml`, light and dark, with no font or library loaded from
   elsewhere. Text on its backgrounds has a contrast of at least 13 to 1, the accent at least 4.5.

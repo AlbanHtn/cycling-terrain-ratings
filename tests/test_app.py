@@ -276,7 +276,8 @@ def test_every_view_says_once_when_chances_are_given_that_the_rider_finishes(vie
     later = chosen(*STAGE, view=view)
 
     def times(app):
-        return " ".join(captions(app)).count("given that the rider finishes")
+        said = "among the riders who finished, a field known only after the start"
+        return " ".join(captions(app)).count(said)
 
     assert times(one_day) == 1
     assert times(later) == 0
@@ -287,7 +288,7 @@ def assert_figures_shown(app, view, seed=1):
     (label, name), *numbers = figures(published(), STAGE[2], view, seed)
 
     written = [element.value for element in app.markdown]
-    assert written[written.index(f"## {name}") - 1] == f":small[{label}]"
+    assert written[written.index(f"#### {name}") - 1] == f":small[{label}]"
     assert [(element.label, element.value) for element in app.metric] == numbers
 
 
@@ -304,7 +305,33 @@ def test_the_key_figures_follow_a_new_draw():
     assert_figures_shown(app, "Simulated", seed=2)
 
 
-def test_a_finish_keeps_a_short_notice_in_sight_and_the_whole_of_it_folded():
+def written_above_the_drawing(app):
+    elements = list(app.main)
+    drawing_at = [element.type for element in elements].index("bidi_component")
+    return " ".join(e.value for e in elements[:drawing_at] if e.type == "caption")
+
+
+@pytest.mark.parametrize(
+    ("finish", "line"),
+    [
+        (STAGE, "2019 was scored once, and it also chose the model."),
+        (
+            (2012, "Amstel Gold Race", "2012-amstel-gold-race"),
+            "In sample: these forecasts are not a test of the model.",
+        ),
+    ],
+)
+def test_what_a_season_is_worth_is_written_above_the_drawing(finish, line):
+    assert line in written_above_the_drawing(chosen(*finish))
+
+
+def test_the_road_says_which_riders_it_names():
+    said = caption_under_the_road(page())
+
+    assert "Names are the winner and, where they are on the road," in said
+
+
+def test_the_whole_of_the_notices_of_a_finish_is_folded():
     app = chosen(*STAGE)
     finish = load(ROOT / "app/data")[0].row(
         by_predicate=pl.col("finish_id") == STAGE[2], named=True
@@ -312,7 +339,6 @@ def test_a_finish_keeps_a_short_notice_in_sight_and_the_whole_of_it_folded():
     (about,) = app.expander
     folded = " ".join(element.value for element in about.markdown)
 
-    assert "2019 was scored once, and it also chose the model." in " ".join(captions(app))
     assert about.label == "About these figures"
     assert f"{finish['field_size']} riders in the field of the forecast" in folded
     assert all(said in folded for said in notices(finish))
