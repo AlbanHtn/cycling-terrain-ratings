@@ -2538,3 +2538,25 @@ Corrected before the views were published, and decided by Alban on 2026-12-17.
   The page says that small differences are chance.
 
 Left to the phase of layout: the sentence on the winner stands above the view of the forecast.
+
+## 2026-12-19: The layout of the race page
+
+Two layouts were built on a copy of the app and photographed on a phone and a desktop screen, one
+with the key figures above the drawing and one with the drawing first. Alban kept the first. It
+answers the question of the page before the drawing; on a real phone, whose browser bars take some
+height, the foot of the drawing can fall below the first screen, which the second would have avoided.
+
+- The key figures follow the view: the winner with what the forecast gave under the observed finish,
+  the favourite under the forecast, the first of the draw under the draw. The result is no longer
+  written above the forecast.
+- One line stays in sight on what the season is worth, with what is wrong with the finish itself.
+  The full notices are folded under "About these figures". For a one-day race or a first stage,
+  "Chances are given that the rider finishes" stands under the figures.
+- The road of the observed finish names the winner and the three riders the forecast put first.
+- The tables draw the two chances as bars and leave the team to the column menu.
+- The theme is set in `.streamlit/config.toml`, light and dark, with no font or library loaded from
+  elsewhere. Text on its backgrounds has a contrast of at least 13 to 1, the accent at least 4.5.
+
+Unlike what "The forecast and the draw on the race page" announced, this phase also changes some of
+what the page says: the figures above the drawing, and the names on the road.
+
