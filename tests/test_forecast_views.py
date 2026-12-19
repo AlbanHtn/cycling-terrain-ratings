@@ -240,7 +240,10 @@ def test_the_simulated_figures_are_the_first_of_the_draw_of_that_seed(seed):
     first = draw_view(table, "f", seed)["riders"][0]
     rank = {"A": "joint 2nd of 3", "B": "1st of 3", "C": "joint 2nd of 3"}[first["name"]]
 
-    assert figures(table, "f", "Simulated", seed) == [
+    said = figures(table, "f", "Simulated", seed)
+
+    assert figures(placed(table, 3, 2, 1), "f", "Simulated", seed) == said
+    assert said == [
         ("First of this draw", first["name"]),
         ("Forecast rank", rank),
         ("Chance given", first["chance"]),

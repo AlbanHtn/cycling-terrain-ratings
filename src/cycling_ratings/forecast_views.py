@@ -1,7 +1,8 @@
 """The forecast of a finish before its start and one draw of it, for the race page to draw.
 
-Both read the chances, names and teams of the riders of the field, never a column of the result,
-and hold no time. The rules are in docs/decisions.md, "The forecast and the draw on the race page".
+Both views read the chances, names and teams of the riders of the field, never a column of the
+result, and hold no time; of the key figures, only those of the observed view read the result.
+The rules are in docs/decisions.md, "The forecast and the draw on the race page".
 """
 
 from dataclasses import dataclass
