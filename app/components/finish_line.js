@@ -189,7 +189,8 @@ function tags(svg, dots, width) {
     text.setAttribute("y", middle + 4)
     const end = left < dot.cx ? left + long + 2 : left - 2
     const side = left < dot.cx ? -3 : 3
-    element("line", { class: "leader", x1: end, y1: middle, x2: dot.cx + side, y2: dot.cy }, svg)
+    const ends = { x1: end, y1: middle, x2: dot.cx + side, y2: dot.cy }
+    dot.leader = element("line", { class: "leader", ...ends }, svg)
     // the dot stays over its leader
     svg.append(dot.node)
     dot.name = text
@@ -361,7 +362,9 @@ export default function ({ data, parentElement }) {
     for (const dot of drawing.dots) {
       const coming = dot.at > state.at + 1e-9
       dot.node.classList.toggle("coming", coming)
-      if (dot.name) dot.name.style.visibility = coming ? "hidden" : ""
+      for (const node of [dot.name, dot.leader]) {
+        if (node) node.style.visibility = coming ? "hidden" : ""
+      }
     }
     slider.value = Math.round(state.at * 1000)
     const [shown, said] = reading(data, drawing.dots, state.at)
