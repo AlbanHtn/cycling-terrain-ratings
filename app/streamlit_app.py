@@ -40,13 +40,15 @@ REPOSITORY = "https://github.com/AlbanHtn/cycling-terrain-ratings"
 VIEWS = ("Model", "Simulated", "Observed")
 CONDITIONAL = "Chances are given that the rider finishes."
 COLUMNS = {
-    "place": st.column_config.NumberColumn("Place"),
-    "rider": "Rider",
+    "place": st.column_config.NumberColumn("Place", width="small"),
+    "rider": st.column_config.TextColumn("Rider", width="medium"),
     "team": "Team",
     "gap": st.column_config.TextColumn("Gap", width="medium"),
     "forecast_rank": st.column_config.NumberColumn("Forecast rank"),
-    "p_win": st.column_config.NumberColumn("Win", format="%.3g%%"),
-    "p_top10": st.column_config.NumberColumn("Top 10", format="%.3g%%"),
+    "p_win": st.column_config.ProgressColumn("Win", format="%.3g%%", min_value=0, max_value=100),
+    "p_top10": st.column_config.ProgressColumn(
+        "Top 10", format="%.3g%%", min_value=0, max_value=100
+    ),
     "median_place": st.column_config.NumberColumn("Median place"),
     "note": "Note",
 }
@@ -57,6 +59,20 @@ def tables() -> tuple[pl.DataFrame, pl.DataFrame]:
     return load(APP / "data")
 
 
+# the chance to win comes right after the rider, so that a phone shows it; the team is left to
+# the column menu
+ORDER = (
+    "place",
+    "rider",
+    "p_win",
+    "gap",
+    "p_top10",
+    "forecast_rank",
+    "median_place",
+    "note",
+)
+
+
 def day(value: date) -> str:
     return f"{value.day} {value:%B %Y}"
 
@@ -64,7 +80,14 @@ def day(value: date) -> str:
 def table(view: pl.DataFrame, alt: str) -> None:
     # in percent with three significant figures, so that no chance reads as zero
     view = view.with_columns(pl.col("p_win", "p_top10") * 100)
-    st.dataframe(view, column_config=COLUMNS, hide_index=True, placeholder="-", alt=alt)
+    st.dataframe(
+        view,
+        column_config=COLUMNS,
+        column_order=[name for name in ORDER if name in view.columns],
+        hide_index=True,
+        placeholder="-",
+        alt=alt,
+    )
 
 
 def key_figures(finish: dict, view: str) -> None:

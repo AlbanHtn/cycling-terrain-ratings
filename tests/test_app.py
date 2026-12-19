@@ -48,6 +48,29 @@ def test_no_chance_of_a_table_is_written_as_zero():
             assert all(shown % chance != "0%" for chance in chances)
 
 
+def test_the_tables_show_the_chances_as_bars_near_the_rider_and_no_team_at_first():
+    before, after = page().dataframe
+
+    assert list(before.proto.column_order) == ["rider", "p_win", "p_top10", "median_place"]
+    assert list(after.proto.column_order) == [
+        "place",
+        "rider",
+        "p_win",
+        "gap",
+        "p_top10",
+        "forecast_rank",
+        "median_place",
+        "note",
+    ]
+    assert "team" in after.value.columns
+    for table in (before, after):
+        columns = json.loads(table.proto.columns)
+        assert [columns[name]["type_config"]["type"] for name in ("p_win", "p_top10")] == [
+            "progress",
+            "progress",
+        ]
+
+
 def test_only_the_second_table_shows_the_result():
     before, after = page().dataframe
 
