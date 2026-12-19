@@ -100,8 +100,10 @@ def key_figures(finish: dict, view: str) -> None:
         with st.container(width=300, gap=None):
             st.markdown(f":small[{label}]")
             st.markdown(f"#### {name}", anchors=False)
-        for figure, value in numbers:
-            st.metric(figure, value, width="content")
+        # a row of their own keeps the figures apart without adding height under the name
+        with st.container(horizontal=True, gap="medium", width="content"):
+            for figure, value in numbers:
+                st.metric(figure, value, width="content")
 
 
 def observed_finish(finish: dict) -> None:
