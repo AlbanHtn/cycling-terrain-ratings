@@ -1,0 +1,19 @@
+[theme]
+baseRadius = "8px"
+headingFontSizes = ["26px", "19px", "17px", "16px", "14px", "12px"]
+metricValueFontSize = "1.35rem"
+paddingTop = "0.5rem"
+
+[theme.light]
+primaryColor = "#1c66c0"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f3f6fa"
+textColor = "#1b2430"
+borderColor = "#d5dde8"
+
+[theme.dark]
+primaryColor = "#3c8ae0"
+backgroundColor = "#0e1420"
+secondaryBackgroundColor = "#172033"
+textColor = "#e6ebf2"
+borderColor = "#2c3a52"
