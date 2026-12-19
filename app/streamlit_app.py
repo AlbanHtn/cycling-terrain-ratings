@@ -40,12 +40,14 @@ REPOSITORY = "https://github.com/AlbanHtn/cycling-terrain-ratings"
 VIEWS = ("Model", "Simulated", "Observed")
 CONDITIONAL = "Chances are given that the rider finishes."
 COLUMNS = {
-    "place": st.column_config.NumberColumn("Place", width="small"),
-    "rider": st.column_config.TextColumn("Rider", width="medium"),
+    "place": st.column_config.NumberColumn("Place", width=55),
+    "rider": st.column_config.TextColumn("Rider", width=165),
     "team": "Team",
     "gap": st.column_config.TextColumn("Gap", width="medium"),
     "forecast_rank": st.column_config.NumberColumn("Forecast rank"),
-    "p_win": st.column_config.ProgressColumn("Win", format="%.3g%%", min_value=0, max_value=100),
+    "p_win": st.column_config.ProgressColumn(
+        "Win", width=110, format="%.3g%%", min_value=0, max_value=100
+    ),
     "p_top10": st.column_config.ProgressColumn(
         "Top 10", format="%.3g%%", min_value=0, max_value=100
     ),
@@ -92,10 +94,14 @@ def table(view: pl.DataFrame, alt: str) -> None:
 
 def key_figures(finish: dict, view: str) -> None:
     said = figures(riders, finish["finish_id"], view, st.session_state["seed"])
-    with st.container(border=True, horizontal=True, gap="xsmall"):
-        # the name takes a row of its own on a phone, the two figures share the next
-        for (label, value), width in zip(said, (250, 130, 110), strict=False):
-            st.metric(label, value, width=width)
+    (label, name), *numbers = said
+    with st.container(border=True, horizontal=True, gap="xsmall", vertical_alignment="bottom"):
+        # the name takes a row of its own on a phone and wraps: a metric would cut a long one
+        with st.container(width=300, gap=None):
+            st.markdown(f":small[{label}]")
+            st.markdown(f"## {name}", anchors=False)
+        for (figure, value), width in zip(numbers, (130, 110), strict=False):
+            st.metric(figure, value, width=width)
     if finish["group"] == "conditional":
         st.caption(CONDITIONAL)
 

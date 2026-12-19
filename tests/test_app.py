@@ -282,15 +282,18 @@ def test_every_view_says_once_when_chances_are_given_that_the_rider_finishes(vie
     assert times(later) == 0
 
 
-def figures_shown(app):
-    return [(element.label, element.value) for element in app.metric]
+def assert_figures_shown(app, view, seed=1):
+    # the name is written as a text, which a phone wraps, and the figures beside it as metrics
+    (label, name), *numbers = figures(published(), STAGE[2], view, seed)
+
+    written = [element.value for element in app.markdown]
+    assert written[written.index(f"## {name}") - 1] == f":small[{label}]"
+    assert [(element.label, element.value) for element in app.metric] == numbers
 
 
 @pytest.mark.parametrize("view", ["Model", "Simulated", "Observed"])
 def test_the_key_figures_are_those_of_the_view(view):
-    app = chosen(*STAGE, view=view)
-
-    assert figures_shown(app) == figures(published(), STAGE[2], view, 1)
+    assert_figures_shown(chosen(*STAGE, view=view), view)
 
 
 def test_the_key_figures_follow_a_new_draw():
@@ -298,7 +301,7 @@ def test_the_key_figures_follow_a_new_draw():
 
     app.button(key="new_draw").click().run()
 
-    assert figures_shown(app) == figures(published(), STAGE[2], "Simulated", 2)
+    assert_figures_shown(app, "Simulated", seed=2)
 
 
 def test_a_finish_keeps_a_short_notice_in_sight_and_the_whole_of_it_folded():
