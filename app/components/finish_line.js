@@ -21,6 +21,9 @@ const ROW_STEP = 3
 // room between a group and the name written beside it, and between two such names
 const TAG_GAP = 10
 const TAG_STEP = 14
+const TAG_SLIDE = 10
+// a name goes this much farther before it covers one more dot
+const TAG_COVER = 100
 const RANK_TICKS = [1, 10, 25, 50, 100, 150, 200]
 
 const states = new WeakMap()
@@ -146,8 +149,8 @@ function drawObserved(svg, road, width) {
   return { dots, x, line }
 }
 
-// Each name is written beside its group at the free height nearest its dot, the left side first:
-// free of other names and, where there is room for that, of dots.
+// Each name is written at a spot free of other names, the one with the shortest leader and the
+// fewest dots under it: beside its group, or anywhere along the road above or below it.
 function tags(svg, dots, width) {
   const used = []
   const written = []
@@ -159,10 +162,14 @@ function tags(svg, dots, width) {
     const long = text.getComputedTextLength()
     const column = dots.filter((other) => other.group === dot.group).map((other) => other.cx)
     const sides = [Math.min(...column) - TAG_GAP - long, Math.max(...column) + TAG_GAP]
-    const fitting = sides.filter((left) => left >= 0 && left + long <= width)
+    const along = Array.from(
+      { length: Math.max(0, Math.floor((width - long) / TAG_SLIDE) + 1) },
+      (_, step) => step * TAG_SLIDE,
+    )
+    const fitting = [...sides, ...along].filter((left) => left >= 0 && left + long <= width)
     if (!fitting.length) fitting.push(Math.max(0, Math.min(sides[1], width - long)))
     let best = null
-    for (let turn = 0; turn <= 2 * steps && best?.covered !== 0; turn++) {
+    for (let turn = 0; turn <= 2 * steps; turn++) {
       const middle = dot.cy + Math.ceil(turn / 2) * (turn % 2 ? 1 : -1) * TAG_STEP
       if (middle < ROAD_TOP + TAG_STEP / 2 || middle > ROAD_TOP + ROAD_HEIGHT - TAG_STEP / 2) {
         continue
@@ -179,17 +186,25 @@ function tags(svg, dots, width) {
             other.cx < left + long + RADIUS &&
             Math.abs(other.cy - middle) < TAG_STEP / 2,
         ).length
-        if (!best || covered < best.covered) best = { left, middle, covered }
-        if (!covered) break
+        const end = Math.min(Math.max(dot.cx, left), left + long)
+        const cost = Math.hypot(end - dot.cx, middle - dot.cy) + TAG_COVER * covered
+        if (!best || cost < best.cost) best = { left, middle, cost }
       }
     }
     const { left, middle } = best ?? { left: fitting[0], middle: dot.cy }
     used.push([left, left + long, middle])
     text.setAttribute("x", left)
     text.setAttribute("y", middle + 4)
-    const end = left < dot.cx ? left + long + 2 : left - 2
-    const side = left < dot.cx ? -3 : 3
-    const ends = { x1: end, y1: middle, x2: dot.cx + side, y2: dot.cy }
+    // from the end of the name that faces the dot, or from under or over a name that spans it
+    const side = left + long < dot.cx ? -1 : left > dot.cx ? 1 : 0
+    const ends = side
+      ? { x1: side < 0 ? left + long + 2 : left - 2, y1: middle, x2: dot.cx + 3 * side, y2: dot.cy }
+      : {
+          x1: dot.cx,
+          y1: middle + (dot.cy > middle ? 7 : -7),
+          x2: dot.cx,
+          y2: dot.cy + (dot.cy > middle ? -3 : 3),
+        }
     dot.leader = element("line", { class: "leader", ...ends }, svg)
     // the dot stays over its leader
     svg.append(dot.node)

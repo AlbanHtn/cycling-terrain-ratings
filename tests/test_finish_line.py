@@ -150,9 +150,9 @@ def test_the_winner_and_the_three_the_forecast_put_first_are_named_on_the_road()
 
     assert tags(road(table, "f")) == {
         "A": "A (winner)",
-        "B": "B (1)",
-        "C": "C (2)",
-        "D": "D (3)",
+        "B": "B (forecast 1)",
+        "C": "C (forecast 2)",
+        "D": "D (forecast 3)",
         "E": None,
     }
 
@@ -170,6 +170,8 @@ def test_a_winner_outside_the_field_is_named_without_a_rank():
         ("Mikel LANDA MEANA", "LANDA MEANA"),
         ("Brandon McNULTY", "McNULTY"),
         ("Gregor MÜHLBERGER", "MÜHLBERGER"),
+        ("Jean-Pierre DRUCKER", "DRUCKER"),
+        ("Edvald BOASSON-HAGEN", "BOASSON-HAGEN"),
         ("no capitals", "no capitals"),
     ],
 )

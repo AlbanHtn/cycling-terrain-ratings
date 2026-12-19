@@ -56,11 +56,17 @@ def _tag(row: dict) -> str | None:
     said = ["winner"] if row["place"] == 1 else []
     rank = row["forecast_rank"]
     if rank is not None and rank <= 3:
-        said.append(f"forecast {rank}" if said else str(rank))
+        # a bare number beside a finish would read as a place
+        said.append(f"forecast {rank}")
     if not said:
         return None
     # the file writes surnames in capitals, "McNULTY" included
-    words = [word for word in row["name"].split() if sum(map(str.isupper, word)) > 1]
+    # a first name in two parts, "Jean-Pierre", is mostly lower case
+    words = [
+        word
+        for word in row["name"].split()
+        if sum(map(str.isupper, word)) * 2 > sum(map(str.isalpha, word))
+    ]
     return f"{' '.join(words) or row['name']} ({', '.join(said)})"
 
 
