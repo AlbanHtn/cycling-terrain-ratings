@@ -14,6 +14,7 @@ from cycling_ratings.forecast_views import (
     draw_view,
     drawn,
     field_view,
+    figures,
     place_distribution,
 )
 from cycling_ratings.frozen import NUMBERS
@@ -182,3 +183,65 @@ def test_the_strengths_read_from_the_tables_give_back_their_top_10(published):
 
     # the tables come from 10,000 draws of their own
     assert np.abs(top10 - field["p_top10"].to_numpy()).max() < 0.015
+
+
+def placed(table, *places):
+    return table.with_columns(place=pl.Series(places))
+
+
+def test_the_observed_figures_are_the_winner_with_what_the_forecast_gave():
+    table = riders(("a", 0.1), ("b", 0.5), ("c", 0.4))
+
+    assert figures(table, "f", "Observed", DRAW_SEED) == [
+        ("Winner", "A"),
+        ("Forecast rank", "3rd of 3"),
+        ("Chance given", "10.0%"),
+    ]
+
+
+def test_winners_of_equal_chance_share_a_rank():
+    table = placed(riders(("a", 0.25), ("b", 0.5), ("c", 0.25)), 2, 3, 1)
+
+    assert ("Forecast rank", "joint 2nd of 3") in figures(table, "f", "Observed", DRAW_SEED)
+
+
+def test_a_winner_outside_the_field_is_given_no_rank_and_no_chance():
+    table = placed(riders(("a", 0.6), ("b", 0.4), outside=("z",)), 2, 3, 1)
+
+    assert figures(table, "f", "Observed", DRAW_SEED) == [
+        ("Winner", "Z"),
+        ("Forecast rank", "not in the field"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("rank", "written"),
+    [(1, "1st"), (3, "3rd"), (11, "11th"), (12, "12th"), (13, "13th"), (22, "22nd")],
+)
+def test_the_rank_of_the_winner_is_written_as_an_ordinal(rank, written):
+    table = riders(*[(f"r{i:02d}", (24 - i) / 1000) for i in range(1, 24)])
+    table = placed(table, *[1 if i == rank else i + 30 for i in range(1, 24)])
+
+    assert ("Forecast rank", f"{written} of 23") in figures(table, "f", "Observed", DRAW_SEED)
+
+
+def test_the_model_figures_are_the_favourite_and_nothing_of_the_result():
+    table = riders(("a", 0.1), ("b", 0.5), ("c", 0.4))
+
+    said = figures(table, "f", "Model", DRAW_SEED)
+
+    assert said == [("Favourite", "B"), ("Win", "50.0%"), ("Top 10", "50.0%")]
+    assert figures(placed(table, 3, 2, 1), "f", "Model", DRAW_SEED) == said
+
+
+@pytest.mark.parametrize("seed", [1, 2, 3, 4])
+def test_the_simulated_figures_are_the_first_of_the_draw_of_that_seed(seed):
+    table = riders(("a", 0.3), ("b", 0.4), ("c", 0.3))
+    first = draw_view(table, "f", seed)["riders"][0]
+    rank = {"A": "joint 2nd of 3", "B": "1st of 3", "C": "joint 2nd of 3"}[first["name"]]
+
+    assert figures(table, "f", "Simulated", seed) == [
+        ("First of this draw", first["name"]),
+        ("Forecast rank", rank),
+        ("Chance given", first["chance"]),
+    ]

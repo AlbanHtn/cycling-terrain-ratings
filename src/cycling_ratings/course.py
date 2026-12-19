@@ -136,7 +136,7 @@ def result_view(riders: pl.DataFrame, finish_id: str) -> pl.DataFrame:
     )
 
 
-def _ordinal(rank: int) -> str:
+def ordinal(rank: int) -> str:
     suffix = (
         "th" if rank % 100 in (11, 12, 13) else {1: "st", 2: "nd", 3: "rd"}.get(rank % 10, "th")
     )
@@ -151,7 +151,7 @@ def winner_summary(riders: pl.DataFrame, finish_id: str, group: str) -> str:
     if p is None:
         return f"Winner: {name}, who was not in the field of the forecast."
     chances = _field(riders, finish_id)["p_win"]
-    rank = _ordinal(int((chances > p).sum()) + 1)
+    rank = ordinal(int((chances > p).sum()) + 1)
     if (chances == p).sum() > 1:
         rank = f"joint {rank}"
     opening = "Among the riders who finished" if group == "conditional" else "Before the start"

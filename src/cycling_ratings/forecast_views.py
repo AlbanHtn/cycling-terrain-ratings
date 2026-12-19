@@ -9,7 +9,7 @@ from dataclasses import dataclass
 import numpy as np
 import polars as pl
 
-from cycling_ratings.course import percent, with_forecast_rank
+from cycling_ratings.course import ordinal, percent, with_forecast_rank
 from cycling_ratings.evaluate import DRAWS, TOP, winner_probabilities
 from cycling_ratings.finish_line import forecast_band
 from cycling_ratings.frozen import NUMBERS
@@ -64,6 +64,34 @@ def draw_view(riders: pl.DataFrame, finish_id: str, seed: int) -> dict:
         "seed": seed,
         "riders": [{"order": order, **_rider(row)} for order, row in enumerate(ordered, start=1)],
     }
+
+
+def figures(riders: pl.DataFrame, finish_id: str, view: str, seed: int) -> list[tuple[str, str]]:
+    """The key figures of a view, each with its label. Only the observed view reads the result."""
+    rows = field(riders, finish_id)
+    if view == "Model":
+        first = rows.row(0, named=True)
+        return [
+            ("Favourite", first["name"]),
+            ("Win", percent(first["p_win"])),
+            ("Top 10", percent(first["p_top10"])),
+        ]
+    if view == "Simulated":
+        first = draw_view(riders, finish_id, seed)["riders"][0]
+        said, name, chance = "First of this draw", first["name"], first["chance"]
+        p = rows.filter(pl.col("forecast_rank") == first["forecast"])["p_win"][0]
+    else:
+        winner = riders.row(
+            by_predicate=(pl.col("finish_id") == finish_id) & (pl.col("place") == 1), named=True
+        )
+        said, name, p = "Winner", winner["name"], winner["p_win"]
+        if p is None:
+            return [(said, name), ("Forecast rank", "not in the field")]
+        chance = percent(p)
+    rank = f"{ordinal(int((rows['p_win'] > p).sum()) + 1)} of {rows.height}"
+    if (rows["p_win"] == p).sum() > 1:
+        rank = f"joint {rank}"
+    return [(said, name), ("Forecast rank", rank), ("Chance given", chance)]
 
 
 def place_distribution(
