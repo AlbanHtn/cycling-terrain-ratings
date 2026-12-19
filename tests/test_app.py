@@ -9,9 +9,9 @@ import polars as pl
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from cycling_ratings.course import load
+from cycling_ratings.course import load, notices
 from cycling_ratings.finish_line import road
-from cycling_ratings.forecast_views import draw_view, field, field_view
+from cycling_ratings.forecast_views import draw_view, field, field_view, figures
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "app/streamlit_app.py"
@@ -65,17 +65,6 @@ def test_changing_season_to_one_without_the_chosen_race_does_not_fail():
     assert not app.exception
     assert app.selectbox(key="finish").value.startswith("2020-")
     assert len(app.dataframe) == 2
-
-
-def test_a_one_day_race_is_said_to_be_given_among_finishers():
-    app = page()
-
-    app.selectbox(key="season").set_value(2012).run()
-    app.selectbox(key="race").set_value("Amstel Gold Race").run()
-
-    assert not app.exception
-    assert "Among the riders who finished" in " ".join(e.value for e in app.markdown)
-    assert "the rider finishes" in app.info[0].value
 
 
 def test_the_page_says_that_stage_types_may_have_changed_after_the_race():
@@ -230,12 +219,9 @@ def test_the_captions_say_no_more_than_what_is_drawn():
     draws = chosen(*STAGE, view="Simulated")
     draws.toggle(key="places").set_value(True).run()
 
-    def captions(app):
-        return " ".join(element.value for element in app.caption)
-
-    assert "The axis is the order of the forecast, not a time" in captions(model)
-    assert "the favourite comes first in fewer draws" in captions(draws)
-    assert "come from other draws" in captions(draws)
+    assert "The axis is the order of the forecast, not a time" in " ".join(captions(model))
+    assert "the favourite comes first in fewer draws" in " ".join(captions(draws))
+    assert "come from other draws" in " ".join(captions(draws))
 
 
 def test_the_places_of_the_draws_are_first_those_of_the_favourite():
@@ -257,13 +243,50 @@ def test_a_finish_with_too_few_gaps_still_draws_the_forecast():
     assert drawing(app)["view"] == "model"
 
 
-@pytest.mark.parametrize("view", ["Model", "Simulated"])
-def test_both_views_say_when_chances_are_given_that_the_rider_finishes(view):
+def captions(app):
+    return [element.value for element in app.caption]
+
+
+@pytest.mark.parametrize("view", ["Model", "Simulated", "Observed"])
+def test_every_view_says_once_when_chances_are_given_that_the_rider_finishes(view):
     one_day = chosen(2012, "Amstel Gold Race", "2012-amstel-gold-race", view=view)
     later = chosen(*STAGE, view=view)
 
-    def under_the_drawing(app):
-        return " ".join(element.value for element in app.caption)
+    def times(app):
+        return " ".join(captions(app)).count("given that the rider finishes")
 
-    assert "given that the rider finishes" in under_the_drawing(one_day)
-    assert "given that the rider finishes" not in under_the_drawing(later)
+    assert times(one_day) == 1
+    assert times(later) == 0
+
+
+def figures_shown(app):
+    return [(element.label, element.value) for element in app.metric]
+
+
+@pytest.mark.parametrize("view", ["Model", "Simulated", "Observed"])
+def test_the_key_figures_are_those_of_the_view(view):
+    app = chosen(*STAGE, view=view)
+
+    assert figures_shown(app) == figures(published(), STAGE[2], view, 1)
+
+
+def test_the_key_figures_follow_a_new_draw():
+    app = chosen(*STAGE, view="Simulated")
+
+    app.button(key="new_draw").click().run()
+
+    assert figures_shown(app) == figures(published(), STAGE[2], "Simulated", 2)
+
+
+def test_a_finish_keeps_a_short_notice_in_sight_and_the_whole_of_it_folded():
+    app = chosen(*STAGE)
+    finish = load(ROOT / "app/data")[0].row(
+        by_predicate=pl.col("finish_id") == STAGE[2], named=True
+    )
+    (about,) = app.expander
+    folded = " ".join(element.value for element in about.markdown)
+
+    assert "2019 was scored once, and it also chose the model." in " ".join(captions(app))
+    assert about.label == "About these figures"
+    assert "169 riders in the field of the forecast" in folded
+    assert all(said in folded for said in notices(finish))

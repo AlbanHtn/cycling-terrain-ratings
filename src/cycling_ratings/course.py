@@ -12,6 +12,11 @@ SPLIT_NOTICES = {
     "this model was kept over a simpler one, so it is not a neutral test of that choice.",
     "buffer": "2020 only updates the ratings: nothing was chosen or scored on it.",
 }
+SHORT_SPLIT_NOTICES = {
+    "dev": "In sample: these forecasts are not a test of the model.",
+    "tune": "2019 was scored once, and it also chose the model.",
+    "buffer": "2020 only updates the ratings: nothing was scored on it.",
+}
 GROUP_NOTICES = {
     "conditional": "One-day race, or a stage with no earlier stage in the file: the field is "
     "the riders who finished, known only after the start. Chances are given that the rider "
@@ -58,8 +63,8 @@ def _has_empty_place(places: Sequence[int | None]) -> bool:
     return any(place > turn for turn, place in enumerate(given, start=1))
 
 
-def notices(finish: Mapping, places: Sequence[int | None] = ()) -> list[str]:
-    said = [SPLIT_NOTICES[finish["split"]], GROUP_NOTICES[finish["group"]]]
+def _finish_notices(finish: Mapping, places: Sequence[int | None]) -> list[str]:
+    said = []
     if finish["gaps"] in GAPS_NOTICES:
         said.append(GAPS_NOTICES[finish["gaps"]])
     if finish["terrain"] is None:
@@ -67,6 +72,17 @@ def notices(finish: Mapping, places: Sequence[int | None] = ()) -> list[str]:
     if _has_empty_place(places):
         said.append(EMPTY_PLACE)
     return said
+
+
+def notices(finish: Mapping, places: Sequence[int | None] = ()) -> list[str]:
+    """Everything said of the forecast of a finish and of its rows."""
+    split, group = SPLIT_NOTICES[finish["split"]], GROUP_NOTICES[finish["group"]]
+    return [split, group, *_finish_notices(finish, places)]
+
+
+def short_notices(finish: Mapping, places: Sequence[int | None] = ()) -> list[str]:
+    """What stays in sight: the worth of the season in a line, and what is wrong with the finish."""
+    return [SHORT_SPLIT_NOTICES[finish["split"]], *_finish_notices(finish, places)]
 
 
 def percent(p: float) -> str:
@@ -141,21 +157,3 @@ def ordinal(rank: int) -> str:
         "th" if rank % 100 in (11, 12, 13) else {1: "st", 2: "nd", 3: "rd"}.get(rank % 10, "th")
     )
     return f"{rank}{suffix}"
-
-
-def winner_summary(riders: pl.DataFrame, finish_id: str, group: str) -> str:
-    winner = riders.filter(pl.col("finish_id") == finish_id, pl.col("place") == 1).row(
-        0, named=True
-    )
-    name, p = winner["name"], winner["p_win"]
-    if p is None:
-        return f"Winner: {name}, who was not in the field of the forecast."
-    chances = _field(riders, finish_id)["p_win"]
-    rank = ordinal(int((chances > p).sum()) + 1)
-    if (chances == p).sum() > 1:
-        rank = f"joint {rank}"
-    opening = "Among the riders who finished" if group == "conditional" else "Before the start"
-    return (
-        f"Winner: {name}. {opening}, the forecast ranked them {rank} of {chances.len()} "
-        f"and gave them {percent(p)} to win."
-    )

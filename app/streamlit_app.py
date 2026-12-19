@@ -19,8 +19,8 @@ from cycling_ratings.course import (  # noqa: E402
     notices,
     percent,
     result_view,
+    short_notices,
     start_view,
-    winner_summary,
 )
 from cycling_ratings.finish_line import apart, contradiction_share, road  # noqa: E402
 from cycling_ratings.forecast_views import (  # noqa: E402
@@ -29,6 +29,7 @@ from cycling_ratings.forecast_views import (  # noqa: E402
     draw_view,
     field,
     field_view,
+    figures,
     place_distribution,
 )
 
@@ -66,6 +67,16 @@ def table(view: pl.DataFrame, alt: str) -> None:
     st.dataframe(view, column_config=COLUMNS, hide_index=True, placeholder="-", alt=alt)
 
 
+def key_figures(finish: dict, view: str) -> None:
+    said = figures(riders, finish["finish_id"], view, st.session_state["seed"])
+    with st.container(border=True, horizontal=True, gap="xsmall"):
+        # the name takes a row of its own on a phone, the two figures share the next
+        for (label, value), width in zip(said, (250, 130, 110), strict=False):
+            st.metric(label, value, width=width)
+    if finish["group"] == "conditional":
+        st.caption(CONDITIONAL)
+
+
 def observed_finish(finish: dict) -> None:
     finish_id = finish["finish_id"]
     if finish["gaps"] == "insufficient":
@@ -92,15 +103,11 @@ def observed_finish(finish: dict) -> None:
 
 def forecast_before(finish: dict) -> None:
     finish_line(field_view(riders, finish["finish_id"]), key="road")
-    said = [
-        "The riders of the field by chance to win, the most likely at the right.",
-        "The axis is the order of the forecast, not a time; its scale opens the front of the "
-        "field.",
-        "Colour is the forecast rank, size the chance of the top 10.",
-    ]
-    if finish["group"] == "conditional":
-        said.append(CONDITIONAL)
-    st.caption(" ".join(said))
+    st.caption(
+        "The riders of the field by chance to win, the most likely at the right. The axis is the "
+        "order of the forecast, not a time; its scale opens the front of the field. Colour is the "
+        "forecast rank, size the chance of the top 10."
+    )
 
 
 def new_draw() -> None:
@@ -113,14 +120,11 @@ def one_draw(finish: dict) -> None:
         seed = st.number_input("Seed", min_value=1, step=1, key="seed", width=160)
         st.button("New draw", on_click=new_draw, key="new_draw")
     finish_line(draw_view(riders, finish_id, seed), key="road")
-    said = [
-        "One order of arrival drawn from the model, with no time and no gap. It is not a race.",
+    st.caption(
+        "One order of arrival drawn from the model, with no time and no gap. It is not a race. "
         "Riders are drawn at the scale of the top 10 and of the places, not that of the Win "
-        "column: the favourite comes first in fewer draws than that column says.",
-    ]
-    if finish["group"] == "conditional":
-        said.append(CONDITIONAL)
-    st.caption(" ".join(said))
+        "column: the favourite comes first in fewer draws than that column says."
+    )
     if st.toggle("Show the places over 10,000 draws", key="places"):
         places_of_the_draws(finish_id, seed)
 
@@ -157,50 +161,71 @@ finishes, riders = tables()
 default = finishes.row(by_predicate=pl.col("finish_id") == DEFAULT_FINISH, named=True)
 
 st.title("Cycling Terrain Ratings")
-st.markdown("What a model gave each rider for a race, and what happened.")
 
-choose_season, choose_race, choose_finish = st.columns(3)
 seasons = sorted(finishes["season"].unique(), reverse=True)
-season = choose_season.selectbox(
-    "Season", seasons, index=seasons.index(default["season"]), key="season"
-)
-of_season = finishes.filter(pl.col("season") == season)
-races = sorted(of_season["race"].unique())
-race = choose_race.selectbox(
-    "Race",
-    races,
-    index=races.index(default["race"]) if default["race"] in races else 0,
-    key="race",
-)
-of_race = {
-    row["finish_id"]: row
-    for row in of_season.filter(pl.col("race") == race).sort("stage_order").iter_rows(named=True)
-}
-options = list(of_race)
-finish_id = choose_finish.selectbox(
-    "Finish",
-    options,
-    index=options.index(DEFAULT_FINISH) if DEFAULT_FINISH in options else 0,
-    format_func=lambda option: finish_label(of_race[option]),
-    key="finish",
-)
+with st.container(horizontal=True, gap="small"):
+    season = st.selectbox(
+        "Season",
+        seasons,
+        index=seasons.index(default["season"]),
+        key="season",
+        width=96,
+        label_visibility="collapsed",
+    )
+    of_season = finishes.filter(pl.col("season") == season)
+    races = sorted(of_season["race"].unique())
+    race = st.selectbox(
+        "Race",
+        races,
+        index=races.index(default["race"]) if default["race"] in races else 0,
+        key="race",
+        width="stretch",
+        label_visibility="collapsed",
+    )
+    of_race = {
+        row["finish_id"]: row
+        for row in of_season.filter(pl.col("race") == race)
+        .sort("stage_order")
+        .iter_rows(named=True)
+    }
+    options = list(of_race)
+    finish_id = st.selectbox(
+        "Finish",
+        options,
+        index=options.index(DEFAULT_FINISH) if DEFAULT_FINISH in options else 0,
+        format_func=lambda option: finish_label(of_race[option]),
+        key="finish",
+        width="stretch",
+        label_visibility="collapsed",
+    )
 finish = of_race[finish_id]
-
-start, end = finish["start_date"], finish["end_date"]
-dates = day(start) if start == end else f"{day(start)} to {day(end)}"
-st.markdown(f"{race}, {dates}. {finish['field_size']} riders in the field of the forecast.")
 result = result_view(riders, finish_id)
-st.info("\n".join(f"- {said}" for said in notices(finish, result["place"].to_list())))
-st.markdown(f"**{winner_summary(riders, finish_id, finish['group'])}**")
 
-st.subheader("Finish line")
 # every finish starts at the first seed; a view that hides the field does not lose the seed
 if st.session_state.get("seed_of") != finish_id:
     st.session_state.update(seed_of=finish_id, seed=DRAW_SEED)
 else:
     st.session_state["seed"] = st.session_state["seed"]
-view = st.segmented_control("View", VIEWS, default="Observed", required=True, key="view")
+
+# the figures stand above the views and depend on the one chosen below them
+above = st.container()
+view = st.segmented_control(
+    "View", VIEWS, default="Observed", required=True, key="view", label_visibility="collapsed"
+)
+with above:
+    key_figures(finish, view)
 {"Model": forecast_before, "Simulated": one_draw, "Observed": observed_finish}[view](finish)
+
+places = result["place"].to_list()
+st.caption(" ".join(short_notices(finish, places)))
+with st.expander("About these figures"):
+    start, end = finish["start_date"], finish["end_date"]
+    dates = day(start) if start == end else f"{day(start)} to {day(end)}"
+    st.markdown(
+        "What a model gave each rider for a race, and what happened.\n\n"
+        f"{race}, {dates}. {finish['field_size']} riders in the field of the forecast."
+    )
+    st.markdown("\n".join(f"- {said}" for said in notices(finish, places)))
 
 before, after = st.tabs(["Forecast (model)", "Forecast and result (model, observed)"])
 with before:

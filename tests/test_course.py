@@ -8,8 +8,8 @@ from cycling_ratings.course import (
     notices,
     percent,
     result_view,
+    short_notices,
     start_view,
-    winner_summary,
 )
 
 RIDERS = pl.DataFrame(
@@ -107,44 +107,27 @@ def test_a_small_chance_is_not_written_as_zero(p, text):
     assert percent(p) == text
 
 
-def test_the_winner_is_given_with_the_rank_the_forecast_gave():
-    assert winner_summary(RIDERS, "f", "later_stage") == (
-        "Winner: A. Before the start, the forecast ranked them 4th of 4 and gave them 10.0% to win."
-    )
-
-
-def test_a_winner_outside_the_field_is_said_so():
-    riders = placed(2, None, 3, 4, 1)
-
-    assert winner_summary(riders, "f", "later_stage") == (
-        "Winner: E, who was not in the field of the forecast."
-    )
-
-
-def test_riders_of_equal_chance_share_a_rank():
-    riders = placed(2, None, 1, 3, 4)
-
-    assert winner_summary(riders, "f", "conditional") == (
-        "Winner: C. Among the riders who finished, the forecast ranked them joint 2nd of 4 "
-        "and gave them 20.0% to win."
-    )
-
-
 @pytest.mark.parametrize(
-    ("rank", "ordinal"), [(1, "1st"), (3, "3rd"), (11, "11th"), (13, "13th"), (22, "22nd")]
+    ("split", "said"),
+    [
+        ("dev", "In sample: these forecasts are not a test of the model."),
+        ("tune", "2019 was scored once, and it also chose the model."),
+        ("buffer", "2020 only updates the ratings: nothing was scored on it."),
+    ],
 )
-def test_the_rank_of_the_winner_is_written_as_an_ordinal(rank, ordinal):
-    riders = pl.DataFrame(
-        {
-            "finish_id": ["f"] * 23,
-            "rider_id": [str(i) for i in range(1, 24)],
-            "name": [str(i) for i in range(1, 24)],
-            "p_win": [(24 - i) / 1000 for i in range(1, 24)],
-            "place": [1 if i == rank else i + 30 for i in range(1, 24)],
-        }
-    )
+def test_the_short_notice_says_what_the_season_is_worth(split, said):
+    finish = {"split": split, "group": "conditional", "gaps": "usable", "terrain": "flat"}
 
-    assert f"ranked them {ordinal} of 23 " in winner_summary(riders, "f", "later_stage")
+    assert short_notices(finish) == [said]
+
+
+def test_the_short_notices_keep_what_is_wrong_with_the_finish_itself():
+    finish = {"split": "tune", "group": "later_stage", "gaps": "check", "terrain": None}
+
+    said = short_notices(finish, [1, 3])
+
+    assert said[1:] == notices(finish, [1, 3])[2:]
+    assert len(said) == 4
 
 
 @pytest.mark.parametrize(
