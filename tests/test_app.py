@@ -288,5 +288,5 @@ def test_a_finish_keeps_a_short_notice_in_sight_and_the_whole_of_it_folded():
 
     assert "2019 was scored once, and it also chose the model." in " ".join(captions(app))
     assert about.label == "About these figures"
-    assert "169 riders in the field of the forecast" in folded
+    assert f"{finish['field_size']} riders in the field of the forecast" in folded
     assert all(said in folded for said in notices(finish))
