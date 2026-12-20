@@ -10,6 +10,8 @@ backgroundColor = "#ffffff"
 secondaryBackgroundColor = "#f3f6fa"
 textColor = "#1b2430"
 borderColor = "#d5dde8"
+# the colour of the first series is the accent; the second stands apart from it on both backgrounds
+chartCategoricalColors = ["#1c66c0", "#c2410c", "#2e7d32", "#7e57c2"]
 
 [theme.dark]
 primaryColor = "#3c8ae0"
@@ -17,3 +19,4 @@ backgroundColor = "#0e1420"
 secondaryBackgroundColor = "#172033"
 textColor = "#e6ebf2"
 borderColor = "#2c3a52"
+chartCategoricalColors = ["#3c8ae0", "#f59e42", "#66bb6a", "#b39ddb"]

@@ -1,29 +1,20 @@
 """The race page. It reads the tables of app/data and nothing else."""
 
-import sys
-from datetime import date
-from pathlib import Path
-
 import polars as pl
 import streamlit as st
+from finish_line_component import finish_line
+from shared import day, footer, tables
 
-APP = Path(__file__).resolve().parent
-# the host is not known to install the project itself, nor every process to know this folder
-sys.path[:0] = [str(APP.parent / "src"), str(APP)]
-
-from finish_line_component import finish_line  # noqa: E402
-
-from cycling_ratings.course import (  # noqa: E402
+from cycling_ratings.course import (
     finish_label,
-    load,
     notices,
     percent,
     result_view,
     short_notices,
     start_view,
 )
-from cycling_ratings.finish_line import apart, contradiction_share, road  # noqa: E402
-from cycling_ratings.forecast_views import (  # noqa: E402
+from cycling_ratings.finish_line import apart, contradiction_share, road
+from cycling_ratings.forecast_views import (
     DRAW_SEED,
     comparison,
     draw_view,
@@ -36,7 +27,6 @@ from cycling_ratings.forecast_views import (  # noqa: E402
 # the first mountain stage of the 2019 Tour that was announced as one before its start, in a
 # season on which no setting was chosen
 DEFAULT_FINISH = "2019-tour-de-france-11"
-REPOSITORY = "https://github.com/AlbanHtn/cycling-terrain-ratings"
 VIEWS = ("Model", "Simulated", "Observed")
 CONDITIONAL = "Chances are given among the riders who finished, a field known only after the start."
 COLUMNS = {
@@ -56,11 +46,6 @@ COLUMNS = {
 }
 
 
-@st.cache_resource
-def tables() -> tuple[pl.DataFrame, pl.DataFrame]:
-    return load(APP / "data")
-
-
 # the chance to win comes right after the rider, so that a phone shows it; the team is left to
 # the column menu
 ORDER = (
@@ -73,10 +58,6 @@ ORDER = (
     "median_place",
     "note",
 )
-
-
-def day(value: date) -> str:
-    return f"{value.day} {value:%B %Y}"
 
 
 def table(view: pl.DataFrame, alt: str) -> None:
@@ -188,11 +169,8 @@ def places_of_the_draws(finish_id: str, seed: int) -> None:
     )
 
 
-st.set_page_config(page_title="Cycling Terrain Ratings: a race", layout="wide")
-finishes, riders = tables()
+finishes, riders, _ = tables()
 default = finishes.row(by_predicate=pl.col("finish_id") == DEFAULT_FINISH, named=True)
-
-st.title("Cycling Terrain Ratings")
 
 seasons = sorted(finishes["season"].unique(), reverse=True)
 with st.container(horizontal=True, gap="small"):
@@ -272,37 +250,17 @@ with after:
         "for."
     )
 
-st.subheader("Coverage")
-st.markdown(
-    "2012 to 2020. 2021 is the frozen test season, scored once by `scripts/evaluate_test.py` and "
-    f"not shown here; see [reports/eval_2021.md]({REPOSITORY}/blob/main/reports/eval_2021.md)."
-)
-
-st.subheader("Limits")
-st.markdown(
-    "- Gaps are official times, not positions on the road.\n"
-    f"- {contradiction_share(riders):.1%} of the times contradict the ranking: those riders "
-    "are not placed on the road.\n"
-    "- Favourites are over-estimated: riders given 0.7 or more for the top 10 finish there less "
-    "often than said.\n"
-    "- On hilly stages of 2021, the chance given to the winner was no better than a points "
-    "ranking's.\n"
-    "- Stage types are read from Wikipedia as it is now; some were changed after the race.\n"
-    "- Nothing is claimed about one rider's strength on one terrain.\n"
-    "- Team time trials are not covered.\n\n"
-    "The model and its limits are described in "
-    f"[model_card.md]({REPOSITORY}/blob/main/model_card.md)."
-)
-
-st.subheader("Sources")
-st.markdown(
-    "- [UCI race results](https://doi.org/10.17632/mkzht8948x) by Jesse Korf, "
-    "[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes made are listed in "
-    f"[app/data/LICENSE.md]({REPOSITORY}/blob/main/app/data/LICENSE.md).\n"
-    "- Race dates, stage labels and stage types: contributors of "
-    "[English Wikipedia](https://en.wikipedia.org), "
-    "[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the pages and revisions "
-    f"are listed from [app/data/LICENSE.md]({REPOSITORY}/blob/main/app/data/LICENSE.md). The "
-    "classes of one-day races come from a catalogue written by hand.\n"
-    f"- [Code and decisions]({REPOSITORY})."
+footer(
+    [
+        "Gaps are official times, not positions on the road.",
+        f"{contradiction_share(riders):.1%} of the times contradict the ranking: those riders "
+        "are not placed on the road.",
+        "Favourites are over-estimated: riders given 0.7 or more for the top 10 finish there less "
+        "often than said.",
+        "On hilly stages of 2021, the chance given to the winner was no better than a points "
+        "ranking's.",
+        "Stage types are read from Wikipedia as it is now; some were changed after the race.",
+        "Nothing is claimed about one rider's strength on one terrain.",
+        "Team time trials are not covered.",
+    ]
 )
