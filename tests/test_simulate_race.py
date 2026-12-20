@@ -1,4 +1,5 @@
 from dataclasses import replace
+from datetime import date
 from itertools import permutations
 
 import numpy as np
@@ -7,7 +8,7 @@ import pytest
 from test_eval_report import RIDERS, make_tables
 
 from cycling_ratings.evaluate import winner_probabilities
-from cycling_ratings.forecasts import Tables
+from cycling_ratings.forecasts import Tables, _finishes_by_edition
 from cycling_ratings.ratings.plackett_luce import Setting
 from cycling_ratings.simulate_race import (
     ActualWins,
@@ -15,6 +16,7 @@ from cycling_ratings.simulate_race import (
     SpreadPlackettLuce,
     actual_stage_wins,
     race_card,
+    race_cards,
     simulate_places,
     simulate_race,
 )
@@ -270,3 +272,47 @@ def test_a_win_outside_the_field_is_counted_apart_and_not_lost(tables, card):
     beyond = found.with_actual(extra)
     assert beyond.outside_field == 1
     assert beyond.riders["actual_wins"].sum() + beyond.outside_field == len(card.stages) + 1
+
+
+def overlapping(tables):
+    """The third race of 2012 is still running when the fourth starts."""
+    end = pl.when(pl.col("edition_id") == "2012-race-2").then(date(2012, 3, 23))
+    return Tables(
+        tables.races.with_columns(end_date=end.otherwise("end_date")),
+        tables.finishes,
+        tables.results,
+    )
+
+
+def learnt_by_hand(tables, edition_id, field):
+    editions = _finishes_by_edition(tables)
+    start = tables.races.row(by_predicate=pl.col("edition_id") == edition_id, named=True)[
+        "start_date"
+    ]
+    over = tables.races.filter(pl.col("end_date") < start)
+    model = new_model()
+    for edition in over.sort("end_date", "start_date", "edition_id")["edition_id"]:
+        for finish in editions[edition]:
+            model.update(finish)
+    return [model.log_strengths(field, finish.terrain, start) for finish in editions[edition_id]]
+
+
+def test_cards_built_in_one_pass_hold_only_what_had_ended_at_the_start_of_each_race(tables):
+    changed = overlapping(tables)
+    names = ["2012-race-4", "2012-race-1", "2012-race-3"]
+
+    together = race_cards(changed, new_model, names)
+
+    assert sorted(together) == sorted(names)
+    for name in names:
+        expected = learnt_by_hand(changed, name, together[name].field)
+        for stage, strengths in zip(together[name].stages, expected, strict=True):
+            assert np.array_equal(stage.log_strengths, strengths)
+
+
+def test_a_race_without_a_date_has_no_card(tables):
+    undated = pl.when(pl.col("edition_id") == EDITION).then(None).otherwise("start_date")
+    changed = Tables(tables.races.with_columns(start_date=undated), tables.finishes, tables.results)
+
+    with pytest.raises(ValueError, match=EDITION):
+        race_cards(changed, new_model, [EDITION])

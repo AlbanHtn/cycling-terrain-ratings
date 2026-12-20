@@ -74,40 +74,16 @@ class RaceCard:
     deviation_variance: np.ndarray
 
 
-def race_card(
-    tables: Tables, new_model: Callable[[], SpreadPlackettLuce], edition_id: str
+def _card(
+    tables: Tables, model: SpreadPlackettLuce, race: dict, stages: list, labels: dict
 ) -> RaceCard:
-    """The ratings at the start of an edition: what ended before it, nothing of its own stages.
-
-    The field is the riders classified in its first stage and the stages have the class of their
-    terrain, as in the forecasts.
-    """
-    race = tables.races.row(by_predicate=pl.col("edition_id") == edition_id, named=True)
-    if race["start_date"] is None:
-        raise ValueError(f"{edition_id} has no date")
-    editions = _finishes_by_edition(tables)
-    over = tables.races.filter(pl.col("end_date") < race["start_date"]).sort("end_date")
-    model = new_model()
-    for edition in over["edition_id"]:
-        for finish in editions.get(edition, []):
-            model.update(finish)
-
-    stages = editions[edition_id]
     first = tables.results.filter(pl.col("finish_id") == stages[0].finish_id)
     field = tuple(sorted(first["rider_id"]))
     teams = dict(first.select("rider_id", "team").iter_rows()) if "team" in first.columns else {}
-    labels = dict(
-        tables.finishes.select(
-            "finish_id",
-            pl.col("stage_label")
-            if "stage_label" in tables.finishes.columns
-            else pl.col("stage_order").cast(pl.String),
-        ).iter_rows()
-    )
     start = race["start_date"]
     rating_variance, deviation_variance = model.spreads(field, start)
     return RaceCard(
-        edition_id=edition_id,
+        edition_id=race["edition_id"],
         start=start,
         field=field,
         teams=tuple(teams.get(rider) or NO_TEAM for rider in field),
@@ -123,6 +99,49 @@ def race_card(
         rating_variance=rating_variance,
         deviation_variance=deviation_variance,
     )
+
+
+def race_cards(
+    tables: Tables, new_model: Callable[[], SpreadPlackettLuce], edition_ids: Sequence[str]
+) -> dict[str, RaceCard]:
+    """The ratings at the start of each edition: what ended before it, nothing of its own stages.
+
+    One model learns the editions in the order of their ends, as for the forecasts, and each card
+    is read from it at the start of its race. The field is the riders classified in the first stage
+    and the stages have the class of their terrain.
+    """
+    dated = tables.races.filter(pl.col("start_date").is_not_null())
+    wanted = dated.filter(pl.col("edition_id").is_in(list(edition_ids)))
+    missing = set(edition_ids) - set(wanted["edition_id"])
+    if missing:
+        raise ValueError(f"{', '.join(sorted(missing))} has no date")
+    editions = _finishes_by_edition(tables)
+    ending = dated.sort("end_date", "start_date", "edition_id").to_dicts()
+    labels = dict(
+        tables.finishes.select(
+            "finish_id",
+            pl.col("stage_label")
+            if "stage_label" in tables.finishes.columns
+            else pl.col("stage_order").cast(pl.String),
+        ).iter_rows()
+    )
+    model, learnt = new_model(), 0
+    found = {}
+    for race in wanted.sort("start_date", "edition_id").to_dicts():
+        while learnt < len(ending) and ending[learnt]["end_date"] < race["start_date"]:
+            for finish in editions.get(ending[learnt]["edition_id"], []):
+                model.update(finish)
+            learnt += 1
+        edition_id = race["edition_id"]
+        found[edition_id] = _card(tables, model, race, editions[edition_id], labels)
+    return found
+
+
+def race_card(
+    tables: Tables, new_model: Callable[[], SpreadPlackettLuce], edition_id: str
+) -> RaceCard:
+    """The card of one race."""
+    return race_cards(tables, new_model, [edition_id])[edition_id]
 
 
 @dataclass(frozen=True)
