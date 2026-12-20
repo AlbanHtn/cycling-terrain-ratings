@@ -3,7 +3,7 @@
 The tables are written by `make marts` for the dated finishes of 2012 to 2020. The MIT licence at the
 root of the repository does not apply to them.
 
-## `finishes.parquet` and `riders.parquet`: CC BY 4.0
+## `finishes.parquet`, `riders.parquet` and `cards.parquet`: CC BY 4.0
 
 Derived from UCI race results by Jesse Korf,
 [doi:10.17632/mkzht8948x](https://doi.org/10.17632/mkzht8948x), licensed under
@@ -11,7 +11,9 @@ Derived from UCI race results by Jesse Korf,
 
 Changes made: the finishes in scope were kept, riders were given identifiers, rows missing from
 stage finishes were put back and marked, the gaps were read from the results, and forecasts were
-computed. The forecasts use the dates and terrain classes of `wikipedia.parquet`.
+computed. The forecasts use the dates and terrain classes of `wikipedia.parquet`. `cards.parquet`
+holds the strengths the ratings gave each rider at the start of a stage race, for each of its
+stages, computed with the same dates and classes.
 
 ## `wikipedia.parquet`: CC BY-SA 4.0
 

@@ -1,5 +1,5 @@
 from datetime import date
-from functools import cache
+from functools import cache, partial
 
 import numpy as np
 import polars as pl
@@ -11,7 +11,7 @@ from cycling_ratings.forecasts import Tables, forecasts, known_at
 from cycling_ratings.frozen import PLACKETT_LUCE
 from cycling_ratings.marts import build, serialise, write
 from cycling_ratings.ratings.plackett_luce import PlackettLuce
-from cycling_ratings.simulate_race import Scales
+from cycling_ratings.simulate_race import Scales, SpreadPlackettLuce, race_cards
 
 RIDERS = [f"r{number:02d}" for number in range(14)]
 NAMES = pl.DataFrame({"rider_id": RIDERS, "name": [rider.upper() for rider in RIDERS]})
@@ -203,16 +203,52 @@ def test_the_same_tables_are_written_to_the_byte():
 
     assert serialise(again) == serialise(marts())
     assert sorted(serialise(again)) == [
+        "cards.parquet",
         "finishes.parquet",
         "riders.parquet",
         "wikipedia.parquet",
     ]
 
 
+def test_the_cards_hold_the_stages_of_the_stage_races_with_the_field_of_their_first_stage():
+    cards = marts().cards
+
+    assert cards.columns == ["finish_id", "rider_id", "log_strength"]
+    assert cards["finish_id"].unique().sort().to_list() == ["2012-b-01", "2012-b-02"]
+    for finish_id in ("2012-b-01", "2012-b-02"):
+        assert cards.filter(pl.col("finish_id") == finish_id)["rider_id"].to_list() == RIDERS[:12]
+    assert cards.equals(cards.sort("finish_id", "rider_id"))
+
+
+def test_the_strengths_of_the_cards_are_those_of_the_simulator_at_the_start_of_the_race():
+    card = race_cards(make_tables(), partial(SpreadPlackettLuce, PLACKETT_LUCE), ["2012-b"])[
+        "2012-b"
+    ]
+
+    for stage in card.stages:
+        found = marts().cards.filter(pl.col("finish_id") == stage.finish_id)
+        assert found["log_strength"].to_numpy().tolist() == stage.log_strengths.tolist()
+
+
+def test_what_was_not_known_at_the_start_of_a_race_does_not_change_its_cards():
+    tables = make_tables()
+    unknown = pl.col("finish_id").str.starts_with("2012-b") | pl.col("finish_id").str.starts_with(
+        "2019-c"
+    )
+    results = tables.results.with_columns(
+        rank=pl.when(unknown).then(1000 - pl.col("rank")).otherwise(pl.col("rank"))
+    )
+
+    again = build(Tables(tables.races, tables.finishes, results), NAMES, SCALES, DRAWS)
+
+    assert again.cards.equals(marts().cards)
+
+
 def test_floats_of_the_riders_table_are_finite():
     values = marts().riders.select("p_win", "p_top10", "median_place").drop_nulls()
 
     assert np.isfinite(values.to_numpy()).all()
+    assert np.isfinite(marts().cards["log_strength"].to_numpy()).all()
 
 
 def test_tables_over_the_size_limit_are_not_written(tmp_path):

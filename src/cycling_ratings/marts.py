@@ -1,6 +1,6 @@
 """`make marts`: the tables the app reads, for the dated finishes of 2012 to 2020.
 
-The rules are in docs/decisions.md, "What the tables of the app hold".
+The rules are in docs/decisions.md, "What the tables of the app hold" and "The stage race page".
 """
 
 import hashlib
@@ -19,7 +19,7 @@ from cycling_ratings.frozen import PLACKETT_LUCE, check_inputs
 from cycling_ratings.gaps import add_gaps, finish_quality
 from cycling_ratings.ratings.plackett_luce import PlackettLuce
 from cycling_ratings.simulate import draw_orders
-from cycling_ratings.simulate_race import Scales
+from cycling_ratings.simulate_race import Scales, SpreadPlackettLuce, race_cards
 from cycling_ratings.splits import SPLIT_SEASONS, split_of
 from cycling_ratings.staging.__main__ import TABLES_PATH
 
@@ -35,6 +35,7 @@ class Marts:
     finishes: pl.DataFrame
     riders: pl.DataFrame
     wikipedia: pl.DataFrame
+    cards: pl.DataFrame
 
 
 def _field_table(forecast: Forecast, scales: Scales, draws: int) -> pl.DataFrame:
@@ -108,6 +109,31 @@ def _riders(
     )
 
 
+def _cards(tables: Tables, wanted: list[str]) -> pl.DataFrame:
+    """The strengths of the riders at the start of each stage race shown, for each of its stages.
+
+    The terrain of a stage is not in it: it only chose the strength.
+    """
+    shown = tables.finishes.filter(pl.col("finish_id").is_in(wanted))
+    sizes = shown.group_by("edition_id").len()
+    staged = sizes.filter(pl.col("len") > 1)["edition_id"].sort().to_list()
+    cards = race_cards(tables, partial(SpreadPlackettLuce, PLACKETT_LUCE), staged)
+    schema = {"finish_id": pl.String, "rider_id": pl.String, "log_strength": pl.Float64}
+    stages = [
+        pl.DataFrame(
+            {
+                "finish_id": stage.finish_id,
+                "rider_id": list(card.field),
+                "log_strength": stage.log_strengths,
+            },
+            schema=schema,
+        )
+        for card in cards.values()
+        for stage in card.stages
+    ]
+    return pl.concat([pl.DataFrame(schema=schema), *stages]).sort("finish_id", "rider_id")
+
+
 def build(tables: Tables, names: pl.DataFrame, scales: Scales, draws: int = DRAWS) -> Marts:
     wanted = wanted_finishes(tables, SHOWN)
     found = forecasts(tables, partial(PlackettLuce, PLACKETT_LUCE), wanted)
@@ -155,6 +181,7 @@ def build(tables: Tables, names: pl.DataFrame, scales: Scales, draws: int = DRAW
             terrain_source="terrain_source",
             listed_index="listed_index",
         ),
+        cards=_cards(tables, wanted),
     )
 
 

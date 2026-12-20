@@ -75,3 +75,31 @@ def test_the_published_tables_give_the_2019_scores_of_the_report(group):
     assert scores.height == finishes
     assert -scores["winner_p"].log().mean() == pytest.approx(log_loss, abs=0.001)
     assert scores["brier"].mean() == pytest.approx(brier, abs=0.001)
+
+
+def test_the_cards_hold_every_stage_of_every_stage_race_for_the_riders_of_its_first_stage():
+    finishes = published("finishes.parquet")
+    cards = published("cards.parquet")
+    riders = published("riders.parquet")
+    stages = finishes.group_by("edition_id").agg(count=pl.len()).filter(pl.col("count") > 1)
+    staged = finishes.join(stages, on="edition_id").sort("edition_id", "stage_order")
+
+    assert cards.columns == ["finish_id", "rider_id", "log_strength"]
+    assert set(cards["finish_id"]) == set(staged["finish_id"])
+    assert cards["log_strength"].is_finite().all()
+
+    first = staged.group_by("edition_id", maintain_order=True).agg(
+        first=pl.col("finish_id").first()
+    )
+    classified = (
+        riders.join(first, left_on="finish_id", right_on="first")
+        .filter(pl.col("place").is_not_null())
+        .group_by("edition_id")
+        .agg(field=pl.col("rider_id").sort())
+    )
+    fields = dict(classified.iter_rows())
+    found = cards.group_by("finish_id").agg(found=pl.col("rider_id").sort())
+    for edition_id, finish_id, riders_found in (
+        staged.join(found, on="finish_id").select("edition_id", "finish_id", "found").iter_rows()
+    ):
+        assert riders_found == fields[edition_id], finish_id
