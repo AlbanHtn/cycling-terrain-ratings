@@ -2347,7 +2347,7 @@ before the start, and the files weigh 3.49 MB in all.
 
 ## 2026-12-16: What the first race page shows
 
-`app/streamlit_app.py` reads `app/data/` and nothing else; what it shows is prepared by the pure
+The race page, then `app/app_pages/course.py`, reads `app/data/` and nothing else; what it shows is prepared by the pure
 functions of `course.py`, which are tested on their own.
 
 - Two tabs: the forecast, then the forecast beside the result. The first lists the riders of the
@@ -2582,10 +2582,16 @@ Written before the code.
   takes no variance of the ratings, the page never drawing with it.
 - The cards of all the races are built in one pass over the seasons, and `race_card` is that pass
   for one race. It so learns the editions in the order of the forecasts, by end, start and name,
-  where it took them by end date alone.
-- Checks: for the Tour of 2019, the page and `python -m cycling_ratings.simulate_race` give the same
-  stage wins and chances of at least one; the wins expected add up to the number of stages; two runs
-  of `make marts` give the same files to the byte; the tables there before are unchanged; the files
-  weigh less than 10 MB in all.
+  where it took them by end date alone. Measured on the races of 2012 to 2020, the log strengths of
+  a card move by at most 6.4e-5 for the Tour of 2012, 5.5e-3 for the Tour of 2019 and 2.5e-3 for the
+  Tour of 2020; no figure published in the README, the model card or the reports comes from the
+  simulator. The 252 cards take 165 seconds in one pass, where one race alone took 10 seconds.
+- The page shows the wins expected as the sum of the chances of the stages, which is exact, and not
+  as the mean of the draws. For the Tour of 2019 it gives the `stage_wins_exact` of
+  `python -m cycling_ratings.simulate_race` for the teams (1.914948 for Jumbo-Visma), and the same
+  chances of at least one as the command, the draws being the same.
+- Checks: the wins expected add up to the number of stages, whatever the cut; two runs of
+  `make marts` give the same files to the byte; the three tables there before are unchanged; the
+  four files weigh 4.39 MB in all, 0.90 MB for the cards.
 - Not in the page: a race drawn stage by stage, the uncertainty of the ratings, withdrawals, the
   general classification, the Tour of 2021.

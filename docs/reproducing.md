@@ -110,8 +110,16 @@ rider the forecast of Plackett-Luce as frozen, the real place and the gap. The f
 no earlier stage in the file, is the riders who finished, so its forecast is conditional on
 finishing. It needs the staging tables and takes several minutes.
 
-`make app` serves the race page from `app/data/` alone: for a finish of 2012 to 2020, what the model
-gave each rider and what happened. The finish line has three views: the forecast, one draw of the
-model, and the real finish drawn at the official time gaps. A draw follows the scale of the top 10,
-so the favourite comes first in fewer draws than the chance to win of the table says. The figures
-above the finish line follow the view. It needs neither the results file nor the staging tables.
+`make app` serves two pages from `app/data/` alone, and needs neither the results file nor the
+staging tables.
+
+The race page shows, for a finish of 2012 to 2020, what the model gave each rider and what
+happened. The finish line has three views: the forecast, one draw of the model, and the real finish
+drawn at the official time gaps. A draw follows the scale of the top 10, so the favourite comes
+first in fewer draws than the chance to win of the table says. The figures above the finish line
+follow the view.
+
+The stage race page puts the stage wins expected at the start of a stage race beside the real ones,
+by team and by rider, and a cursor cuts the race after a stage. It draws 10,000 races with seed 0,
+like the command above, from the strengths of `app/data/cards.parquet`, which `make marts` writes
+with the other tables.
