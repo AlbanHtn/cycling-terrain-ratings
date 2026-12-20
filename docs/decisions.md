@@ -2565,3 +2565,27 @@ height, the foot of the drawing can fall below the first screen, which the secon
 Unlike what "The forecast and the draw on the race page" announced, this phase also changes some of
 what the page says: the figures above the drawing, and the names on the road.
 
+
+## 2026-12-20: The stage race page
+
+Written before the code.
+
+- A second page, "Stage race", for the stage races of 2012 to 2020. It puts what the race simulator
+  gives at the start of a race next to what happened: the stage wins expected and real, by team and
+  by rider, the chance of at least one, the stage that suits each rider, and, stage by stage, the
+  real winner with the chance given at the start. A cursor cuts the race after a stage: the stages
+  are drawn alone, so the first ones do not depend on those after.
+- The page calls `simulate_race` as it is: 10,000 draws, seed 0, no uncertainty of the ratings.
+- One table more, `app/data/cards.parquet`: the log strength at the start of the race of each rider
+  of the field, for each stage. It holds no terrain class, which stays in `wikipedia.parquet` under
+  its own licence. The field, the teams and the real winners are read from `riders.parquet`. A card
+  takes no variance of the ratings, the page never drawing with it.
+- The cards of all the races are built in one pass over the seasons, and `race_card` is that pass
+  for one race. It so learns the editions in the order of the forecasts, by end, start and name,
+  where it took them by end date alone.
+- Checks: for the Tour of 2019, the page and `python -m cycling_ratings.simulate_race` give the same
+  stage wins and chances of at least one; the wins expected add up to the number of stages; two runs
+  of `make marts` give the same files to the byte; the tables there before are unchanged; the files
+  weigh less than 10 MB in all.
+- Not in the page: a race drawn stage by stage, the uncertainty of the ratings, withdrawals, the
+  general classification, the Tour of 2021.
