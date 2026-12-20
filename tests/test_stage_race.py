@@ -1,6 +1,5 @@
 """The stage race page: what it reads back from the tables and what it shows of a race."""
 
-from dataclasses import replace
 from functools import partial
 
 import numpy as np
@@ -102,16 +101,17 @@ def test_the_wins_expected_add_up_to_the_stages_of_the_race_so_far():
         assert shown.teams["stage_wins_exact"].sum() == pytest.approx(upto)
 
 
-def test_cutting_the_race_leaves_the_draws_of_the_first_stages_unchanged():
+def test_adding_a_stage_to_the_cut_only_adds_wins_to_the_draws_of_the_earlier_ones():
     _, riders, _ = tables()
     whole = card()
 
-    one = after_stage(riders, whole, 1)
+    one = after_stage(riders, whole, 1).riders.sort("rider_id")
+    two = after_stage(riders, whole, 2).riders.sort("rider_id")
 
-    direct = simulate_race(
-        replace(whole, stages=whole.stages[:1]), Scales.from_frozen(), DRAWS, SEED
-    )
-    assert one.riders["stage_wins"].equals(direct.riders["stage_wins"])
+    added = two["stage_wins"] - one["stage_wins"]
+    assert (added >= 0).all()
+    assert added.sum() == pytest.approx(1)
+    assert (two["at_least_one"] >= one["at_least_one"]).all()
 
 
 def test_the_real_wins_are_those_of_the_stages_so_far_by_rider_and_by_team():

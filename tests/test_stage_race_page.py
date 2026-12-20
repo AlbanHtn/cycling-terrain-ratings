@@ -104,7 +104,10 @@ def test_the_page_says_what_the_figures_are_and_what_they_are_not(tour):
     assert "One race proves little" in said
     assert "2019 was scored once" in said
     assert "Nothing is learnt during the race" in said
-    assert "are not those of the Race page" in said
+    assert "From the second stage on" in said
+    assert "known only after that stage" in said
+    assert "scored were those of the Race page, not these" in said
+    assert "top 10" not in said
 
 
 def test_the_page_credits_both_sources_and_says_why_2021_is_absent(tour):

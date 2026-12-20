@@ -143,9 +143,10 @@ after = st.select_slider(
     key=f"stage_upto-{edition_id}",
 )
 upto = labels.index(after) + 1
+scored = " The forecasts scored were those of the Race page, not these." if split == "tune" else ""
 st.caption(
-    f"{SHORT_SPLIT_NOTICES[split]} The ratings are those of the day before the start of the "
-    "race. One race proves little."
+    f"{SHORT_SPLIT_NOTICES[split]}{scored} The ratings are those of the day before the start "
+    "of the race. One race proves little."
 )
 
 found = simulation(edition_id, upto)
@@ -183,11 +184,12 @@ with st.expander("About these figures"):
         "- Expected: the sum, over the stages so far, of the chance each rider had to win the "
         "stage, from the ratings of the day before the start. It is exact.\n"
         f"- At least one: the share of {DRAWS:,} drawn races (seed {SEED}) in which the rider, or "
-        "the team, won a stage.\n"
+        "the team, won a stage; it is known to about 0.5 points near 50%.\n"
         "- Real: the stages won, from the results.\n"
         f"- {SPLIT_NOTICES[split]}\n"
-        "- These chances are not those of the Race page: there, the ratings learn from every "
-        "earlier stage of the race and the field is the riders classified on the previous stage."
+        "- From the second stage on, these chances are not those of the Race page: there, the "
+        "ratings learn from every earlier stage of the race and the field is the riders "
+        "classified on the previous stage."
     )
 
 footer(
@@ -196,11 +198,10 @@ footer(
         "of the next one.",
         "Each stage is drawn on its own: no withdrawal, fatigue, team tactics or general "
         "classification.",
-        "The field is the riders classified in the first stage, for every stage. Stage wins of "
-        "riders outside it are counted apart.",
+        "The field is the riders classified in the first stage, for every stage: it is known "
+        "only after that stage, and a rider who did not finish it has no chance in any stage. "
+        "Stage wins of riders outside it are counted apart.",
         "The stage wins expected and the real ones of one race are not a test of the model.",
-        "Favourites are over-estimated: riders given 0.7 or more for the top 10 finish there less "
-        "often than said.",
         "Stage types are read from Wikipedia as it is now; some were changed after the race.",
         "Team time trials are not covered.",
     ]

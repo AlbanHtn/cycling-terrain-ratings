@@ -2595,3 +2595,23 @@ Written before the code.
   four files weigh 4.39 MB in all, 0.90 MB for the cards.
 - Not in the page: a race drawn stage by stage, the uncertainty of the ratings, withdrawals, the
   general classification, the Tour of 2021.
+
+### What a review of the stage race page changed
+
+The review found no leak: a card holds only what ended before the start of the race, and the real
+places feed the column "Real" and nothing else. It asked for four changes, made before the push.
+
+- The limits say that the field, the riders classified in the first stage, is known only after that
+  stage, so a rider who did not finish it has no chance in any stage.
+- On a page of 2019 races, the notice says that the forecasts scored were those of the race page,
+  not these.
+- "These chances are not those of the race page" is true from the second stage on: the first stage
+  has the same field and nearly the same strengths. The limit on the favourites of the top 10 is
+  removed, the page showing no top 10 chance.
+- A test compared the cut race with a call of the same function. It now checks that adding a stage
+  to the cut only adds wins to the earlier ones, and that the added wins sum to 1.
+
+The chances of at least one come from the draws and are known to about 0.5 points near 50%, where
+the wins expected are exact; the page says so. Computing them exactly, as one minus the product of
+the chances of the stages, is left for later: the page would no longer be what `simulate_race`
+gives.
