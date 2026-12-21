@@ -106,11 +106,14 @@ the chance of at least one win, and the real wins beside them.
 `make marts` writes the tables the app reads into `app/data/`, under the licences given in
 [`app/data/LICENSE.md`](../app/data/LICENSE.md): the dated finishes of 2012 to 2020, and for each
 rider the forecast of Plackett-Luce as frozen, the real place and the gap. The forecasts of 2012 to
-2018 are in sample, and each finish says its split. The field of a one-day race, or of a stage with
+2018 are in sample, and each finish says its split. It also writes `app/data/reliability.parquet`,
+the figures of `reports/eval_2019.md` and `reports/eval_2021.md` as one table: it reads those two
+reports as text, never the results, and `uv run python -m cycling_ratings.reliability` writes it
+alone. The field of a one-day race, or of a stage with
 no earlier stage in the file, is the riders who finished, so its forecast is conditional on
 finishing. It needs the staging tables and takes several minutes.
 
-`make app` serves two pages from `app/data/` alone, and needs neither the results file nor the
+`make app` serves three pages from `app/data/` alone, and needs neither the results file nor the
 staging tables.
 
 The race page shows, for a finish of 2012 to 2020, what the model gave each rider and what
@@ -123,3 +126,8 @@ The stage race page puts the stage wins expected at the start of a stage race be
 by team and by rider, and a cursor cuts the race after a stage. It draws 10,000 races with seed 0,
 like the command above, from the strengths of `app/data/cards.parquet`, which `make marts` writes
 with the other tables.
+
+The reliability page puts the figures of the two reports on one page: the models of the test
+season side by side, the calibration of the top 10, the four main limits, and why 2021 is not on the
+race pages. It reads `app/data/reliability.parquet` and nothing else, and every number it shows is
+checked against the report it comes from.
