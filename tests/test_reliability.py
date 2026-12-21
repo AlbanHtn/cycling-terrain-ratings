@@ -149,6 +149,19 @@ def test_the_same_reports_give_the_same_bytes(extract):
     assert serialise(read({"a.md": EXTRACT}, PARTS)) == serialise(extract)
 
 
+def test_a_part_can_keep_only_the_rows_it_names():
+    part = Part(
+        "a.md",
+        "## Stages with an earlier stage",
+        "table",
+        ("Model",),
+        ("Finishes",),
+        only=("floor",),
+    )
+
+    assert read({"a.md": EXTRACT}, (part,))["row"].to_list() == ["floor"]
+
+
 def test_the_module_reads_the_reports_and_nothing_else():
     source = Path(reliability.__file__).read_text(encoding="utf-8")
 
@@ -165,7 +178,7 @@ def report_cell(report, found):
     for level in ("##", "###"):
         part = part or section(f"reports/{report}", f"{level} {found['section']}")
     assert part, found
-    if found["column"] in ("Log loss", "Brier"):
+    if found["group"] is None and found["column"] in ("Log loss", "Brier"):
         pattern = (
             rf"- {re.escape(found['row'])}: log loss (\S+) \(95% interval (\S+) to (\S+)\), "
             r"Brier (\S+) \(95% interval (\S+) to (\S+)\)"
@@ -182,7 +195,7 @@ def report_cell(report, found):
         if name == found["column"] or name.startswith(found["column"] + " (")
     )
     for line in table[2:]:
-        if line[: len(keys)] == keys:
+        if all(key in line for key in keys):
             return dict(zip(header, line, strict=True))[column]
     raise AssertionError(found)
 
@@ -207,9 +220,35 @@ def test_every_row_of_the_published_table_is_a_cell_of_its_report():
 def test_the_published_table_is_what_the_reports_give_to_the_byte():
     committed = PUBLISHED.read_bytes()
 
-    assert committed == serialise(
-        read({name: text(f"reports/{name}") for name in reliability.REPORTS})
+    reports = {name: text(f"reports/{name}") for name in reliability.REPORTS}
+
+    assert committed == serialise(read(reports)), (
+        "regenerate with `python -m cycling_ratings.reliability`"
     )
+
+
+def test_a_calibration_table_of_a_report_is_in_the_table_row_for_row():
+    table = pl.read_parquet(PUBLISHED)
+    for report, model in (
+        ("eval_2021.md", "reference"),
+        ("eval_2021.md", "plackett_luce"),
+        ("eval_2019.md", "plackett_luce"),
+    ):
+        heading = f"Calibration of the top 10, {model}"
+        part = ""
+        for level in ("##", "###"):
+            part = part or section(f"reports/{report}", f"{level} {heading}")
+        lines = rows(part)[2:]
+        found = table.filter((pl.col("report") == report) & (pl.col("section") == heading))
+
+        assert found.height == 3 * len(lines)
+
+
+def test_the_table_has_no_row_of_a_class_but_the_hilly_one():
+    table = pl.read_parquet(PUBLISHED)
+    by_class = table.filter(pl.col("section") == "By terrain class")
+
+    assert set(by_class["row"]) == {"hilly"}
 
 
 def test_the_table_has_the_cells_the_page_quotes():

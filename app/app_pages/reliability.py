@@ -16,7 +16,7 @@ from cycling_ratings.reliability_views import (
 )
 
 REPORT = f"{REPOSITORY}/blob/main/reports/eval_2021.md"
-DIAGONAL = "Calibrated"
+DIAGONAL = "Given = observed"
 LABELS = {
     "model": st.column_config.TextColumn("Model", width=105),
     "log_loss": st.column_config.NumberColumn("Log loss", format="%.4f", width=70),
@@ -34,7 +34,6 @@ BANDS = {
 
 figures = reliability_table()
 
-st.subheader("Where it breaks")
 st.markdown(limits(figures))
 with st.expander("More limits"):
     st.markdown(more_limits(figures))
@@ -116,6 +115,10 @@ with chart:
         "Plackett-Luce and the points ranking on the 2021 stages: the top band of each lies "
         "below the diagonal",
     )
+    st.caption(
+        "2021, the stages with an earlier stage, bands of probability without an interval. The "
+        "number of riders of each band is in the table."
+    )
 with table:
     st.dataframe(
         bands,
@@ -128,7 +131,7 @@ with table:
 with st.expander("How it was checked"):
     st.markdown(
         "- **Seasons have one role each.** 2012 to 2018 chooses every setting and number, 2019 "
-        "is scored once and decides which model is kept, 2020 only updates the ratings, and 2021 "
+        "scores each model once and decides which is kept, 2020 only updates the ratings, and 2021 "
         "is read by a single script, `scripts/evaluate_test.py`, which refuses to write its "
         "report twice.\n"
         "- **No forecast reads a result dated after its start.** Before each score, a sample of "

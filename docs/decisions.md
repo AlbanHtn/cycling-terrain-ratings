@@ -2651,8 +2651,44 @@ Written before the code.
 - The page says, above the table, that 2021 was scored once, and that Plackett-Luce was retained in
   2019 on the sign of a difference whose interval holds 0.
 - Not in the page: the table by terrain class beyond the hilly line (it follows the classes of
-  Wikipedia, which are under CC BY-SA and stay in the reports), the figure of the README, the Tour
-  of 2021, any recomputation.
+  Wikipedia, which are under CC BY-SA and stay in the reports; `reliability.parquet` holds only the
+  hilly row of that table), the figure of the README, the Tour of 2021, any recomputation.
 - The numbers 0.71 and 0.80 (strengths given back by a synthetic peloton) come from
   `reports/plackett_luce_settings.md`, not from the two reports: the page gives the limit without
   them and points to the model card.
+
+### The reliability page, once built
+
+- `python -m cycling_ratings.reliability` writes `app/data/reliability.parquet` (6.3 kB, 252 cells
+  of the two reports) in under a second; two runs give the same bytes, and a test compares the
+  committed file with what the reports give. `make marts` calls it last. A new version of Polars
+  may change the bytes: the test then says to regenerate the file.
+- At 375 x 812 the four limits end at 788 px, at 1280 x 800 at 378 px, in the light and the dark
+  theme. The page has no horizontal scroll; the console shows only the two 404 of Streamlit
+  (`_stcore/health`, `host-config`) at a direct access to a sub-page.
+- The heading "Where it breaks" was dropped to keep the four limits in view on a phone: the
+  limits carry their own titles.
+
+### What a review of the reliability page changed
+
+The review found no leak and no figure that differs from its cell. Three points were important and
+are corrected, with the minor ones below.
+
+- The first limit said that the file stops on 21 September 2021 and that two races are not in it,
+  as if the date explained both. It now says what the model card says: Paris-Roubaix has no row for
+  a reason not established, Il Lombardia came after the extraction. It also says that the results of
+  2021 were public before the choices were fixed.
+- The decision said that the table by class stays in the reports, and the parquet held all of it.
+  The parquet now holds only the hilly row, the one the page quotes.
+- The one-day limit is titled "not judged" (the reports score these finishes apart), and says
+  "on a field known before the start" where it says they neither show nor refute the model.
+- The page gives the gain of Plackett-Luce over the Elo by terrain on all the stages, with its
+  interval, before the second tier; it says that the retention of 2019 followed a rule written
+  before the score; the diagonal is "Given = observed", not "Calibrated"; a line under the chart
+  says season, group and that the bands have no interval.
+- Tests: the section of a report is cut by another method than the module's; the legend of the
+  slopes, the gain over the Elo by terrain and every calibration table (row for row) have their own
+  test. The test of every number is a net, not a proof: it accepts any figure of the table at any
+  precision, the specific tests carry the proof.
+- Left: the percentage next to a probability in the favourites limit (the model card does the
+  same); the paths of `make marts`, which need the root of the repository.

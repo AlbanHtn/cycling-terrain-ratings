@@ -15,7 +15,16 @@ def prose(name):
 
 
 def section(report, heading):
-    return text(report).partition(f"\n{heading}\n")[2].split("\n##")[0]
+    """The lines under a heading line, up to the next heading line of any level."""
+    kept, inside = [], False
+    for line in text(report).splitlines():
+        if inside and line.startswith("#"):
+            break
+        if inside:
+            kept.append(line)
+        elif line == heading:
+            inside = True
+    return "\n" + "\n".join(kept) if inside else ""
 
 
 def rows(part):

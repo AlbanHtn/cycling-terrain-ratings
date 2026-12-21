@@ -14,8 +14,9 @@ from typing import Literal
 
 import polars as pl
 
-REPORTS_PATH = Path("reports")
-RELIABILITY_PATH = Path("app/data/reliability.parquet")
+ROOT = Path(__file__).resolve().parents[2]
+REPORTS_PATH = ROOT / "reports"
+RELIABILITY_PATH = ROOT / "app" / "data" / "reliability.parquet"
 REPORTS = ("eval_2019.md", "eval_2021.md")
 
 GROUP = "Stages with an earlier stage"
@@ -52,6 +53,7 @@ class Part:
     kind: Literal["table", "gaps"]
     keys: tuple[str, ...]  # table: the one or two columns that name a row
     columns: tuple[str, ...]  # table: the columns read; gaps: "Log loss" and "Brier"
+    only: tuple[str, ...] = ()  # table: read only the rows with these names, if any
 
 
 @dataclass(frozen=True)
@@ -115,7 +117,16 @@ PARTS = (
         "## By terrain class",
         "table",
         ("Group", "Class"),
-        ("Finishes", "Log loss, reference", "Log loss, elo_terrain", "Log loss, plackett_luce"),
+        ("Finishes", "Log loss, reference", "Log loss, plackett_luce"),
+        only=("hilly",),
+    ),
+    Part(
+        "eval_2021.md",
+        "## Ablation and lines beside",
+        "table",
+        ("Stages read", "Comparison"),
+        ("Log loss",),
+        only=("plackett_luce minus elo_terrain",),
     ),
     _calibration("eval_2021.md", "reference"),
     _calibration("eval_2021.md", "plackett_luce"),
@@ -166,6 +177,8 @@ def _table(part: Part, content: str) -> list[tuple[str | None, str, str, Cell]]:
         index = header.index(matching[0])
         for line in lines[2:]:
             keys = [line[header.index(key)] for key in part.keys]
+            if part.only and keys[-1] not in part.only:
+                continue
             read = _cell(line[index], column in WORDS)
             if read is not None:
                 group = keys[0] if len(keys) == 2 else None
@@ -259,7 +272,7 @@ def write(path: Path = RELIABILITY_PATH, directory: Path = REPORTS_PATH) -> int:
 
 def main() -> None:
     size = write()
-    print(f"{RELIABILITY_PATH.as_posix()}: {size / 1e3:.1f} kB")
+    print(f"{RELIABILITY_PATH.relative_to(ROOT).as_posix()}: {size / 1e3:.1f} kB")
 
 
 if __name__ == "__main__":

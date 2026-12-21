@@ -77,7 +77,7 @@ def test_the_four_limits_come_first_and_the_fifth_is_folded(page):
         "One season, and a partial one",
         "On hilly stages",
         "Favourites are over-estimated",
-        "One-day races are not evaluated",
+        "One-day races are not judged",
     ):
         assert title in limits
     assert "Nothing is claimed" not in limits
@@ -92,7 +92,9 @@ def test_the_first_limit_gives_the_scored_finishes_and_the_last_date_of_the_file
     assert f"{scored[GROUP]} stages with an earlier stage" in limit
     assert f"{scored[ONE_DAY]} one-day races and first stages" in limit
     assert "2021-09-21" in text(REPORT)
-    assert "stops on 21 September 2021" in limit
+    assert "ends on 21 September 2021" in limit
+    assert "for a reason not established" in limit
+    assert "public before the choices were fixed" in limit
 
 
 def test_the_hilly_limit_gives_the_log_loss_of_the_report(page):
@@ -203,7 +205,7 @@ def test_the_calibration_chart_draws_two_models_and_the_diagonal_from_the_report
         assert [f"{x:.3f}" for x in drawn["mean"]] == [row["Mean probability"] for row in wanted]
         assert [f"{x:.3f}" for x in drawn["observed"]] == [row["Share observed"] for row in wanted]
         assert drawn["riders"].tolist() == [int(row["Riders"]) for row in wanted]
-    assert any(series.get("name") == "Calibrated" for series in chart.spec["series"])
+    assert any(series.get("name") == "Given = observed" for series in chart.spec["series"])
 
 
 def test_the_calibration_table_is_in_a_second_tab(page):
@@ -229,6 +231,42 @@ def test_more_limits_gives_the_gain_held_by_the_elo_by_terrain_and_the_second_ti
 
     assert f"{elo} of the {full}" in " ".join(folded.split())
     assert second["Against elo_terrain"] in folded
+
+
+def test_the_legend_gives_the_slopes_and_their_intervals_of_the_report(page):
+    wanted = by_model(f"## {GROUP}")
+    shown = said(page)
+
+    for key, label in (
+        ("reference", "Points ranking"),
+        ("elo", "Elo"),
+        ("elo_terrain", "Elo by terrain"),
+        ("plackett_luce", "Plackett-Luce"),
+    ):
+        assert f"{label} {wanted[key]['Calibration slope']}" in shown
+
+
+def test_the_gain_over_the_elo_by_terrain_is_given_whole_and_in_the_second_tier(page):
+    table = rows(section(REPORT, "## Ablation and lines beside"))
+    whole = next(
+        row
+        for row in table[2:]
+        if row[:3] == ["all finishes", "184", "plackett_luce minus elo_terrain"]
+    )
+    second = next(row for row in table_of(REPORT, "## Tiers") if row["Tier"] == "second")
+    folded = " ".join(
+        markdown.value
+        for expander in page.expander
+        if expander.label == "More limits"
+        for markdown in expander.markdown
+    )
+    folded = " ".join(folded.split())
+
+    assert f"the gain of Plackett-Luce is {whole[3]} on all the stages" in folded
+    assert (
+        f"{second['Against elo_terrain']} on the {second['Stages']} stages of the second tier"
+        in folded
+    )
 
 
 def test_the_page_says_how_plackett_luce_was_kept_in_2019(page):

@@ -106,10 +106,12 @@ def limits(table: pl.DataFrame) -> str:
     brier = cell(table, R2021, ONE_DAY, "Brier", row="plackett_luce minus reference")
     return (
         "- **One season, and a partial one.** 2021 alone: "
-        f"{stages} stages with an earlier stage and {one_day} one-day races and first stages. The "
-        "file stops on 21 September 2021; Paris-Roubaix and Il Lombardia are not in it.\n"
-        "- **On hilly stages the winner is not better given than by the points ranking.** Log "
-        f"loss on the {int(hilly['Finishes'].value)} hilly stages: "
+        f"{stages} stages with an earlier stage and {one_day} one-day races and first stages, "
+        "its results public before the choices were fixed. The file ends on 21 September 2021: "
+        "Paris-Roubaix has no row, for a reason not established; Il Lombardia came after the "
+        "extraction.\n"
+        "- **On hilly stages, no better than the points ranking.** Log "
+        f"loss of the winner on the {int(hilly['Finishes'].value)} hilly stages: "
         f"{plain(hilly['Log loss, plackett_luce'].value, 4)} for Plackett-Luce, "
         f"{plain(hilly['Log loss, reference'].value, 4)} for the points ranking (lower is "
         "better), with no interval.\n"
@@ -117,10 +119,11 @@ def limits(table: pl.DataFrame) -> str:
         f"there {seen} of the time for a mean of {mean} ({count} riders, 2021), {one_day_seen} "
         f"for {one_day_mean} among the one-day races and first stages, and {tuned_seen} for "
         f"{tuned_mean} in 2019. These shares have no interval.\n"
-        "- **One-day races are not evaluated.** Their field is the riders who finished, known "
+        "- **One-day races are not judged.** Their field is the riders who finished, known "
         f"only after the start; first stages too. Scored apart, these {one_day} finishes give "
         f"{signed(loss)} on the log loss, which holds 0, and {signed(brier)} on the Brier score, "
-        "which does not: they neither show nor refute the model."
+        "which does not: on a field known before the start they neither show nor refute the "
+        "model."
     )
 
 
@@ -129,14 +132,23 @@ def more_limits(table: pl.DataFrame) -> str:
     elo = cell(table, R2021, GROUP, "Log loss", row="elo_terrain minus reference")
     full = cell(table, R2021, GROUP, "Log loss", row="plackett_luce minus reference")
     second = cell(table, R2021, "Tiers", "Against elo_terrain", row="second")
+    whole = cell(
+        table,
+        R2021,
+        "Ablation and lines beside",
+        "Log loss",
+        row="plackett_luce minus elo_terrain",
+        group="all finishes",
+    )
     stages = int(cell(table, R2021, "Tiers", "Stages", row="second").value)
     return (
         "- **Nothing is claimed on one rider on one terrain.** A synthetic peloton gives the "
         "strengths of the setting kept back with a correlation below the one asked for.\n"
         "- **Most of the gain is already in the Elo by terrain.** Against the points ranking it "
         f"holds {plain(elo.value, 4)} of the {plain(full.value, 4)} on the log loss. Against the "
-        f"Elo by terrain, Plackett-Luce's gain on the {stages} stages of the second tier is "
-        f"{signed(second)}, an interval that holds 0.\n"
+        f"Elo by terrain, the gain of Plackett-Luce is {signed(whole)} on all the stages, "
+        "mostly in the time trials, and "
+        f"{signed(second)} on the {stages} stages of the second tier, an interval that holds 0.\n"
         "- **Stage types come from pages written later**, and results are as amended since: "
         "some fields, ratings and outcomes use decisions taken after a race.\n"
         "- **The reference is weak.** It is a points ranking over 12 months, not an expert's or a "
@@ -173,6 +185,7 @@ def tuned(table: pl.DataFrame) -> str:
     """How Plackett-Luce was kept in 2019."""
     gap = cell(table, R2019, "Groups", "Log loss against elo_terrain", row=GROUP)
     return (
-        "In 2019 Plackett-Luce was kept over the Elo by terrain on the sign of a difference of "
-        f"{signed(gap)} on the log loss: an interval that holds 0."
+        "In 2019 Plackett-Luce was kept over the Elo by terrain, by a rule written before the "
+        f"score, on the sign of a difference of {signed(gap)} on the log loss: an interval that "
+        "holds 0."
     )
