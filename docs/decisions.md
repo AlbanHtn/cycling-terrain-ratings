@@ -2692,3 +2692,47 @@ are corrected, with the minor ones below.
   precision, the specific tests carry the proof.
 - Left: the percentage next to a probability in the favourites limit (the model card does the
   same); the paths of `make marts`, which need the root of the repository.
+
+## 2026-12-21: Closing version 1.0
+
+What version 1.0 is, and what was checked before it was tagged. No model, setting, file under the
+fingerprint of `frozen.py` or source file changed in this step, and no result of 2021 was read
+beyond the report written once.
+
+### What it holds
+
+- An app of three pages: the race (the forecast, one draw of it, the real finish), the stage race
+  (the wins expected at the start beside the real ones) and the reliability page (the figures of the
+  two reports, and where they break). The test season is not on the race pages, and the reliability
+  page says why.
+- The README, the model card and the reports. Every figure of the README is read from a report by a
+  test: the table, the differences and their intervals, the calibration of the favourites, the number
+  of stages by class and the values of the figure by class. The stages scored, the finishes of the
+  one-day group and what their intervals hold are now in the same tests.
+- The package version is 1.0.0, in `pyproject.toml` and `uv.lock`.
+- The GIF and the capture of the README were taken from the app online, after its last change: they
+  show the menu of the three pages, the selectors and the view chosen.
+
+### What was checked
+
+- A clone of the repository, with the lock file enforced (`UV_LOCKED=1`): `make setup`, `make lint`
+  and `make test` pass (852 tests), and `make app` serves three pages without an error.
+- `make marts`, run twice on the tables of the working copy, gives the bytes of the committed
+  tables of `app/data/`, `reliability.parquet` included.
+- The longer commands were not run again for the release. Their last full runs, each with an
+  identical report, are in the entries above: `make ratings`, `make ratings-plackett-luce`,
+  `make check-plackett-luce` and `make eval`. `make audit` and the script of the test season were
+  left alone: the first counts rows of 2021, the second cannot be run twice.
+- No working note, plan or session journal is tracked, and no token is in the tree.
+
+### What is left out of version 1.0
+
+A rider page, rankings by terrain, the Tour de France of 2021, a question mode, the uncertainty of the
+ratings and an animated race. The stage race of 2021 is not shown because the test season is read once.
+
+### Known and left as they are
+
+- The dates of Paris-Roubaix and of Il Lombardia of 2021 are in the model card and the README, and
+  in no report: no test checks them.
+- In the capture of the README, a long rider name of the table is cut, as it is in the app.
+- The commits carry a university address that is not attached to the GitHub account.
