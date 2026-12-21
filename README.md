@@ -17,12 +17,12 @@ finish of 2012 to 2020, what the model gave each rider and what happened (before
 the race pages: it was read once, and the page says why. The app is hosted on a free plan and
 sleeps after 12 hours without a visit; the button on the page wakes it.
 
-![The finish of stage 12 of the 2019 Tour de France as drawn by the app: riders arrive on a road where distance is time behind the winner, coloured by the rank the forecast gave them.](docs/figures/finish_line.gif)
+![The Observed view of the race page of the app, on stage 12 of the 2019 Tour de France: riders arrive on a road where distance is time behind the winner, coloured by the rank the forecast gave them.](docs/figures/finish_line.gif)
 
 Stage 12 of the 2019 Tour de France: three riders arrive together, and the three the model had
 given the best chances come 9 minutes 35 seconds later. Past two minutes the axis is broken.
 
-<img src="docs/figures/race_page.png" width="600" alt="The race page of the app: season, race and finish selectors, the winner with the chance the model gave, the finish line, and a table of the result beside the forecast.">
+<img src="docs/figures/race_page.png" width="600" alt="The race page of the app: the menu of the three pages, the season, race and finish selectors, the winner with the chance the model gave, the choice between Model, Simulated and Observed, the finish line, and a table of the result beside the forecast.">
 
 A rating by terrain forecasts stages better than a ranking by the points of the last 12 months. The
 model kept is a Plackett-Luce rating: one per rider plus a deviation for each of five terrain classes
