@@ -21,15 +21,21 @@ def later_stages():
     return {row[0]: dict(zip(table[0], row, strict=True)) for row in table[2:]}
 
 
-def gaps(model):
+def gaps(model, heading="## Stages with an earlier stage"):
     """Log loss and Brier score of a model minus the reference's, with their intervals."""
     number = r"([+-]\d+\.\d+)"
     interval = rf"\(95% interval {number} to {number}\)"
     found = re.search(
         rf"- {model} minus reference: log loss {number} {interval}, Brier {number} {interval}",
-        section("reports/eval_2021.md", "## Stages with an earlier stage"),
+        section("reports/eval_2021.md", heading),
     )
     return [float(value) for value in found.groups()]
+
+
+def scored():
+    """Group: number of finishes scored in the test season."""
+    table = rows(section("reports/eval_2021.md", "## Finishes"))
+    return {row[0]: int(row[1]) for row in table[2:]}
 
 
 def favourites(report):
@@ -126,3 +132,36 @@ def test_the_chance_given_to_the_winners_follows_from_the_log_loss():
         f"had been given {chances['plackett_luce']:.1%} on average (geometric mean), against "
         f"{chances['reference']:.1%} with the points ranking and {chances['floor']:.1%}"
     ) in prose("README.md")
+
+
+def test_the_number_of_stages_scored_is_the_one_of_the_report():
+    readme = prose("README.md")
+
+    assert f"on {scored()[GROUP]} stages" in readme
+
+
+def test_the_figure_by_class_says_what_the_report_says():
+    classes = class_gaps(text("reports/eval_2021.md"), GROUP)
+    sizes = [gap.stages for gap in classes]
+    labels = {"itt": "time trial"}
+    against_reference = ", ".join(
+        f"{labels.get(gap.name, gap.name)} {gap.against_reference:+.2f}" for gap in classes
+    )
+    against_elo = ", ".join(f"{gap.against_elo_terrain:+.2f}" for gap in classes)
+    readme = prose("README.md")
+
+    assert sum(sizes) == scored()[GROUP]
+    assert f"({', '.join(map(str, sizes[:-1]))} and {sizes[-1]} stages)" in readme
+    assert f"Against the reference: {against_reference}." in readme
+    assert f"Against the Elo by terrain: {against_elo}." in readme
+
+
+def test_the_first_stages_and_one_day_races_are_counted_and_read_as_the_report_reads_them():
+    heading = "## One-day races and first stages"
+    _, low, high, _, brier_low, brier_high = gaps("plackett_luce", heading)
+    readme = prose("README.md")
+
+    assert f"On these {scored()['One-day races and first stages']} finishes of 2021" in readme
+    assert low < 0 < high
+    assert brier_high < 0
+    assert "the log loss gain over the reference holds 0 and the Brier gain does not" in readme
