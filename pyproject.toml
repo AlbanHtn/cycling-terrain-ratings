@@ -1,6 +1,6 @@
 [project]
 name = "cycling-terrain-ratings"
-version = "0.1.0"
+version = "1.0.0"
 description = "Rider ratings by terrain and race forecasts from open cycling data"
 requires-python = ">=3.12,<3.13"
 dependencies = [
