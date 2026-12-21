@@ -2745,8 +2745,8 @@ it with the real finish. This entry covers the scenarios only; nothing changes i
 
 "The app shows the finish of a race, not riders moving along a route" rejected riders moving along a
 course, a drawn profile and gaps in seconds on a simulated draw. Alban lifts that on 2026-12-21, for
-the game only. The reason given then still holds, so the game says on screen that it is a simulation
-and keeps the scenario apart from the real finish. The race page does not change.
+the game only. The reason given then still holds, so the game will say on screen that it is a
+simulation and keep the scenario apart from the real finish. The race page does not change.
 
 - Order of finish. It is drawn in two steps. The winner is drawn with the chance to win of the
   table. The other places follow the scale of the top 10: 0.801 times the logarithm of that chance,
@@ -2760,7 +2760,7 @@ and keeps the scenario apart from the real finish. The race page does not change
   the share of wins is within 1 point of the chance shown; the share of top 10 is at worst 3.5
   points from that of the tables, and the largest difference of a finish has a median of 1.9 points.
 - Gaps. The model gives no time. Each scenario borrows the gaps of one real finish drawn at random,
-  the rider placed k-th taking the gap of the k-th of that finish. A finish lends its gaps if it has
+  the rider placed k-th taking the gap of its k-th classified rider. A finish lends its gaps if it has
   the same terrain class, is a stage with an earlier stage, belongs to a race that ended before the
   start of the race played, has at least 10 classified riders, and has all its gaps read, starting
   at 0 and never decreasing. 257 finishes lend to the stage to the Tourmalet. Behind the last place
@@ -2785,5 +2785,41 @@ and keeps the scenario apart from the real finish. The race page does not change
 | 8 | Saint-Etienne | hilly | Thomas De Gendt | 72nd, 0.3% |
 
 - What is staged. The moves and the gaps shown before the line, the scenery and the slope: no data
-  holds them. They lead to the order and the gaps of the scenario. No crash, puncture or failure is
-  ever given to a rider: these are real people, and nothing in the data says it.
+  holds them. They will lead to the order and the gaps of the scenario. No crash, puncture or
+  failure will ever be given to a rider: these are real people, and nothing in the data says it.
+
+### What a review of the scenarios changed
+
+The review found nothing of the real finish in a scenario, and a draw that does what is written
+above. The rule does not change. What the entry left out:
+
+- Lending is not neutral. A finish with one doubtful gap lends nothing, and those are more often the
+  bunched ones, so the game shows a little too many scattered finishes on flat and hilly stages.
+  Below, the first group is the median number of riders at a gap of 0 that is read.
+
+| Terrain, for the Tour of 2019 | Lend, of all | First group, lending | First group, left out |
+|---|---|---|---|
+| mountain | 257 of 273 | 1 | 1 |
+| flat | 211 of 348 | 57 | 82 |
+| hilly | 375 of 453 | 2 | 12 |
+
+
+- Races of every length and level lend. In the mountains the 10th classified rider is at a median of
+  about 125 seconds on the 40 stages of the Tour that lend, and 68 seconds on all 257: the gaps
+  borrowed for a stage of the Tour are usually smaller than its own.
+- The last gap is repeated for about two lenders in three (65% for the Tourmalet, 69% for Toulouse,
+  71% for Saint-Etienne), and then for a median of 25, 33 and 37 riders. That last group is an effect
+  of the rule: in the three real finishes one or two riders of the field are not classified.
+- The check of the gaps tells terrains apart and little more. With the gap of the 10th of the season
+  halved or doubled, its nine cases still hold; divided by four or tripled, six of nine do.
+- On the 1,153 stages up to 2019 that can be played, and not a sample of 120, the share of wins is
+  within 0.8 points of the chance shown, and the share of top 10 at worst 3.7 points from that of the
+  tables, with a median of 1.9 for the largest difference of a finish.
+
+In the entry above, two wordings were corrected: the gap borrowed is that of the k-th classified
+rider, which is not always place k, and what the game says on screen is still to be built. The tests
+now count the wins on what `game()` returns: before, the rule of the race page would have passed
+them. A race with no finish to borrow from is refused with its name.
+
+Left for the next step: the chance shown holds over the draws, not over the 200 scenarios of one
+seed, so each visit needs its own seed.
