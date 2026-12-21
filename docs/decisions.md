@@ -2615,3 +2615,44 @@ The chances of at least one come from the draws and are known to about 0.5 point
 the wins expected are exact; the page says so. Computing them exactly, as one minus the product of
 the chances of the stages, is left for later: the page would no longer be what `simulate_race`
 gives.
+
+
+## 2026-12-21: The reliability page
+
+Written before the code.
+
+- A third page, "Reliability", says what the model is worth and where it breaks. Every figure on it
+  is a cell of `reports/eval_2021.md` (or, for 2019, of `reports/eval_2019.md`): nothing is
+  recomputed, no model is fitted or tuned, and no result of 2021 is read, only the report that
+  `scripts/evaluate_test.py` wrote once.
+- The figures reach the page through `app/data/reliability.parquet`, so that the app keeps reading
+  `app/data/` and nothing else. One row per cell: the report, the section, the group, the row, the
+  column, the value and its interval (or the text of the cell, for a rule). `python -m
+  cycling_ratings.reliability` writes it from the two reports alone, in seconds, and `make marts`
+  calls it after the other tables. Reading the Markdown of the reports at run time was the other
+  choice: it makes the app depend on where the reports are on the host, and the page parse
+  Markdown at each visit.
+- A test reads the cells of the reports its own way and checks every row of the table against
+  them, and that the page shows no figure that is not a row of the table.
+- From top to bottom: the four limits, then the comparison of the models on the 184 stages with an
+  earlier stage of 2021 (the floor, the reference, the Elo, the Elo by terrain, Plackett-Luce), the
+  criteria C3 and C4 with their bounds, the calibration of the top 10, the method, why 2021 is not
+  on the race pages, and the sources, which are those of the other pages.
+- The four limits, in this order, are those of "Where it breaks" in the README that can be said in
+  two lines: one season and a partial one; on hilly stages the winner is not better given than by
+  the points ranking; the favourites are over-estimated; the one-day races and first stages are not
+  judged. They are visible without scrolling at 375 x 812 and at 1280 x 800. The fifth, that nothing
+  is claimed on one rider on one terrain, goes with the other limits of the model card under "More
+  limits".
+- The calibration is drawn for Plackett-Luce and the reference on the stages with an earlier stage
+  of 2021: mean probability against share observed, by band, with the diagonal. The table of the
+  same figures is in a second tab. The 2019 figures of the top band are quoted in the limit on the
+  favourites, not drawn: 2019 chose the model and is not a second test.
+- The page says, above the table, that 2021 was scored once, and that Plackett-Luce was retained in
+  2019 on the sign of a difference whose interval holds 0.
+- Not in the page: the table by terrain class beyond the hilly line (it follows the classes of
+  Wikipedia, which are under CC BY-SA and stay in the reports), the figure of the README, the Tour
+  of 2021, any recomputation.
+- The numbers 0.71 and 0.80 (strengths given back by a synthetic peloton) come from
+  `reports/plackett_luce_settings.md`, not from the two reports: the page gives the limit without
+  them and points to the model card.
