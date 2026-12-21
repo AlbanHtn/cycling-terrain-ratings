@@ -26,6 +26,8 @@ P_WIN = np.array([0.6, 0.3, 0.1])
 TOURMALET = "2019-tour-de-france-13"
 TOULOUSE = "2019-tour-de-france-10"
 SAINT_ETIENNE = "2019-tour-de-france-07"
+GAPS = [0, 0, 4, 4, 9, 9, 9, 20, 31, 31, 45, 60]
+PLAYED = ("played", date(2018, 6, 1), date(2018, 6, 9))
 
 
 @pytest.fixture(scope="module")
@@ -46,6 +48,20 @@ def finish(gaps, finish_id="f"):
             "place": list(range(1, count + 1)),
             "gap_seconds": gaps,
             "gap_status": ["ok"] * count,
+        }
+    )
+
+
+def stages(*rows):
+    """Hilly stages with an earlier stage. A row is (finish, start and end of its race)."""
+    finish_ids, starts, ends = zip(*rows, strict=True)
+    return pl.DataFrame(
+        {
+            "finish_id": finish_ids,
+            "terrain": ["hilly"] * len(rows),
+            "group": ["later_stage"] * len(rows),
+            "start_date": starts,
+            "end_date": ends,
         }
     )
 
@@ -111,14 +127,13 @@ def test_a_finish_that_cannot_be_played_is_refused(published, unplayable):
 
 
 def test_a_finish_with_a_doubtful_gap_lends_nothing():
-    gaps = [0, 0, 4, 4, 9, 9, 9, 20, 31, 31, 45, 60]
     unreadable = pl.when(pl.col("place") == 12).then(pl.lit("unreadable")).otherwise("gap_status")
 
-    assert complete_gaps(finish(gaps).reverse()) == gaps
-    assert complete_gaps(finish(gaps).with_columns(gap_status=unreadable)) is None
-    assert complete_gaps(finish([gap + 5 for gap in gaps])) is None
-    assert complete_gaps(finish([*gaps[:7], 31, 20, *gaps[9:]])) is None
-    assert complete_gaps(finish(gaps[:9])) is None
+    assert complete_gaps(finish(GAPS).reverse()) == GAPS
+    assert complete_gaps(finish(GAPS).with_columns(gap_status=unreadable)) is None
+    assert complete_gaps(finish([gap + 5 for gap in GAPS])) is None
+    assert complete_gaps(finish([*GAPS[:7], 31, 20, *GAPS[9:]])) is None
+    assert complete_gaps(finish(GAPS[:9])) is None
 
 
 @pytest.mark.parametrize("season", [2016, 2017, 2018])
@@ -167,6 +182,15 @@ def test_podiums_and_top_10_are_counted_over_every_draw(published, finish_id):
     assert np.abs(top10 / 10_000 - field(riders, finish_id)["p_top10"].to_numpy()).max() < 0.05
 
 
+def test_the_scenarios_are_the_draws_that_are_counted(published):
+    said = game(*published, TOURMALET, seed=1, draws=300, shown=300)
+    orders = np.array([scenario["order"] for scenario in said["scenarios"]])
+
+    for key, places in (("podium", 3), ("top10", 10)):
+        counted = np.bincount(orders[:, :places].ravel(), minlength=len(said["riders"]))
+        assert counted.tolist() == [rider[key] for rider in said["riders"]]
+
+
 @pytest.mark.parametrize("finish_id", SHOWCASE)
 def test_the_game_is_plain_json_and_follows_its_seed(published, finish_id):
     said = game(*published, finish_id, seed=1)
@@ -201,21 +225,22 @@ def test_the_real_finish_keeps_a_rider_the_forecast_did_not_know(published):
 
 
 def test_a_field_longer_than_the_finish_that_lends_repeats_its_last_gap():
-    gaps = [0, 0, 4, 4, 9, 9, 9, 20, 31, 31, 45, 60]
-    finishes = pl.DataFrame(
-        {
-            "finish_id": ["lends", "played"],
-            "terrain": ["hilly", "hilly"],
-            "group": ["later_stage", "later_stage"],
-            "start_date": [date(2018, 5, 1), date(2018, 6, 1)],
-            "end_date": [date(2018, 5, 9), date(2018, 6, 9)],
-        }
-    )
-    riders = pl.concat([finish(gaps, "lends"), finish(list(range(15)), "played")])
+    riders = pl.concat([finish(GAPS, "lends"), finish(list(range(15)), "played")])
+    finishes = stages(("lends", date(2018, 5, 1), date(2018, 5, 9)), PLAYED)
 
     said = game(finishes, riders, "played", seed=1, draws=20, shown=5)
 
-    assert [scenario["gaps"] for scenario in said["scenarios"]] == [[*gaps, 60, 60, 60]] * 5
+    assert [scenario["gaps"] for scenario in said["scenarios"]] == [[*GAPS, 60, 60, 60]] * 5
+
+
+@pytest.mark.parametrize(
+    ("end", "lent"), [(date(2018, 5, 31), [GAPS]), (date(2018, 6, 1), []), (date(2018, 6, 4), [])]
+)
+def test_a_race_not_over_before_the_day_of_the_start_lends_nothing(end, lent):
+    riders = pl.concat([finish(GAPS, "lends"), finish(list(range(15)), "played")])
+    finishes = stages(("lends", date(2018, 5, 25), end), PLAYED)
+
+    assert donors(finishes, riders, "played") == lent
 
 
 @pytest.mark.parametrize(
