@@ -2736,3 +2736,54 @@ ratings and an animated race. The stage race of 2021 is not shown because the te
   in no report: no test checks them.
 - In the capture of the README, a long rider name of the table is cut, as it is in the app.
 - The commits carry a university address that is not attached to the GitHub account.
+
+## 2026-12-21: The scenarios of the game
+
+Written before the code of `game.py`. Version 2 adds a game for the general public to the app: the
+visitor picks a rider, watches the last kilometres of a scenario drawn from the model, then compares
+it with the real finish. This entry covers the scenarios only; nothing changes in the app yet.
+
+"The app shows the finish of a race, not riders moving along a route" rejected riders moving along a
+course, a drawn profile and gaps in seconds on a simulated draw. Alban lifts that on 2026-12-21, for
+the game only. The reason given then still holds, so the game says on screen that it is a simulation
+and keeps the scenario apart from the real finish. The race page does not change.
+
+- Order of finish. It is drawn in two steps. The winner is drawn with the chance to win of the
+  table. The other places follow the scale of the top 10: 0.801 times the logarithm of that chance,
+  plus Gumbel noise, sorted.
+- Why not the rule of the race page. There, a draw follows the scale of the top 10 alone ("The
+  forecast and the draw on the race page"), and the page shows both figures and says why they
+  differ. The game says one number before the race, and the rider has to win that often: on the
+  stage to the Tourmalet the favourite is given 7.0% and wins 5.3% of the draws of the race page.
+  That page keeps its rule.
+- What the two steps cost. Measured before this entry on 120 finishes up to 2019, 10,000 draws each:
+  the share of wins is within 1 point of the chance shown; the share of top 10 is at worst 3.5
+  points from that of the tables, and the largest difference of a finish has a median of 1.9 points.
+- Gaps. The model gives no time. Each scenario borrows the gaps of one real finish drawn at random,
+  the rider placed k-th taking the gap of the k-th of that finish. A finish lends its gaps if it has
+  the same terrain class, is a stage with an earlier stage, belongs to a race that ended before the
+  start of the race played, has at least 10 classified riders, and has all its gaps read, starting
+  at 0 and never decreasing. 257 finishes lend to the stage to the Tourmalet. Behind the last place
+  of the finish that lends, its last gap is repeated.
+- Limit of the gaps. They do not depend on who wins: a sprinter can win alone in the mountains.
+- Check of the gaps. For 2016, 2017 and 2018 and for each of flat, hilly and mountain, the median of
+  the season falls between the quartiles of the seasons before it, for the size of the first group
+  and for the gap of the 10th. These figures were seen before the rule was written: they describe
+  the finishes that lend, they are not a blind test of the rule.
+- Draws. 10,000 per race and seed, from which the podiums and top 10 are counted; the first 200 are
+  the scenarios. Nothing of the real finish is read to draw them.
+- What can be played. Stages with an earlier stage, on flat, hilly or mountain terrain. Riders start
+  one by one in a time trial; in a one-day race or a first stage the field is known only afterwards.
+- The first three races, all of the Tour of 2019, on which no setting was chosen but which decided
+  that this model was kept. They show the model right and wrong: showing only its successes would
+  mislead.
+
+| Stage | Finish | Terrain | Real winner | Rank and chance given |
+|---|---|---|---|---|
+| 14 | Tourmalet | mountain | Thibaut Pinot | 1st, 7.0% |
+| 11 | Toulouse | flat | Caleb Ewan | 2nd, 11.8% |
+| 8 | Saint-Etienne | hilly | Thomas De Gendt | 72nd, 0.3% |
+
+- What is staged. The moves and the gaps shown before the line, the scenery and the slope: no data
+  holds them. They lead to the order and the gaps of the scenario. No crash, puncture or failure is
+  ever given to a rider: these are real people, and nothing in the data says it.
