@@ -3,16 +3,50 @@
 The rules are in docs/decisions.md, "The scenarios of the game".
 """
 
+from collections import Counter
+from collections.abc import Sequence
+
 import numpy as np
 import polars as pl
 from numpy.typing import ArrayLike
 
+from cycling_ratings.evaluate import DRAWS, TOP
+from cycling_ratings.finish_line import surname
+from cycling_ratings.forecast_views import field
 from cycling_ratings.frozen import NUMBERS
 
 _, TOP10_MULTIPLE = NUMBERS["plackett_luce"]
 # no time trial: its riders start one by one
 TERRAINS = ("flat", "hilly", "mountain")
 FEWEST_CLASSIFIED = 10
+# where each stage ends, read on the Wikipedia page of the edition: the tables hold no place name
+SHOWCASE = {
+    "2019-tour-de-france-13": "Tourmalet",
+    "2019-tour-de-france-10": "Toulouse",
+    "2019-tour-de-france-07": "Saint-Étienne",
+}
+# riders with two surnames in the file and one in use
+USUAL_NAMES = {
+    "AMADOR BIKKAZAKOVA": "Amador",
+    "BAK YTTING": "Bak",
+    "BERNAL GOMEZ": "Bernal",
+    "BILBAO LOPEZ DE ARMENTIA": "Bilbao",
+    "CASTROVIEJO NICOLAS": "Castroviejo",
+    "DOS SANTOS SIMOES OLIVEIRA": "Oliveira",
+    "ERVITI OLLO": "Erviti",
+    "FRAILE MATARRANZ": "Fraile",
+    "HENAO MONTOYA": "Henao",
+    "HERRADA LOPEZ": "Herrada",
+    "IZAGIRRE INSAUSTI": "Izagirre",
+    "LANDA MEANA": "Landa",
+    "MAS NICOLAU": "Mas",
+    "QUINTANA ROJAS": "Quintana",
+    "SANCHEZ GIL": "Sanchez",
+    "SOLER GIMENEZ": "Soler",
+    "URAN URAN": "Uran",
+    "VALVERDE BELMONTE": "Valverde",
+    "VERONA QUINTANILLA": "Verona",
+}
 
 
 def scenario_orders(p_win: ArrayLike, draws: int, rng: np.random.Generator) -> np.ndarray:
@@ -51,3 +85,94 @@ def donors(finishes: pl.DataFrame, riders: pl.DataFrame, finish_id: str) -> list
     rows = riders.join(earlier, on="finish_id", how="semi").sort("finish_id")
     lent = (complete_gaps(finish) for finish in rows.partition_by("finish_id"))
     return [gaps for gaps in lent if gaps is not None]
+
+
+def _title(name: str) -> str:
+    # a capital stays when none stands before it, so "McNULTY" gives "McNulty"
+    return "".join(
+        letter.lower() if before.isupper() else letter
+        for before, letter in zip(f" {name}", name, strict=False)
+    )
+
+
+def short_names(names: Sequence[str]) -> list[str]:
+    """The surname of each rider, with the initial or the full name where riders share it."""
+    short = [USUAL_NAMES.get(surname(name)) or _title(surname(name)) for name in names]
+    shared = Counter(short)
+    short = [
+        f"{name[0]}. {said}" if shared[said] > 1 else said
+        for name, said in zip(names, short, strict=True)
+    ]
+    shared = Counter(short)
+    return [name if shared[said] > 1 else said for name, said in zip(names, short, strict=True)]
+
+
+def _stretch(gaps: list[int], count: int) -> list[int]:
+    return (gaps + gaps[-1:] * count)[:count]
+
+
+def _real(rows: pl.DataFrame, riders: pl.DataFrame, finish_id: str) -> dict:
+    # the first ten come from the whole finish: some were not in the field of the forecast
+    top = (
+        riders.filter(pl.col("finish_id") == finish_id, pl.col("place").is_not_null())
+        .sort("place", "rider_id")
+        .head(TOP)
+        .select(
+            "name", "place", gap_seconds=pl.when(pl.col("gap_status") == "ok").then("gap_seconds")
+        )
+    )
+    return {"places": rows["place"].to_list(), "top": top.to_dicts()}
+
+
+def game(
+    finishes: pl.DataFrame,
+    riders: pl.DataFrame,
+    finish_id: str,
+    seed: int,
+    draws: int = DRAWS,
+    shown: int = 200,
+) -> dict:
+    """What the game shows of a race, in plain values; only `real` reads its result.
+
+    Riders are in the order of their chance to win, and an index is a place in that list. The
+    scenarios are the first `shown` draws; podiums and top 10 are counted over all of them.
+    """
+    lent = donors(finishes, riders, finish_id)
+    rows = field(riders, finish_id)
+    rng = np.random.default_rng(seed)
+    orders = scenario_orders(rows["p_win"], draws, rng)
+    lenders = rng.integers(len(lent), size=shown)
+    podium, top10 = (
+        np.bincount(orders[:, :places].ravel(), minlength=rows.height).tolist()
+        for places in (3, TOP)
+    )
+    said = zip(
+        rows["name"],
+        short_names(rows["name"].to_list()),
+        rows["team"],
+        rows["p_win"],
+        podium,
+        top10,
+        strict=True,
+    )
+    return {
+        "finish_id": finish_id,
+        "seed": seed,
+        "draws": draws,
+        "riders": [
+            {
+                "name": name,
+                "short": short,
+                "team": team,
+                "p_win": round(p_win, 5),
+                "podium": on_podium,
+                "top10": in_top10,
+            }
+            for name, short, team, p_win, on_podium, in_top10 in said
+        ],
+        "scenarios": [
+            {"order": order.tolist(), "gaps": _stretch(lent[lender], rows.height)}
+            for order, lender in zip(orders[:shown], lenders, strict=True)
+        ],
+        "real": _real(rows, riders, finish_id),
+    }

@@ -51,6 +51,18 @@ def _classified(riders: pl.DataFrame, finish_id: str) -> pl.DataFrame:
     return rows.filter(pl.col("place").is_not_null()).sort("place", "rider_id")
 
 
+def surname(name: str) -> str:
+    """The surname as the file writes it, or the whole name if none stands out."""
+    # the file writes surnames in capitals, "McNULTY" included
+    # a first name in two parts, "Jean-Pierre", is mostly lower case
+    words = [
+        word
+        for word in name.split()
+        if sum(map(str.isupper, word)) * 2 > sum(map(str.isalpha, word))
+    ]
+    return " ".join(words) or name
+
+
 def _tag(row: dict) -> str | None:
     """What is written beside a rider on the road: the winner and the three put first."""
     said = ["winner"] if row["place"] == 1 else []
@@ -58,16 +70,7 @@ def _tag(row: dict) -> str | None:
     if rank is not None and rank <= 3:
         # a bare number beside a finish would read as a place
         said.append(f"forecast {rank}")
-    if not said:
-        return None
-    # the file writes surnames in capitals, "McNULTY" included
-    # a first name in two parts, "Jean-Pierre", is mostly lower case
-    words = [
-        word
-        for word in row["name"].split()
-        if sum(map(str.isupper, word)) * 2 > sum(map(str.isalpha, word))
-    ]
-    return f"{' '.join(words) or row['name']} ({', '.join(said)})"
+    return f"{surname(row['name'])} ({', '.join(said)})" if said else None
 
 
 def _rider(row: dict) -> dict:

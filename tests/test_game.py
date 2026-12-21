@@ -1,5 +1,6 @@
 """The scenarios of the game: who wins them, whose gaps they borrow and what they may read."""
 
+import json
 from datetime import date
 from pathlib import Path
 
@@ -8,13 +9,23 @@ import polars as pl
 import pytest
 
 from cycling_ratings.course import load
+from cycling_ratings.forecast_views import field
 from cycling_ratings.frozen import NUMBERS
-from cycling_ratings.game import complete_gaps, donors, scenario_orders
+from cycling_ratings.game import (
+    SHOWCASE,
+    complete_gaps,
+    donors,
+    game,
+    scenario_orders,
+    short_names,
+)
 
 DATA = Path(__file__).resolve().parents[1] / "app/data"
 TOP10_MULTIPLE = NUMBERS["plackett_luce"][1]
 P_WIN = np.array([0.6, 0.3, 0.1])
 TOURMALET = "2019-tour-de-france-13"
+TOULOUSE = "2019-tour-de-france-10"
+SAINT_ETIENNE = "2019-tour-de-france-07"
 
 
 @pytest.fixture(scope="module")
@@ -118,3 +129,117 @@ def test_the_gaps_of_earlier_seasons_frame_those_of_a_season(published, terrain,
     low, high = np.percentile(before, [25, 75], axis=0)
 
     assert ((low <= median) & (median <= high)).all()
+
+
+@pytest.mark.parametrize("finish_id", SHOWCASE)
+def test_a_scenario_places_the_whole_field_behind_one_winner(published, finish_id):
+    said = game(*published, finish_id, seed=1)
+
+    assert len(said["scenarios"]) == 200
+    for scenario in said["scenarios"]:
+        assert sorted(scenario["order"]) == list(range(len(said["riders"])))
+        assert len(scenario["gaps"]) == len(said["riders"])
+        assert scenario["gaps"][0] == 0
+        assert scenario["gaps"] == sorted(scenario["gaps"])
+
+
+@pytest.mark.parametrize("finish_id", SHOWCASE)
+def test_the_favourites_of_the_showcase_win_as_often_as_the_chance_shown(published, finish_id):
+    _, riders = published
+    p_win = field(riders, finish_id)["p_win"].to_numpy()
+
+    orders = scenario_orders(p_win, 10_000, np.random.default_rng(1))
+
+    wins = np.bincount(orders[:, 0], minlength=p_win.size) / 10_000
+    assert np.abs(wins - p_win).max() < 0.01
+
+
+@pytest.mark.parametrize("finish_id", SHOWCASE)
+def test_podiums_and_top_10_are_counted_over_every_draw(published, finish_id):
+    _, riders = published
+    said = game(*published, finish_id, seed=1)
+    podium, top10 = (np.array([r[key] for r in said["riders"]]) for key in ("podium", "top10"))
+
+    assert said["draws"] == 10_000
+    assert podium.sum() == 3 * 10_000
+    assert top10.sum() == 10 * 10_000
+    # the tables follow one scale for the top 10, the scenarios draw their winner at another
+    assert np.abs(top10 / 10_000 - field(riders, finish_id)["p_top10"].to_numpy()).max() < 0.05
+
+
+@pytest.mark.parametrize("finish_id", SHOWCASE)
+def test_the_game_is_plain_json_and_follows_its_seed(published, finish_id):
+    said = game(*published, finish_id, seed=1)
+
+    assert json.loads(json.dumps(said)) == said
+    assert len(json.dumps(said)) < 400_000
+    assert game(*published, finish_id, seed=1) == said
+    assert game(*published, finish_id, seed=2)["scenarios"] != said["scenarios"]
+
+
+def test_no_scenario_depends_on_the_real_finish(published):
+    finishes, riders = published
+    played = pl.col("finish_id") == TOURMALET
+    hidden = riders.with_columns(
+        place=pl.when(played).then(None).otherwise("place"),
+        gap_seconds=pl.when(played).then(999).otherwise("gap_seconds"),
+    )
+    said, blind = game(*published, TOURMALET, seed=1), game(finishes, hidden, TOURMALET, seed=1)
+
+    assert said.pop("real") != blind.pop("real")
+    assert said == blind
+
+
+def test_the_real_finish_keeps_a_rider_the_forecast_did_not_know(published):
+    said = game(*published, SAINT_ETIENNE, seed=1)
+    top = said["real"]["top"]
+
+    assert [rider["place"] for rider in top] == list(range(1, 11))
+    assert top[0] == {"name": "Thomas DE GENDT", "place": 1, "gap_seconds": 0}
+    assert top[3] == {"name": "Michael James MATTHEWS", "place": 4, "gap_seconds": 26}
+    assert "Michael James MATTHEWS" not in {rider["name"] for rider in said["riders"]}
+
+
+def test_a_field_longer_than_the_finish_that_lends_repeats_its_last_gap():
+    gaps = [0, 0, 4, 4, 9, 9, 9, 20, 31, 31, 45, 60]
+    finishes = pl.DataFrame(
+        {
+            "finish_id": ["lends", "played"],
+            "terrain": ["hilly", "hilly"],
+            "group": ["later_stage", "later_stage"],
+            "start_date": [date(2018, 5, 1), date(2018, 6, 1)],
+            "end_date": [date(2018, 5, 9), date(2018, 6, 9)],
+        }
+    )
+    riders = pl.concat([finish(gaps, "lends"), finish(list(range(15)), "played")])
+
+    said = game(finishes, riders, "played", seed=1, draws=20, shown=5)
+
+    assert [scenario["gaps"] for scenario in said["scenarios"]] == [[*gaps, 60, 60, 60]] * 5
+
+
+@pytest.mark.parametrize(
+    ("finish_id", "rank"), [(TOURMALET, 1), (TOULOUSE, 2), (SAINT_ETIENNE, 72)]
+)
+def test_the_showcase_shows_the_model_right_and_wrong(published, finish_id, rank):
+    said = game(*published, finish_id, seed=1)
+    chances = [rider["p_win"] for rider in said["riders"]]
+
+    assert said["real"]["places"].index(1) == rank - 1
+    assert said["riders"][rank - 1]["name"] == said["real"]["top"][0]["name"]
+    assert chances == sorted(chances, reverse=True)
+
+
+def test_riders_are_called_by_a_name_that_tells_them_apart():
+    names = ["Adam YATES", "Simon Philip YATES", "Egan Arley BERNAL GOMEZ", "Greg VAN AVERMAET"]
+
+    assert short_names(names) == ["A. Yates", "S. Yates", "Bernal", "Van Avermaet"]
+    assert short_names(["Ivan SOSA", "Iker SOSA"]) == ["Ivan SOSA", "Iker SOSA"]
+    assert short_names(["Brandon McNULTY", "Edvald BOASSON-HAGEN"]) == ["McNulty", "Boasson-Hagen"]
+
+
+@pytest.mark.parametrize("finish_id", SHOWCASE)
+def test_no_two_riders_of_the_showcase_share_a_short_name(published, finish_id):
+    short = [rider["short"] for rider in game(*published, finish_id, seed=1)["riders"]]
+
+    assert len(set(short)) == len(short)
