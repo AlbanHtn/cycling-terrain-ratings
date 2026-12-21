@@ -84,13 +84,13 @@ def test_a_rider_wins_as_often_as_the_chance_shown():
 
 
 def test_the_places_behind_the_winner_follow_the_scale_of_the_top_10():
-    orders = scenario_orders(P_WIN, 40_000, np.random.default_rng(0))
+    orders = scenario_orders(P_WIN, 400_000, np.random.default_rng(0))
     behind_the_first = orders[orders[:, 0] == 0]
     second, third = P_WIN[1:] ** TOP10_MULTIPLE
 
     share = (behind_the_first[:, 1] == 1).mean()
 
-    assert share == pytest.approx(second / (second + third), abs=0.01)
+    assert share == pytest.approx(second / (second + third), abs=0.003)
 
 
 @pytest.mark.parametrize("p_win", [[0.5, 0.0], [0.5, float("nan")]])
@@ -159,14 +159,15 @@ def test_a_scenario_places_the_whole_field_behind_one_winner(published, finish_i
 
 
 @pytest.mark.parametrize("finish_id", SHOWCASE)
-def test_the_favourites_of_the_showcase_win_as_often_as_the_chance_shown(published, finish_id):
+def test_a_rider_wins_the_scenarios_as_often_as_the_game_says(published, finish_id):
     _, riders = published
-    p_win = field(riders, finish_id)["p_win"].to_numpy()
+    said = game(*published, finish_id, seed=1, draws=10_000, shown=10_000)
+    p_win = np.array([rider["p_win"] for rider in said["riders"]])
 
-    orders = scenario_orders(p_win, 10_000, np.random.default_rng(1))
+    winners = [scenario["order"][0] for scenario in said["scenarios"]]
 
-    wins = np.bincount(orders[:, 0], minlength=p_win.size) / 10_000
-    assert np.abs(wins - p_win).max() < 0.01
+    assert np.abs(np.bincount(winners, minlength=p_win.size) / 10_000 - p_win).max() < 0.01
+    assert p_win == pytest.approx(field(riders, finish_id)["p_win"].to_numpy(), abs=1e-5)
 
 
 @pytest.mark.parametrize("finish_id", SHOWCASE)
@@ -182,13 +183,24 @@ def test_podiums_and_top_10_are_counted_over_every_draw(published, finish_id):
     assert np.abs(top10 / 10_000 - field(riders, finish_id)["p_top10"].to_numpy()).max() < 0.05
 
 
-def test_the_scenarios_are_the_draws_that_are_counted(published):
-    said = game(*published, TOURMALET, seed=1, draws=300, shown=300)
-    orders = np.array([scenario["order"] for scenario in said["scenarios"]])
+def test_the_scenarios_are_the_first_of_the_draws_that_are_counted(published):
+    said, every = (game(*published, TOURMALET, seed=1, draws=300, shown=n) for n in (200, 300))
+    orders = [scenario["order"] for scenario in every["scenarios"]]
 
+    assert [scenario["order"] for scenario in said["scenarios"]] == orders[:200]
     for key, places in (("podium", 3), ("top10", 10)):
-        counted = np.bincount(orders[:, :places].ravel(), minlength=len(said["riders"]))
+        counted = np.bincount(np.array(orders)[:, :places].ravel(), minlength=len(said["riders"]))
         assert counted.tolist() == [rider[key] for rider in said["riders"]]
+
+
+def test_the_scenarios_borrow_from_all_the_finishes_that_can_lend(published):
+    lent = donors(*published, TOURMALET)
+    said = game(*published, TOURMALET, seed=1, shown=5_000)
+    size = len(said["riders"])
+
+    borrowed = {tuple(scenario["gaps"]) for scenario in said["scenarios"]}
+
+    assert borrowed == {tuple((gaps + gaps[-1:] * size)[:size]) for gaps in lent}
 
 
 @pytest.mark.parametrize("finish_id", SHOWCASE)
@@ -201,17 +213,34 @@ def test_the_game_is_plain_json_and_follows_its_seed(published, finish_id):
     assert game(*published, finish_id, seed=2)["scenarios"] != said["scenarios"]
 
 
-def test_no_scenario_depends_on_the_real_finish(published):
+@pytest.mark.parametrize("finish_id", SHOWCASE)
+def test_no_scenario_depends_on_the_real_finish(published, finish_id):
     finishes, riders = published
-    played = pl.col("finish_id") == TOURMALET
-    hidden = riders.with_columns(
+    played = pl.col("finish_id") == finish_id
+    # a rider without a chance is in the table only because the finish classified them
+    hidden = riders.filter(~played | pl.col("p_win").is_not_null()).with_columns(
         place=pl.when(played).then(None).otherwise("place"),
         gap_seconds=pl.when(played).then(999).otherwise("gap_seconds"),
+        gap_status=pl.when(played).then(None).otherwise("gap_status"),
+        restored=pl.when(played).then(None).otherwise("restored"),
     )
-    said, blind = game(*published, TOURMALET, seed=1), game(finishes, hidden, TOURMALET, seed=1)
+    said, blind = game(*published, finish_id, seed=1), game(finishes, hidden, finish_id, seed=1)
 
     assert said.pop("real") != blind.pop("real")
     assert said == blind
+
+
+def test_a_doubtful_gap_of_the_real_finish_is_not_given():
+    doubtful = pl.when(pl.col("place") == 2).then(pl.lit("contradicts_rank"))
+    played = finish(list(range(15)), "played").with_columns(
+        gap_status=doubtful.otherwise("gap_status")
+    )
+    finishes = stages(("lends", date(2018, 5, 1), date(2018, 5, 9)), PLAYED)
+    riders = pl.concat([finish(GAPS, "lends"), played])
+
+    said = game(finishes, riders, "played", seed=1, draws=20, shown=5)
+
+    assert [rider["gap_seconds"] for rider in said["real"]["top"]] == [0, None, *range(2, 10)]
 
 
 def test_the_real_finish_keeps_a_rider_the_forecast_did_not_know(published):
@@ -241,6 +270,11 @@ def test_a_race_not_over_before_the_day_of_the_start_lends_nothing(end, lent):
     finishes = stages(("lends", date(2018, 5, 25), end), PLAYED)
 
     assert donors(finishes, riders, "played") == lent
+
+
+def test_a_race_with_no_finish_to_borrow_from_is_refused():
+    with pytest.raises(ValueError, match="no earlier finish can lend its gaps to played"):
+        game(stages(PLAYED), finish(list(range(15)), "played"), "played", seed=1)
 
 
 @pytest.mark.parametrize(

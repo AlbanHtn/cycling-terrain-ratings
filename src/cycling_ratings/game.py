@@ -64,7 +64,7 @@ def scenario_orders(p_win: ArrayLike, draws: int, rng: np.random.Generator) -> n
 
 
 def complete_gaps(rows: pl.DataFrame) -> list[int] | None:
-    """The gaps of one finish by place, or None if they cannot all be trusted."""
+    """The gaps of one finish in the order of its ranking, or None if one is in doubt."""
     rows = rows.filter(pl.col("place").is_not_null()).sort("place", "rider_id")
     gaps = rows["gap_seconds"].to_list()
     if len(gaps) < FEWEST_CLASSIFIED or not (rows["gap_status"] == "ok").all():
@@ -138,6 +138,8 @@ def game(
     scenarios are the first `shown` draws; podiums and top 10 are counted over all of them.
     """
     lent = donors(finishes, riders, finish_id)
+    if not lent:
+        raise ValueError(f"no earlier finish can lend its gaps to {finish_id}")
     rows = field(riders, finish_id)
     rng = np.random.default_rng(seed)
     orders = scenario_orders(rows["p_win"], draws, rng)
