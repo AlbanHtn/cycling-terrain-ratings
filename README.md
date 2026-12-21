@@ -10,14 +10,19 @@ stage types from [Wikipedia](https://en.wikipedia.org) (CC BY-SA 4.0). Nothing i
 
 ## The answer, so far
 
-**[Try the app](https://cycling-terrain-ratings.streamlit.app/)**: what the model gave each rider for a
-race of 2012 to 2020, and what happened (before 2019, in sample). It is hosted on a free plan and sleeps after 12 hours without
-a visit; the button on the page wakes it.
+**[Try the app](https://cycling-terrain-ratings.streamlit.app/)**, three pages. *Race* gives, for a
+finish of 2012 to 2020, what the model gave each rider and what happened (before 2019, in sample).
+*Stage race* sets the stage wins expected at the start of a stage race beside the real ones.
+*Reliability* gives the figures below and says where they break. The test season, 2021, is not on
+the race pages: it was read once, and the page says why. The app is hosted on a free plan and
+sleeps after 12 hours without a visit; the button on the page wakes it.
 
 ![The finish of stage 12 of the 2019 Tour de France as drawn by the app: riders arrive on a road where distance is time behind the winner, coloured by the rank the forecast gave them.](docs/figures/finish_line.gif)
 
 Stage 12 of the 2019 Tour de France: three riders arrive together, and the three the model had
 given the best chances come 9 minutes 35 seconds later. Past two minutes the axis is broken.
+
+<img src="docs/figures/race_page.png" width="600" alt="The race page of the app: season, race and finish selectors, the winner with the chance the model gave, the finish line, and a table of the result beside the forecast.">
 
 A rating by terrain forecasts stages better than a ranking by the points of the last 12 months. The
 model kept is a Plackett-Luce rating: one per rider plus a deviation for each of five terrain classes
@@ -79,6 +84,7 @@ class. Gaps within 0.05 of 0 are grey.
 - **Nothing is claimed on one rider on one terrain.** With the setting kept, a synthetic peloton gives
   back the strengths with a correlation of 0.71 to 0.80, where 0.9 was asked.
 
+The Reliability page of the app shows the first four beside the calibration table.
 `model_card.md` gives the other limits, among them the second tier, where what Plackett-Luce adds
 to the Elo by terrain is not distinguishable from 0, and a race simulator that knows no team tactics.
 
@@ -97,8 +103,6 @@ make app
 Rebuilding everything from the results file (727 MB) is described step by step in
 [docs/reproducing.md](docs/reproducing.md). The 2021 report is the one exception: it was written once
 and cannot be produced again.
-
-<img src="docs/figures/race_page.png" width="600" alt="The race page of the app: season, race and finish selectors, the winner with the chance the model gave, the finish line, and a table of the result beside the forecast.">
 
 ## Notes
 
