@@ -1,4 +1,4 @@
-"""The app: a page on one race and a page on a stage race, both on the tables of app/data."""
+"""The app: a page on one race, a page on a stage race and a page on what the model is worth."""
 
 import sys
 from pathlib import Path
@@ -25,6 +25,12 @@ page = st.navigation(
             icon=":material/route:",
             help="A whole stage race: the stage wins expected from the ratings of its start, "
             "next to the real ones.",
+        ),
+        st.Page(
+            "app_pages/reliability.py",
+            title="Reliability",
+            icon=":material/verified:",
+            help="What the model is worth on the test season, and where it breaks.",
         ),
     ],
     position="top",

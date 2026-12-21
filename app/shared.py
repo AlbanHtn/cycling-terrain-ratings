@@ -19,16 +19,25 @@ def tables() -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
     return finishes, riders, pl.read_parquet(APP / "data" / "cards.parquet")
 
 
+@st.cache_resource
+def reliability_table() -> pl.DataFrame:
+    """The cells of the evaluation reports that the reliability page shows."""
+    return pl.read_parquet(APP / "data" / "reliability.parquet")
+
+
 def day(value: date) -> str:
     return f"{value.day} {value:%B %Y}"
 
 
-def footer(limits: list[str]) -> None:
+def footer(limits: list[str], coverage: str | None = None) -> None:
     st.subheader("Coverage")
     st.markdown(
-        "2012 to 2020. 2021 is the frozen test season, scored once by `scripts/evaluate_test.py` "
-        "and not shown here; see "
-        f"[reports/eval_2021.md]({REPOSITORY}/blob/main/reports/eval_2021.md)."
+        coverage
+        or (
+            "2012 to 2020. 2021 is the frozen test season, scored once by "
+            "`scripts/evaluate_test.py` and not shown here; see "
+            f"[reports/eval_2021.md]({REPOSITORY}/blob/main/reports/eval_2021.md)."
+        )
     )
 
     st.subheader("Limits")
