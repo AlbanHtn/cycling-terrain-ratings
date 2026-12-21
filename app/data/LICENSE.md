@@ -1,9 +1,10 @@
 # Licences of this folder
 
-The tables are written by `make marts` for the dated finishes of 2012 to 2020. The MIT licence at the
-root of the repository does not apply to them.
+The tables are written by `make marts` for the dated finishes of 2012 to 2020; `reliability.parquet`
+is written from two reports by `python -m cycling_ratings.reliability`, which `make marts` also
+runs. The MIT licence at the root of the repository does not apply to them.
 
-## `finishes.parquet`, `riders.parquet` and `cards.parquet`: CC BY 4.0
+## `finishes.parquet`, `riders.parquet`, `cards.parquet` and `reliability.parquet`: CC BY 4.0
 
 Derived from UCI race results by Jesse Korf,
 [doi:10.17632/mkzht8948x](https://doi.org/10.17632/mkzht8948x), licensed under
@@ -13,7 +14,9 @@ Changes made: the finishes in scope were kept, riders were given identifiers, ro
 stage finishes were put back and marked, the gaps were read from the results, and forecasts were
 computed. The forecasts use the dates and terrain classes of `wikipedia.parquet`. `cards.parquet`
 holds the strengths the ratings gave each rider at the start of a stage race, for each of its
-stages, computed with the same dates and classes.
+stages, computed with the same dates and classes. `reliability.parquet` holds figures copied cell by
+cell from `reports/eval_2019.md` and `reports/eval_2021.md`, which score those forecasts: no
+result, date or terrain class of a single race, and nothing of `wikipedia.parquet`.
 
 ## `wikipedia.parquet`: CC BY-SA 4.0
 

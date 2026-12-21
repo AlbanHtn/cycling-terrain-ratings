@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 
+from cycling_ratings import reliability
 from cycling_ratings.eval_report import read_tables, wanted_finishes
 from cycling_ratings.evaluate import DRAWS, TOP, top10_probabilities, winner_probabilities
 from cycling_ratings.forecasts import Forecast, Tables, forecasts
@@ -214,6 +215,7 @@ def main() -> None:
     for name, size in sizes.items():
         print(f"{(MARTS_PATH / name).as_posix()}: {size / 1e6:.2f} MB")
     print(f"total: {sum(sizes.values()) / 1e6:.2f} MB")
+    reliability.main()
 
 
 if __name__ == "__main__":
