@@ -3,7 +3,7 @@
 
 import { drawBoard } from "./board.mjs"
 import { COLOURS, advance, film, packAt, startClock, stateAt } from "./motion.mjs"
-import { chances, comparison, dots, outcome } from "./story.mjs"
+import { chances, comparison, dots, outcome, winnerGiven } from "./story.mjs"
 import { drawTelevision } from "./television.mjs"
 import { TEXTS } from "./texts.mjs"
 
@@ -285,8 +285,8 @@ function hundred(texts, counts) {
   ]
 }
 
-function finish(texts, kind, heading, rows) {
-  const cells = (row) => [row.place ?? "", row.short, texts.gap(row)]
+function finish(texts, kind, heading, rows, ...notes) {
+  const cells = (row) => [row.place ?? "", row.short, texts.tableGap(row)]
   return element(
     "div",
     { class: `finish ${kind}` },
@@ -311,6 +311,7 @@ function finish(texts, kind, heading, rows) {
         ),
       ),
     ),
+    ...notes,
   )
 }
 
@@ -320,6 +321,8 @@ function result(play) {
   const rider = game.riders[chosen]
   const { place, winner, surprise, often } = outcome(game, drawn, chosen)
   const compared = comparison(game, drawn, chosen)
+  const real = winnerGiven(game)
+  const given = real ? [element("p", { class: "given" }, texts.given(real.short, real.count))] : []
   return [
     title(texts.outcome(rider.short, place)),
     ...(surprise ? [element("p", { class: "surprise" }, texts.surprise(winner, often))] : []),
@@ -329,7 +332,7 @@ function result(play) {
       "div",
       { class: "finishes" },
       finish(texts, "simulated", texts.scenario, compared.scenario),
-      finish(texts, "real", texts.real(stage), compared.real),
+      finish(texts, "real", texts.real(stage), compared.real, ...given),
     ),
     element("p", { class: "note" }, texts.provenance(stage)),
     element("p", { class: "replay" }, texts.replay(stage.name, game.seed, scenario + 1)),

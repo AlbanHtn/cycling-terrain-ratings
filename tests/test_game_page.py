@@ -178,6 +178,21 @@ def test_the_credits_are_in_the_game():
             "Surprise : le modèle donnait à Bak moins de 1 chance sur 100. "
             "Pris ensemble, les coureurs dans ce cas gagnent environ 24 fois sur 100.",
         ),
+        (
+            "given",
+            ["Ewan", 12],
+            "Avant le départ, le modèle donnait à Ewan 12 chances sur 100.",
+        ),
+        (
+            "given",
+            ["T. De Gendt", 0],
+            "Avant le départ, le modèle donnait à T. De Gendt moins de 1 chance sur 100.",
+        ),
+        ("tableGap", [{"place": 1, "seconds": 0}], ""),
+        ("tableGap", [{"place": 2, "seconds": 0}], "+0:00"),
+        ("tableGap", [{"place": 9, "seconds": 65}], "+1:05"),
+        ("tableGap", [{"place": 40, "seconds": None}], ""),
+        ("tableGap", [{"place": None, "seconds": None}], "non classé"),
         ("gap", [{"place": 1, "seconds": 0}], ""),
         ("gap", [{"place": 2, "seconds": 0}], "même temps"),
         ("gap", [{"place": 9, "seconds": 65}], "+1:05"),
@@ -213,6 +228,7 @@ def test_the_result_says_it_is_simulated():
     assert said.startswith("Ton scénario est une simulation")
     assert "l'ordre d'arrivée vient du modèle" in said
     assert "texts.provenance(stage)" in result
+    assert "texts.given(" in result
 
 
 def test_the_game_does_not_promise_that_no_scenario_comes_back():

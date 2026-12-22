@@ -412,6 +412,11 @@ td:last-child {
   font-weight: 600;
 }
 
+.given {
+  margin: 0.6rem 0 0;
+  font-size: 0.875rem;
+}
+
 .replay {
   color: var(--quiet);
   font-size: 0.875rem;

@@ -7,6 +7,12 @@ const RARE = 0.01
 
 export const chances = (pWin) => (pWin < RARE ? 0 : Math.round(100 * pWin))
 
+// the real winner and their chance before the start, or null if the forecast did not know them
+export function winnerGiven(game) {
+  const winner = game.riders.find((rider) => rider.name === game.real.top[0].name)
+  return winner ? { short: winner.short, count: chances(winner.p_win) } : null
+}
+
 // out of 100 races: won, on the rest of the podium, in the rest of the top 10, beyond
 export function dots(rider, draws) {
   const won = chances(rider.p_win)

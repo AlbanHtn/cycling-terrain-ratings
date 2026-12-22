@@ -62,6 +62,23 @@ def test_the_dots_of_every_rider_add_up_to_100(said):
     assert [share[0] for share in shares] == chances
 
 
+@pytest.mark.parametrize(
+    ("finish_id", "winner"),
+    [
+        ("2019-tour-de-france-13", {"short": "Pinot", "count": 7}),
+        ("2019-tour-de-france-10", {"short": "Ewan", "count": 12}),
+        ("2019-tour-de-france-07", {"short": "T. De Gendt", "count": 0}),
+    ],
+)
+def test_the_result_says_what_the_model_gave_the_real_winner(finish_id, winner):
+    said = game(*load(DATA), finish_id, seed=1)
+    others = [r for r in said["riders"] if r["name"] != said["real"]["top"][0]["name"]]
+
+    assert one("winnerGiven", said) == winner
+    # the forecast may not have known the winner
+    assert one("winnerGiven", {**said, "riders": others}) is None
+
+
 def test_the_real_finish_is_the_one_of_the_tables(tourmalet):
     real = one("comparison", tourmalet, tourmalet["scenarios"][0], 0)["real"]
 

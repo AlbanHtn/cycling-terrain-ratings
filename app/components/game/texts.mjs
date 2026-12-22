@@ -8,6 +8,17 @@ function clock(seconds) {
   return `+${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`
 }
 
+const outOf100 = (count) =>
+  count === 0
+    ? "moins de 1 chance sur 100"
+    : `${count} ${count === 1 ? "chance" : "chances"} sur 100`
+
+function gapSaid({ place, seconds }, level) {
+  if (place === null) return "non classé"
+  if (place === 1 || seconds === null) return ""
+  return seconds === 0 ? level : clock(seconds)
+}
+
 export const TEXTS = {
   fr: {
     // place names, dates and stage labels are written by hand: the tables hold no place name
@@ -48,10 +59,7 @@ export const TEXTS = {
 
     chancesGiven:
       "Les chances données par le modèle avant le départ, sans rien savoir de l'arrivée.",
-    chance: (count) =>
-      count === 0
-        ? "moins de 1 chance sur 100"
-        : `${count} ${count === 1 ? "chance" : "chances"} sur 100`,
+    chance: outOf100,
     favourites: "Les huit favoris",
     another: "Un autre coureur",
     nobody: "Choisir dans la liste",
@@ -100,11 +108,11 @@ export const TEXTS = {
     scenario: "Ton scénario",
     real: ({ day }) => `La vraie course, ${day}`,
     columns: ["Place", "Coureur", "Écart"],
-    gap: ({ place, seconds }) => {
-      if (place === null) return "non classé"
-      if (place === 1 || seconds === null) return ""
-      return seconds === 0 ? "même temps" : clock(seconds)
-    },
+    gap: (row) => gapSaid(row, "même temps"),
+    // shorter in the tables, where two finishes share the width of a phone
+    tableGap: (row) => gapSaid(row, clock(0)),
+    given: (short, count) =>
+      `Avant le départ, le modèle donnait à ${short} ${outOf100(count)}.`,
     provenance: ({ lent }) =>
       "Ton scénario est une simulation\u00a0: l'ordre d'arrivée vient du modèle, " +
       `les écarts ${lent}.`,
