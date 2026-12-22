@@ -98,7 +98,7 @@ TERRAINS = {"mountain": "Montagne", "hilly": "Vallonné", "flat": "Plat"}
             "Qui gagne au Tourmalet ?",
             "20 juillet 2019",
             "Montagne",
-            "d'une autre étape de montagne d'un grand tour",
+            "d'une étape de montagne d'un grand tour précédent",
         ),
         (
             "2019-tour-de-france-10",
@@ -106,7 +106,7 @@ TERRAINS = {"mountain": "Montagne", "hilly": "Vallonné", "flat": "Plat"}
             "Qui gagne à Toulouse ?",
             "17 juillet 2019",
             "Plat",
-            "d'une autre étape de plat d'un grand tour",
+            "d'une étape de plat d'un grand tour précédent",
         ),
         (
             "2019-tour-de-france-07",
@@ -114,7 +114,7 @@ TERRAINS = {"mountain": "Montagne", "hilly": "Vallonné", "flat": "Plat"}
             "Qui gagne à Saint-Étienne ?",
             "13 juillet 2019",
             "Vallonné",
-            "d'une autre étape vallonnée d'un grand tour",
+            "d'une étape vallonnée d'un grand tour précédent",
         ),
     ],
 )
@@ -225,6 +225,10 @@ def test_the_sentence_under_the_final_says_what_is_simulated_and_what_is_staged(
             "Le décor, la carte, les mouvements et les écarts avant la ligne sont mis en scène."
             in said
         )
+        assert (
+            "Sur la carte, un écart devient une distance à une vitesse supposée ; "
+            "les coureurs trop en retard attendent au pied de la route."
+        ) in said
 
 
 def test_the_result_says_it_is_simulated():

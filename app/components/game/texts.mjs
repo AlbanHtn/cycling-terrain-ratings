@@ -30,7 +30,7 @@ export const TEXTS = {
         terrain: "Montagne",
         day: "20 juillet 2019",
         // where the gaps on the line of a scenario come from
-        lent: "d'une autre étape de montagne d'un grand tour",
+        lent: "d'une étape de montagne d'un grand tour précédent",
       },
       "2019-tour-de-france-10": {
         name: "Toulouse",
@@ -38,7 +38,7 @@ export const TEXTS = {
         race: "Tour de France 2019, étape 11",
         terrain: "Plat",
         day: "17 juillet 2019",
-        lent: "d'une autre étape de plat d'un grand tour",
+        lent: "d'une étape de plat d'un grand tour précédent",
       },
       "2019-tour-de-france-07": {
         name: "Saint-Étienne",
@@ -46,7 +46,7 @@ export const TEXTS = {
         race: "Tour de France 2019, étape 8",
         terrain: "Vallonné",
         day: "13 juillet 2019",
-        lent: "d'une autre étape vallonnée d'un grand tour",
+        lent: "d'une étape vallonnée d'un grand tour précédent",
       },
     },
     number: (value) => new Intl.NumberFormat("fr-FR").format(value),
@@ -82,7 +82,9 @@ export const TEXTS = {
     note: ({ lent }) =>
       "Simulation, pas la vraie course. L'ordre d'arrivée vient du modèle, " +
       `les écarts sur la ligne ${lent}. ` +
-      "Le décor, la carte, les mouvements et les écarts avant la ligne sont mis en scène.",
+      "Le décor, la carte, les mouvements et les écarts avant la ligne sont mis en scène. " +
+      "Sur la carte, un écart devient une distance à une vitesse supposée\u00a0; " +
+      "les coureurs trop en retard attendent au pied de la route.",
     // written in the picture of the final
     tv: {
       simulation: "SIMULATION",
