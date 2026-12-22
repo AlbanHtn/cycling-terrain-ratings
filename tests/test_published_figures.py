@@ -8,6 +8,7 @@ from math import exp
 from pathlib import Path
 
 import pytest
+from node import answer
 from report_cells import prose, rows, section, text
 
 from cycling_ratings.plotting.class_gain import GROUP, class_gaps
@@ -165,3 +166,28 @@ def test_the_first_stages_and_one_day_races_are_counted_and_read_as_the_report_r
     assert low < 0 < high
     assert brier_high < 0
     assert "the log loss gain over the reference holds 0 and the Brier gain does not" in readme
+
+
+@pytest.mark.parametrize(("language", "comma"), [("fr", ","), ("en", ".")])
+def test_the_figures_of_the_game_are_those_of_the_report(language, comma):
+    about = answer("texts.mjs", [[f"TEXTS.{language}.about"]])[0]
+    told = " ".join(about[i][1] for i in (2, 3))
+    chances = [
+        100 * exp(-float(later_stages()[model]["Log loss of the winner"]))
+        for model in ("plackett_luce", "reference", "floor")
+    ]
+    _, said, seen = favourites("reports/eval_2021.md")[GROUP]
+
+    assert f"{scored()[GROUP]} " in told
+    for chance in chances:
+        assert f"{chance:.1f}".replace(".", comma) in told
+    assert f"{100 * said:.0f}" in told
+    assert f"{100 * seen:.0f}" in told
+
+
+def test_the_game_says_the_hilly_stages_are_where_the_model_does_no_better():
+    classes = {gap.name: gap for gap in class_gaps(text("reports/eval_2021.md"), GROUP)}
+    about = answer("texts.mjs", [["TEXTS.en.about"]])[0]
+
+    assert classes["hilly"].against_reference > 0
+    assert "On hilly stages it does no better than the points ranking" in about[3][1]

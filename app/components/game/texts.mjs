@@ -30,6 +30,14 @@ function gapSaid({ place, seconds }, level, unplaced) {
   return seconds === 0 ? level : clock(seconds)
 }
 
+// where the pages of the app that say more are, whatever the language: they are in English
+const APP = "https://cycling-terrain-ratings.streamlit.app"
+const PAGES = [
+  ["Race", `${APP}/course`],
+  ["Stage race", `${APP}/stage_race`],
+  ["Reliability", `${APP}/reliability`],
+]
+
 export const TEXTS = {
   fr: {
     language: "fr",
@@ -140,6 +148,45 @@ export const TEXTS = {
     again: "Relancer un autre scénario",
     change: "Changer de coureur",
     home: "Changer de course",
+
+    understand: "Comprendre le modèle",
+    back: "Retour",
+    // five questions and their answers; the figures are those of the report of the test season
+    about: [
+      [
+        "Que veut dire «\u00a07 chances sur 100\u00a0»\u00a0?",
+        "Si la même étape était courue 100 fois, ce coureur en gagnerait environ 7 et en perdrait 93. " +
+          "Le favori perd donc presque toujours. Une seule course ne dit pas si le modèle a raison " +
+          "ou tort\u00a0: il faut en regarder beaucoup.",
+      ],
+      [
+        "D'où viennent les chances\u00a0?",
+        "Des résultats des courses professionnelles masculines depuis 2010. Chaque coureur a une note, " +
+          "corrigée selon le terrain\u00a0: plat, vallonné ou montagne. Elle monte quand il finit " +
+          "devant de bons coureurs. Avant le départ, le modèle compare les notes de tous les partants. " +
+          "Il ne connaît ni la forme du jour, ni la météo, ni les tactiques d'équipe.",
+      ],
+      [
+        "Est-ce que ça marche\u00a0?",
+        "Le modèle a été jugé une seule fois, sur une saison mise de côté\u00a0: 184 étapes de 2021. " +
+          "Le futur vainqueur y avait reçu en moyenne 3,0 chances sur 100 avant le départ, contre 2,1 " +
+          "avec un classement aux points et 0,7 si tous les coureurs se valaient.",
+      ],
+      [
+        "Où se trompe-t-il\u00a0?",
+        "Sur les étapes vallonnées, il ne fait pas mieux que le classement aux points. Et il est trop " +
+          "sûr des grands favoris\u00a0: ceux à qui il donnait au moins 70 chances sur 100 de finir dans " +
+          "les dix premiers (81 en moyenne) y arrivent 74 fois sur 100.",
+      ],
+      [
+        "Qu'est-ce qui est inventé dans le final\u00a0?",
+        "Le décor, la carte, les mouvements et les écarts avant la ligne\u00a0: les données ne " +
+          "contiennent que des arrivées. Sur la carte, un écart devient une distance à une vitesse " +
+          "supposée, et les coureurs trop en retard attendent au pied de la route.",
+      ],
+    ],
+    further: "Pour aller plus loin, en anglais\u00a0:",
+    pages: PAGES,
 
     independent: "Projet indépendant, sans lien avec les organisateurs.",
     credits: [
@@ -264,6 +311,44 @@ export const TEXTS = {
     again: "Play another scenario",
     change: "Change rider",
     home: "Change race",
+
+    understand: "Understand the model",
+    back: "Back",
+    about: [
+      [
+        "What does “7 chances in 100” mean?",
+        "If the same stage were raced 100 times, this rider would win about 7 and lose 93. " +
+          "So the favourite nearly always loses. One race does not tell whether the model is right " +
+          "or wrong: it takes many.",
+      ],
+      [
+        "Where do the chances come from?",
+        "From the results of men's professional races since 2010. Each rider has a rating, " +
+          "corrected for the terrain: flat, hilly or mountain. It rises when they finish ahead of " +
+          "good riders. Before the start, the model compares the ratings of everyone in the race. " +
+          "It knows nothing of the form of the day, the weather or team tactics.",
+      ],
+      [
+        "Does it work?",
+        "The model was judged once, on a season set aside: 184 stages of 2021. Before the start, " +
+          "the rider who went on to win had been given 3.0 chances in 100 on average, against 2.1 " +
+          "with a points ranking and 0.7 if all riders were equal.",
+      ],
+      [
+        "Where does it go wrong?",
+        "On hilly stages it does no better than the points ranking. And it is too sure of the big " +
+          "favourites: those it gave at least 70 chances in 100 of finishing in the first ten (81 on " +
+          "average) do so 74 times in 100.",
+      ],
+      [
+        "What is made up in the final?",
+        "The scenery, the map, the movements and the gaps before the line: the data hold finishes " +
+          "only. On the map, a gap becomes a distance at an assumed speed, and riders too far " +
+          "behind wait at the foot of the road.",
+      ],
+    ],
+    further: "To go further, all in English:",
+    pages: PAGES,
 
     independent: "An independent project, not affiliated with the organisers.",
     credits: [

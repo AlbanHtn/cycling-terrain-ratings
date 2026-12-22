@@ -494,3 +494,43 @@ def test_the_tables_and_the_dots_are_named_and_the_rider_chosen_is_not_only_yell
     assert '"aria-label": heading' in finish
     assert "texts.yours" in finish and "unseen" in finish
     assert "texts.hundred" in hundred
+
+
+@pytest.mark.parametrize("language", ["fr", "en"])
+def test_the_page_that_explains_the_model_leads_to_the_three_pages_of_the_app(language):
+    pages = answer("texts.mjs", [[f"TEXTS.{language}.pages"]])[0]
+
+    assert [name for name, _ in pages] == ["Race", "Stage race", "Reliability"]
+    for _, address in pages:
+        stem = address.removeprefix("https://cycling-terrain-ratings.streamlit.app/")
+        assert (ROOT / f"app/app_pages/{stem}.py").exists()
+
+
+@pytest.mark.parametrize(
+    ("language", "speed", "foot"),
+    [("fr", "vitesse supposée", "pied de la route"), ("en", "assumed speed", "foot of the road")],
+)
+def test_the_last_answer_says_what_the_sentence_under_the_final_no_longer_says(
+    language, speed, foot
+):
+    about = answer("texts.mjs", [[f"TEXTS.{language}.about"]])[0]
+
+    assert len(about) == 5
+    assert speed in about[-1][1] and foot in about[-1][1]
+
+
+@pytest.mark.parametrize("language", ["fr", "en"])
+def test_no_answer_about_the_model_is_longer_than_seventy_words(language):
+    for _, said in answer("texts.mjs", [[f"TEXTS.{language}.about"]])[0]:
+        assert len(said.split()) <= 70
+
+
+def test_the_page_that_explains_the_model_is_one_click_from_the_home_screen_and_the_result():
+    screens = (GAME / "game.mjs").read_text(encoding="utf-8")
+    home = screens[screens.index("function home(") : screens.index("function choice(")]
+    result = screens[screens.index("function result(") : screens.index("function about(")]
+    about = screens[screens.index("function about(") : screens.index("const SCREENS")]
+
+    assert "understand(play)" in home and "understand(play)" in result
+    assert "texts.back" in about and "play.from" in screens
+    assert 'target: "_blank"' in about

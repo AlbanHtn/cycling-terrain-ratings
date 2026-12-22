@@ -109,6 +109,29 @@ label:has(input:focus-visible) {
   filter: brightness(1.08);
 }
 
+.link {
+  min-height: 2.75rem;
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  color: var(--st-link-color);
+  text-decoration: underline;
+}
+
+.actions .link {
+  padding: 0.5rem 0.25rem;
+}
+
+.about p,
+.further {
+  max-width: 42rem;
+}
+
+.about h2 {
+  margin-top: 1.25rem;
+  font-size: 1.3rem;
+}
+
 .language {
   float: right;
   margin: 0.25rem 0 0.25rem 0.75rem;

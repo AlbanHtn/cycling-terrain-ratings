@@ -104,7 +104,11 @@ function footer(texts) {
   )
 }
 
-function home({ games, texts, pick }) {
+// a link in the page that leads to the explanation, and back to where it was asked from
+const understand = ({ texts, show }) => button(texts.understand, () => show("about"), "link")
+
+function home(play) {
+  const { games, texts, pick } = play
   const cards = games.map((game) => {
     const stage = texts.stages[game.finish_id]
     return element(
@@ -119,6 +123,7 @@ function home({ games, texts, pick }) {
     title(texts.title),
     element("p", { class: "lead" }, texts.promise(texts.number(games[0].draws))),
     element("div", { class: "cards" }, ...cards),
+    understand(play),
     footer(texts),
   ]
 }
@@ -416,12 +421,30 @@ function result(play) {
       button(texts.again, () => launch(play.skip), "primary"),
       button(texts.change, () => show("choice")),
       button(texts.home, () => show("home")),
+      understand(play),
     ),
     footer(texts),
   ]
 }
 
-const SCREENS = { home, choice, final, result }
+function about(play) {
+  const { texts, show, from } = play
+  const pages = texts.pages.flatMap(([name, address], index) => [
+    index ? ", " : "",
+    element("a", { href: address, target: "_blank", rel: "noopener", lang: "en" }, name),
+  ])
+  return [
+    title(texts.understand),
+    ...texts.about.flatMap(([question, said]) => [
+      element("h2", {}, question),
+      element("p", {}, said),
+    ]),
+    element("p", { class: "further" }, `${texts.further} `, ...pages, "."),
+    element("div", { class: "actions" }, button(texts.back, () => show(from), "primary")),
+  ]
+}
+
+const SCREENS = { home, choice, final, result, about }
 
 // A typeface named in the style sheet of the component is not taken: it lives in a shadow tree. It
 // is given to the document instead, once. Without it the texts keep the font of the system; when it
@@ -453,6 +476,7 @@ function start({ games }) {
     // the last thing a screen reader was told during the final, and the place where it is told
     last: null,
     status: null,
+    from: "home",
     film: null,
     // the view in the large place, then in the two small ones; kept from one scenario to the next
     views: ["television", "helicopter", "map"],
@@ -487,6 +511,8 @@ function start({ games }) {
   }
 
   play.show = (screen) => {
+    // the explanation is read from the home screen or the result, and gives them back
+    if (screen === "about") play.from = play.screen
     play.screen = screen
     play.draw()
     const heading = play.root.querySelector("h1")
