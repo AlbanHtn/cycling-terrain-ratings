@@ -2,6 +2,17 @@
 // chosen, the distance and the share of the final already ridden. Nothing here draws.
 
 const SHOWN = 8
+// one per favourite, told apart by colour-blind eyes from the next; yellow is for the rider chosen
+export const COLOURS = [
+  "#2f7fd1",
+  "#d9480f",
+  "#1f9d6b",
+  "#8b5cf6",
+  "#d6336c",
+  "#0e9aa7",
+  "#a8641a",
+  "#c26ad6",
+]
 // share of the final a rider takes to slide to the back before a gap opens
 const SLIDE = 0.12
 // most seconds a rider loses per kilometre watched; what is beyond is lost before the start

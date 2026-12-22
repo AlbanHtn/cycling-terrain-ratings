@@ -115,10 +115,3 @@ def test_the_page_credits_both_sources_and_says_why_2021_is_absent(tour):
 
     for expected in ("CC BY 4.0", "CC BY-SA 4.0", "10.17632/mkzht8948x", "eval_2021.md"):
         assert expected in said
-
-
-def test_the_race_page_still_opens_first():
-    app = AppTest.from_file(str(ENTRY), default_timeout=120).run()
-
-    assert not app.exception
-    assert app.selectbox(key="race").value == "Tour de France"

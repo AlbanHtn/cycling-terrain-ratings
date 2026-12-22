@@ -1,4 +1,4 @@
-"""The app: a page on one race, a page on a stage race and a page on what the model is worth."""
+"""The app: a game, a page on one race, one on a stage race and one on what the model is worth."""
 
 import sys
 from pathlib import Path
@@ -10,13 +10,20 @@ APP = Path(__file__).resolve().parent
 sys.path[:0] = [str(APP.parent / "src"), str(APP)]
 
 st.set_page_config(page_title="Cycling Terrain Ratings", layout="wide")
+game = st.Page(
+    "app_pages/game.py",
+    title="Le Dernier Kilomètre",
+    icon=":material/sports_score:",
+    default=True,
+    help="Choisis un coureur et vis un final simulé, puis compare-le à la vraie course.",
+)
 page = st.navigation(
     [
+        game,
         st.Page(
             "app_pages/course.py",
             title="Race",
             icon=":material/flag:",
-            default=True,
             help="One finish: the forecast before the start, one draw of it, and what happened.",
         ),
         st.Page(
@@ -35,5 +42,6 @@ page = st.navigation(
     ],
     position="top",
 )
-st.title("Cycling Terrain Ratings")
+if page is not game:
+    st.title("Cycling Terrain Ratings")
 page.run()

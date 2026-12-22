@@ -2836,6 +2836,7 @@ scenarios existed so far.
   chance to a number out of 100.
 - One component holds the whole visit and never calls the server back. It keeps the first data it
   receives, so a page that runs again with another seed does not replace the game being played.
+- The game is the first page of the app. The race page moves to `/course` and does not change.
 - Several files, one script. Streamlit loads the script of a component as an isolated module, where
   an import of a file beside it does not work. Python joins the files in the order of their
   dependencies and drops the import lines; Node reads the same files with their imports. A package

@@ -55,12 +55,8 @@ def band(report, model, group, probability):
     raise AssertionError((report, model, group, probability))
 
 
-def test_the_page_opens_without_error_and_the_race_page_still_opens_first(page):
-    first = AppTest.from_file(str(ENTRY), default_timeout=120).run()
-
+def test_the_page_opens_without_error(page):
     assert not page.exception
-    assert not first.exception
-    assert first.selectbox(key="race").value == "Tour de France"
 
 
 def test_the_four_limits_come_first_and_the_fifth_is_folded(page):

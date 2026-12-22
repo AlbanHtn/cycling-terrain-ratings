@@ -1,0 +1,269 @@
+/* yellow is for the rider chosen, here and in the drawing of the final */
+.game {
+  --mine: #f2b705;
+  --on-mine: #14212b;
+  --podium: #1c66c0;
+  --top10: #7fb2ea;
+  --quiet: color-mix(in srgb, var(--st-text-color) 72%, var(--st-background-color));
+  max-width: 60rem;
+  margin: 0 auto;
+  color: var(--st-text-color);
+  font-family: var(--st-font);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none;
+}
+
+h1 {
+  margin: 0.5rem 0;
+  /* clear of the menu of the app when a screen scrolls to it */
+  scroll-margin-top: 5rem;
+  font-family: var(--st-heading-font);
+  font-size: clamp(1.6rem, 1.2rem + 2vw, 2.4rem);
+  line-height: 1.15;
+}
+
+h1:focus {
+  outline: none;
+}
+
+h1:focus-visible {
+  outline: 2px solid var(--st-primary-color);
+  outline-offset: 4px;
+}
+
+h2 {
+  margin: 0 0 0.5rem;
+  font-family: var(--st-heading-font);
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+.lead {
+  max-width: 42rem;
+  font-size: 1.1rem;
+}
+
+button,
+select {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible,
+select:focus-visible,
+a:focus-visible,
+label:has(input:focus-visible) {
+  outline: 3px solid var(--st-primary-color);
+  outline-offset: 2px;
+}
+
+.plain,
+.primary {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--st-border-color);
+  border-radius: var(--st-button-radius);
+  background: var(--st-background-color);
+}
+
+.plain:hover {
+  border-color: var(--st-primary-color);
+}
+
+.primary {
+  padding: 0.65rem 1.5rem;
+  border-color: var(--st-primary-color);
+  background: var(--st-primary-color);
+  color: var(--st-background-color);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.primary:hover {
+  filter: brightness(1.08);
+}
+
+/* home */
+.card {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  margin-bottom: 2rem;
+  padding: 0 0 0.9rem;
+  overflow: hidden;
+  border: 1px solid var(--st-border-color);
+  border-radius: 12px;
+  background: var(--st-secondary-background-color);
+  text-align: left;
+}
+
+.card:hover {
+  border-color: var(--st-primary-color);
+}
+
+.card svg {
+  display: block;
+  width: 100%;
+  height: 10rem;
+  margin-bottom: 0.75rem;
+}
+
+.card strong,
+.card span {
+  display: block;
+  padding: 0 1rem;
+}
+
+.card strong {
+  font-size: 1.3rem;
+}
+
+.sky { fill: #8fc3e3; }
+.far { fill: #7494a6; }
+.near { fill: #4c7a5d; }
+.road { fill: none; stroke: #e8ebe8; stroke-width: 7; stroke-linecap: round; }
+
+/* choice */
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend,
+.another label {
+  margin-bottom: 0.4rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.riders {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+}
+
+.rider {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0.55rem 0.7rem 0.55rem 1rem;
+  overflow: hidden;
+  border: 1px solid var(--st-border-color);
+  border-radius: var(--st-base-radius);
+  background: var(--st-secondary-background-color);
+  cursor: pointer;
+}
+
+.rider::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  background: var(--colour);
+  content: "";
+}
+
+.rider:hover {
+  border-color: var(--st-primary-color);
+}
+
+.rider small {
+  color: var(--quiet);
+  font-size: 0.75rem;
+}
+
+.rider span {
+  margin-top: auto;
+}
+
+.rider:has(input:checked) {
+  border-color: var(--mine);
+  background: var(--mine);
+  color: var(--on-mine);
+}
+
+.rider:has(input:checked) small {
+  color: inherit;
+}
+
+input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+}
+
+.another label {
+  display: block;
+}
+
+.another select {
+  width: 100%;
+  max-width: 24rem;
+  min-height: 2.75rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--st-border-color);
+  border-radius: var(--st-base-radius);
+  background: var(--st-background-color);
+}
+
+.another select:has(option:not([value=""]):checked) {
+  border: 2px solid var(--mine);
+}
+
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.options label {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-right: 0.4rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--st-border-color);
+  border-radius: var(--st-button-radius);
+  cursor: pointer;
+}
+
+.options label:has(input:checked) {
+  border-color: var(--st-text-color);
+  background: var(--st-text-color);
+  color: var(--st-background-color);
+}
+
+footer {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--st-border-color);
+  color: var(--quiet);
+  font-size: 0.8rem;
+}
+
+footer p {
+  margin: 0 0 0.25rem;
+}
+
+a {
+  color: var(--st-link-color);
+}
+
+@media (min-width: 48rem) {
+  .riders { grid-template-columns: repeat(4, 1fr); }
+}

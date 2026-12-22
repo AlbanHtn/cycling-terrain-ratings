@@ -15,10 +15,11 @@ from cycling_ratings.forecast_views import draw_view, field, field_view, figures
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "app/streamlit_app.py"
+RACE = "app_pages/course.py"
 
 
 def page():
-    return AppTest.from_file(str(PAGE), default_timeout=60).run()
+    return AppTest.from_file(str(PAGE), default_timeout=60).switch_page(RACE).run()
 
 
 def test_the_page_opens_on_the_first_mountain_stage_announced_so_before_the_start():
@@ -105,7 +106,7 @@ def test_the_page_credits_both_sources_and_says_why_2021_is_absent():
 
 def chosen(season, race, finish_id, view=None):
     # chosen before the first run: after a season change the harness keeps the old finish
-    app = AppTest.from_file(str(PAGE), default_timeout=60)
+    app = AppTest.from_file(str(PAGE), default_timeout=60).switch_page(RACE)
     if view:
         app.session_state["view"] = view
     app.session_state["season"] = season
