@@ -2833,7 +2833,7 @@ scenarios existed so far.
 - What each side computes. Python gives the riders, their chances, the counts, the scenarios, the
   real finish and the seed, once. The browser holds the screens, the movement, the drawing, the
   texts and the layout of the result. It computes no figure of the model again, except to round a
-  chance to a number out of 100.
+  chance to a number out of 100 and to add up those of the riders given less than 1 in 100.
 - One component holds the whole visit and never calls the server back. It keeps the first data it
   receives, so a page that runs again with another seed does not replace the game being played.
 - The game is the first page of the app. The race page moves to `/course` and does not change.
@@ -2846,18 +2846,20 @@ scenarios existed so far.
   the final already ridden. Each rider stays in the group, slides to its back, then loses time until
   the exact gap of the scenario is reached on the line. The last to finish are the first to drop.
   The speed only changes the clock.
-- A rider loses at most 30 seconds per kilometre watched. What is beyond already exists at the
-  start. This value is staging and comes from no data. The other option was to start everyone
-  together: a rider would then lose five minutes in one kilometre, which nobody who follows cycling
-  would believe. The cost, measured on ten seeds of the stage to the Tourmalet: the favourite starts
-  behind in 70% of the scenarios at 1 km, 33% at 5 km and 16% at 10 km, hence 5 km by default.
+- A rider loses at most 30 seconds per kilometre watched, on average over the final. The loss comes
+  after the rider drops, so it is faster there: up to about 70 seconds per kilometre over 500
+  metres. What is beyond the 30 already exists at the start. This value is staging and comes from no
+  data. The other option was to start everyone together: a rider would then lose five minutes in one
+  kilometre, which nobody who follows cycling would believe. The cost, measured on ten seeds of the
+  stage to the Tourmalet: the favourite starts behind in 70% of the scenarios at 1 km, 33% at 5 km
+  and 16% at 10 km, hence 5 km by default.
 - What a prototype showed, on the three races, 200 scenarios and three distances: the order and the
   gaps are exact on the line in the 304,200 cases, each rider of the field chosen in turn. Over
   1,800 finals of 601 moments, no rank, gap or position contradicts another and no gap shrinks.
 - The start gives the winner away only where the gaps do. Among the riders still together, the
-  winner to be leads as often as chance has it: 11 to 17% of the finals at 5 and 10 km. At 1 km it is
-  36 to 46% on the Tourmalet, because there the winner is more than 30 seconds ahead in 22% of the
-  scenarios and so starts alone. These shares and those of the favourite above changed with the
+  winner to be leads as often as chance has it: 11 to 17% of the finals at 5 and 10 km. At 1 km it
+  is 36 to 46% on the Tourmalet, because there the winner is more than 30 seconds ahead in 22% of
+  the scenarios and so starts alone. These shares and those of the favourite above changed with the
   finishes that lend: see "Gaps lent by the grand tours only".
 - Not to be taken for the real race. The word simulation stays in the picture during the whole
   final, and a line under it says what comes from the model and what is staged. The real finish
@@ -2868,56 +2870,88 @@ scenarios existed so far.
   game. The scenarios are played in order and every start moves on by one, even with another rider,
   so that nobody replays a scenario whose winner they know.
 - Small chances. Under 0.01 the game says "less than 1 chance in 100" and shows no dot for a win.
+  139 of the 165 riders of the Tourmalet are in this case and win 24 scenarios in 100 between them,
+  so the result that announces a surprise also says how often one comes.
+- The dots are rounded on running totals, so that they add up to 100. A share can then be one dot
+  away from its own rounding.
 - The JavaScript is tested from pytest, which calls Node. Nothing is added to the dependencies. The
   tests are skipped without Node, and fail without it on the continuous integration.
 - What drawing it and trying it changed:
   - The clock is a pure function beside the movement, so that its length, its pause and its longest
     step are tested. A step lasts a tenth of a second at most: a tab brought back or a slow phone
     resumes the final where it was.
-  - Every rider has the same skin tone. A first version varied it with the number of the rider; these
-    are real people, and the data say nothing of their looks.
-  - The camera shows the first five and pulls back for the rider chosen. It gives up between 8 and 11
-    bicycle lengths, where everyone would be too small to see, and a label at the edge then gives the
-    place and the gap.
-  - The scenery follows the share of the final ridden and not the seconds watched, so that a change of
-    speed does not make it jump.
-  - A visitor whose system asks for less movement is offered the result first, and the final beside it.
+  - Every rider has the same skin tone. A first version varied it with the number of the rider;
+    these are real people, and the data say nothing of their looks.
+  - The camera shows the first five and pulls back for the rider chosen. It gives up between 8 and
+    11 bicycle lengths, where everyone would be too small to see, and a label at the edge then gives
+    the place and the gap.
+  - The scenery follows the share of the final ridden and not the seconds watched, so that a change
+    of speed does not make it jump.
+  - A visitor whose system asks for less movement is offered the result first, and the final beside
+    it.
   - In a desktop browser slowed four times, the median time between two pictures was 8 ms on both
-    sizes. The final was then tried on one phone, by the author, over the home network: nothing had to
-    be changed. That is one trial, without measurements.
+    sizes. The final was then tried on one phone, by the author, over the home network: nothing had
+    to be changed. That is one trial, without measurements.
   - Kept after the trial: 30 seconds per kilometre at most, and 5 km by default.
+- What an independent review changed. The result did not say that the scenario is simulated or where
+  its gaps come from, and a visitor who asks for less movement never read it: a line under the two
+  finishes now says so. The chance of the rider is now said to be that of the model.
+- Not to be put online with the Tourmalet alone. The favourite of the model won there, and the game
+  would only show a success. It waits for Toulouse and Saint-Etienne.
 
 ## 2026-12-22: Gaps lent by the grand tours only
 
-Until now a scenario borrowed its gaps from any earlier stage on the same terrain, whatever the race.
-The entry on the scenarios already said that the gaps of a stage of the Tour came out too small.
-From now on only stages of the Tour, the Giro and the Vuelta lend. The rest of the rule is unchanged,
-and so are the chances, the orders, the podiums and the top 10.
+Until now a scenario borrowed its gaps from any earlier stage on the same terrain, whatever the
+race. The entry on the scenarios already said that the gaps of a stage of the Tour came out too
+small. From now on only stages of the Tour, the Giro and the Vuelta lend. The rest of the rule is
+unchanged, and so are the chances, the orders, the podiums and the top 10.
 
-- How the rule was chosen. Three rules were set before reading a result: every race, the races of the
-  first tier, the grand tours. Each was asked for the gaps of the 271 stages of a grand tour from
-  2014 to 2018, with the finishes over before the start of the race. The score is the CRPS of
-  log(1 + gap), averaged over the 2nd, 5th, 10th, 20th and 50th classified: 0 would be a perfect
-  forecast. The intervals are at 95%, over 10,000 draws of the 15 editions.
+- How the rule was chosen. The idea came from the data: the entry on the scenarios had already
+  compared the 10th classified on stages of the Tour and on all of them, over seasons that include
+  those below. So this is a check on the seasons that suggested the rule, not an independent test.
+  Three rules were set before reading a score: every race, the races of the first tier, the grand
+  tours. Each was asked for the gaps of the 271 stages of a grand tour from 2014 to 2018, with the
+  finishes over before the start of the race. The score is the CRPS of log(1 + gap), averaged over
+  the 2nd, 5th, 10th, 20th and 50th classified: 0 would be a perfect forecast. The intervals are at
+  95%, over 10,000 draws of the 15 editions; they do not count that the best of three rules was
+  kept, and 15 editions are few. Each place is scored alone: neither the size of the groups nor the
+  link between the gaps of one finish is judged.
 
 | Finishes that lend | All 271 | Mountain, 85 | Hilly, 98 | Flat, 88 |
 |---|---|---|---|---|
 | every race, the old rule | 0.697 | 0.599 | 1.043 | 0.406 |
 | first tier | 0.685 | 0.595 | 1.024 | 0.396 |
 | grand tours | 0.665 | 0.539 | 0.997 | 0.417 |
+| first tier less every race | -0.011 [-0.018, -0.005] | -0.004 [-0.007, -0.001] | -0.019 [-0.035, -0.003] | -0.010 [-0.019, -0.002] |
 | grand tours less every race | -0.032 [-0.062, -0.001] | -0.060 [-0.111, -0.014] | -0.045 [-0.112, +0.020] | +0.011 [+0.001, +0.021] |
+| grand tours less first tier | -0.020 [-0.049, +0.008] | -0.056 [-0.105, -0.013] | -0.027 [-0.077, +0.027] | +0.021 [+0.008, +0.033] |
 
-- What it gains. Mostly the mountains, where the 10th classified is typically at 119 seconds with the
-  grand tours and 67 with every race, against 109 in the finishes that came. On hilly stages the gain
-  is not certain, and on flat ones the rule is slightly worse. One rule for the three terrains is kept
-  all the same: a rule per terrain would be picked on the figures of this table.
+- What it gains. The mountains, where the 10th classified is typically at 119 seconds with the grand
+  tours and 67 with every race, against 109 in the finishes that came. On hilly stages the gain is
+  not certain, and on flat ones the rule is worse.
+- Why it is kept. Over all the stages the grand tours and the first tier cannot be told apart, and
+  the first tier is better than every race on each terrain. The choice rests on the mountains and on
+  having one rule: a rule per terrain would be picked on the figures of this table.
+- The gain is not steady. Season by season the difference with every race is -0.001 in 2014, -0.076,
+  -0.085, -0.025, then +0.028 in 2018, and 5 of the 15 editions go the other way. The interval over
+  all the stages barely leaves out 0: no overall gain is claimed.
+- Nor is it shown for the first places, which the game writes most. The difference is -0.056
+  [-0.093, -0.018] for the 10th classified and -0.057 [-0.093, -0.021] for the 20th, but -0.002
+  [-0.043, +0.042] for the 2nd and -0.022 [-0.055, +0.010] for the 5th. In the mountains the typical
+  gaps still come closer: 20 seconds for the 2nd, against 9 with every race and 18 in the finishes
+  that came; 50 for the 5th, against 34 and 43.
+- The score is hard on small samples, and the grand tours lend fewer finishes: 23 at least on the
+  flat, against 46. Corrected for that, the difference on the flat is +0.003 [-0.007, +0.013].
 - What is not known. The rule was not tried on 2019, the season that judged the model and that the
   game plays.
 - What can be played. Only stages of a grand tour: the rule was measured on nothing else.
 - What it removes. The check "the median of a season falls between the quartiles of the seasons
-  before it" fails with the grand tours in two of its nine cases, both in 2016: the first group on the
-  flat (67 riders, upper quartile 62) and the 10th on hilly stages (70 seconds, upper quartile 67). It
-  had been found to tell terrains apart and little more. The tests now hold the table above instead.
+  before it" fails with the grand tours in two of its nine cases, both in 2016: the first group on
+  the flat (67 riders, upper quartile 62) and the 10th on hilly stages (70 seconds, upper quartile
+  67). It had been found to tell terrains apart and little more. The tests now hold the scores above
+  instead. They would see a change of the data or of the code, not gaps that are hard to believe.
+- What can be replayed. The tests replay the scores of the three rules. The other figures of this
+  entry come from measurements made once, whose scripts are not in the repository.
 - Fewer finishes lend, and the last gap is repeated less. The figures below replace those of the two
   entries on the game.
 

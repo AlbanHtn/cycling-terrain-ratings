@@ -60,11 +60,16 @@ def distances():
             pl.col("end_date") < stage["start_date"],
             pl.col("finish_id").is_in(list(lent)),
         )
-        every, grand = (
+        every, first, grand = (
             np.nanmean(crps(np.log1p(np.array([lent[i] for i in lenders["finish_id"]])), real))
-            for lenders in (earlier, earlier.filter(from_grand_tours))
+            for lenders in (
+                earlier,
+                earlier.filter(pl.col("tier") == "first"),
+                earlier.filter(from_grand_tours),
+            )
         )
-        found.append({"terrain": stage["terrain"], "every": every, "grand": grand})
+        terrain = stage["terrain"]
+        found.append({"terrain": terrain, "every": every, "first": first, "grand": grand})
     return pl.DataFrame(found)
 
 
@@ -76,15 +81,21 @@ def test_the_distance_is_zero_only_for_a_sample_that_says_what_happened():
 def test_the_grand_tours_lend_gaps_closer_to_those_that_came_next(distances):
     assert distances.height == 271
     assert distances["every"].mean() == pytest.approx(0.697, abs=0.0005)
+    assert distances["first"].mean() == pytest.approx(0.685, abs=0.0005)
     assert distances["grand"].mean() == pytest.approx(0.665, abs=0.0005)
 
 
 @pytest.mark.parametrize(
-    ("terrain", "every", "grand"),
-    [("mountain", 0.599, 0.539), ("hilly", 1.043, 0.997), ("flat", 0.406, 0.417)],
+    ("terrain", "every", "first", "grand"),
+    [
+        ("mountain", 0.599, 0.595, 0.539),
+        ("hilly", 1.043, 1.024, 0.997),
+        ("flat", 0.406, 0.396, 0.417),
+    ],
 )
-def test_the_gain_is_in_the_mountains_and_not_on_the_flat(distances, terrain, every, grand):
+def test_the_gain_is_in_the_mountains_and_not_on_the_flat(distances, terrain, every, first, grand):
     on_terrain = distances.filter(pl.col("terrain") == terrain)
 
     assert on_terrain["every"].mean() == pytest.approx(every, abs=0.0005)
+    assert on_terrain["first"].mean() == pytest.approx(first, abs=0.0005)
     assert on_terrain["grand"].mean() == pytest.approx(grand, abs=0.0005)
