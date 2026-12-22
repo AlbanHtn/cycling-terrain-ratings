@@ -3022,6 +3022,27 @@ helicopter or on a map.
   apart with the three views, whatever the race.
 - What it does not prove: that three views stay smooth on a phone, or are large enough there. That
   waits for a trial.
+- How the views share one final. Each frame computes one moment, and the three views draw it: they
+  cannot disagree on a place or a gap. The large view is drawn at every frame, each small one at one
+  frame in three. Swapping two views moves neither the page nor the clock, and the choice is kept from
+  one scenario to the next. The ranking and the word simulation are written over the large view,
+  whichever it is; a small one only names the rider chosen.
+- A gap on the map is a distance at the assumed speed of the terrain: 5.5, 11 and 14 m/s. Everyone is
+  on it. A rider too far behind for the road drawn waits at its foot, so the map does not say how far
+  behind they are; the ranking does, when the gap is told.
+- What drawing them and trying them changed:
+  - With the bars of a phone browser showing, the large view is 228 pixels high, and the ranking
+    covered names and riders. A name now takes the first place around its rider that nothing covers,
+    and the road seen from above sits lower in a short view. At 320 by 568 the ranking still covers
+    part of the view.
+  - On the map, a mark of the distance left may go under the name of the rider chosen when a short
+    view leaves no other place: 3 moments out of 240 on the flat, with the wide letters of the tests.
+  - Turning the phone stretched the views under the buttons. The prototype had the same defect.
+  - In a desktop browser slowed four times, at twice the resolution, the median time between two
+    pictures was 8.3 ms and the 95th percentile 8.4 ms, on the three races and both sizes.
+  - The three races were then tried on one phone, by the author, over the home network: nothing had to
+    be changed. That is one trial, with one overall answer and without measurements. Kept after it:
+    the three views together, 12 and 15 seconds per kilometre, and the pack in grey.
 
 ## 2026-12-22: Polars is loaded by a thread that never ends
 
