@@ -137,3 +137,48 @@ def test_the_final_lasts_what_was_decided():
     for km, speeds in lasting.items():
         for speed, seconds in speeds.items():
             assert one("finalSeconds", km, speed) == seconds
+
+
+CLOCK = {"u": 0, "roll": 0, "seconds": 0, "paused": False, "done": False}
+
+
+def tick(*given):
+    return answer("motion.mjs", [["advance", *given]])[0]
+
+
+@pytest.mark.parametrize(
+    ("km", "speed", "seconds"),
+    [(1, "normal", 25), (1, "fast", 12), (1, "ultra", 6), (5, "normal", 45), (10, "ultra", 15)],
+)
+def test_the_clock_runs_the_final_for_what_was_decided_then_the_line(km, speed, seconds):
+    (lasted,) = answer("motion.mjs", [["elapsed", km, speed, 0.05]])
+
+    assert lasted == pytest.approx(seconds + 3, abs=0.1)
+
+
+def test_a_paused_clock_stands_still():
+    paused = {**CLOCK, "u": 0.4, "seconds": 9, "paused": True}
+
+    assert tick(paused, 0.05, 5, "normal") == paused
+
+
+def test_a_late_frame_moves_the_final_by_a_tenth_of_a_second_at_most():
+    moved = tick(CLOCK, 30, 1, "normal")
+
+    assert moved["u"] == pytest.approx(0.1 / 25)
+    assert moved["seconds"] == pytest.approx(0.1)
+
+
+def test_changing_the_speed_changes_the_clock_and_not_the_place_in_the_final():
+    half = {**CLOCK, "u": 0.5}
+
+    assert tick(half, 1, 5, "normal")["u"] < tick(half, 1, 5, "ultra")["u"]
+    assert tick(half, 0, 5, "ultra")["u"] == 0.5
+
+
+def test_the_result_comes_only_after_the_line_has_been_crossed():
+    at_the_line = {**CLOCK, "u": 0.999}
+
+    crossing = tick(at_the_line, 0.1, 5, "normal")
+    assert (crossing["u"], crossing["roll"], crossing["done"]) == (1, 0, False)
+    assert tick({**crossing, "roll": 0.99}, 0.1, 5, "normal")["done"] is True

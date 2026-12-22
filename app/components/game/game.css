@@ -249,6 +249,56 @@ input[type="radio"] {
   color: var(--st-background-color);
 }
 
+/* final: the view, its buttons and the sentence under it fit one screen */
+.final {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.final h1 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.view {
+  display: block;
+  width: 100%;
+  height: clamp(13rem, min(100svh - 21rem, 34rem, 100vw), 34rem);
+  border-radius: 12px;
+  background: #8fc3e3;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.controls legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.controls .options label {
+  margin-right: 0;
+}
+
+.controls .options {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.note {
+  margin: 0;
+  color: var(--quiet);
+  font-size: 0.8rem;
+}
+
 /* result */
 .surprise {
   max-width: 42rem;

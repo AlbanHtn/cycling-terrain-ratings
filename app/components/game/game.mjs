@@ -1,8 +1,9 @@
 // The screens of the game and what leads from one to the next. Everything happens here: the
 // server gives the race once and is never called back.
 
-import { COLOURS } from "./motion.mjs"
+import { COLOURS, advance, film, startClock, stateAt } from "./motion.mjs"
 import { chances, comparison, dots, outcome } from "./story.mjs"
+import { drawTelevision } from "./television.mjs"
 import { TEXTS } from "./texts.mjs"
 
 const FAVOURITES = 8
@@ -159,7 +160,81 @@ function choice(play) {
         play.speed = speed
       }),
     ),
-    button(texts.launch, play.launch, "primary"),
+    element(
+      "div",
+      { class: "actions" },
+      ...(reduced()
+        ? [
+            button(texts.seeFinish, () => play.launch(true), "primary"),
+            button(texts.launch, () => play.launch(false)),
+          ]
+        : [button(texts.launch, () => play.launch(false), "primary")]),
+    ),
+  ]
+}
+
+// the system asks for less movement: the arrival is offered first
+const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
+
+function paint(play) {
+  const { canvas, context } = play.view
+  const ratio = Math.min(window.devicePixelRatio || 1, 2)
+  const width = canvas.clientWidth
+  const height = canvas.clientHeight
+  if (!width || !height) return
+  if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
+    canvas.width = Math.round(width * ratio)
+    canvas.height = Math.round(height * ratio)
+  }
+  context.setTransform(ratio, 0, 0, ratio, 0, 0)
+  const { u, roll, seconds } = play.clock
+  const { km, names, texts } = play
+  const state = stateAt(play.film, u)
+  drawTelevision(context, width, height, { state, u, km, roll, seconds, names, texts })
+}
+
+// the clock of the final: one frame after another until the line is crossed, then the result
+function run(play) {
+  let before = null
+  const frame = (now) => {
+    if (play.loop !== frame || play.screen !== "final" || !play.root?.isConnected) return
+    const passed = before === null ? 0 : (now - before) / 1000
+    play.clock = advance(play.clock, passed, play.km, play.speed)
+    before = now
+    if (play.clock.done) {
+      play.show("result")
+      return
+    }
+    paint(play)
+    requestAnimationFrame(frame)
+  }
+  play.loop = frame
+  requestAnimationFrame(frame)
+}
+
+function final(play) {
+  const { game, texts, stage } = play
+  const canvas = element("canvas", { class: "view", role: "img", "aria-label": texts.view })
+  play.view = { canvas, context: canvas.getContext("2d") }
+  new ResizeObserver(() => paint(play)).observe(canvas)
+
+  const pause = button(play.clock.paused ? texts.resume : texts.pause, () => {
+    play.clock = { ...play.clock, paused: !play.clock.paused }
+    pause.textContent = play.clock.paused ? texts.resume : texts.pause
+  })
+  const skip = button(texts.skip, () => {
+    play.clock = { ...play.clock, u: 1, paused: false }
+    pause.textContent = texts.pause
+  })
+  const said = (speed) => texts.speeds[speed]
+  const speeds = radios("speed", texts.speed, SPEEDS, said, play.speed, (speed) => {
+    play.speed = speed
+  })
+  return [
+    title(texts.watching(game.riders[play.chosen].short, play.km)),
+    canvas,
+    element("div", { class: "controls" }, pause, skip, speeds),
+    element("p", { class: "note" }, texts.note(stage)),
   ]
 }
 
@@ -210,7 +285,8 @@ function finish(texts, kind, heading, rows) {
   )
 }
 
-function result({ game, texts, stage, chosen, scenario, launch, show }) {
+function result(play) {
+  const { game, texts, stage, chosen, scenario, launch, show } = play
   const drawn = game.scenarios[scenario]
   const rider = game.riders[chosen]
   const { place, winner, surprise } = outcome(game, drawn, chosen)
@@ -230,7 +306,7 @@ function result({ game, texts, stage, chosen, scenario, launch, show }) {
     element(
       "div",
       { class: "actions" },
-      button(texts.again, launch, "primary"),
+      button(texts.again, () => launch(play.skip), "primary"),
       button(texts.change, () => show("choice")),
       button(texts.home, () => show("home")),
     ),
@@ -238,7 +314,7 @@ function result({ game, texts, stage, chosen, scenario, launch, show }) {
   ]
 }
 
-const SCREENS = { home, choice, result }
+const SCREENS = { home, choice, final, result }
 
 function start(game) {
   const texts = TEXTS.fr
@@ -246,11 +322,17 @@ function start(game) {
     game,
     texts,
     stage: texts.stages[game.finish_id],
+    names: game.riders.map((rider) => rider.short),
     screen: "home",
     chosen: 0,
     km: 5,
     speed: "normal",
     scenario: null,
+    skip: false,
+    clock: startClock(),
+    film: null,
+    view: null,
+    loop: null,
     root: null,
   }
 
@@ -260,6 +342,7 @@ function start(game) {
       section.hidden = !shown
       section.replaceChildren(...(shown ? SCREENS[play.screen](play) : []))
     }
+    if (play.screen === "final") run(play)
   }
 
   play.show = (screen) => {
@@ -270,12 +353,17 @@ function start(game) {
     heading.scrollIntoView({ block: "start" })
   }
 
-  play.launch = () => {
+  // `skip`: go straight to the arrival, where the final would have led
+  play.launch = (skip = false) => {
     const key = `${game.finish_id} ${game.seed}`
     const before = started.get(key) ?? 0
     started.set(key, before + 1)
     play.scenario = before % game.scenarios.length
-    play.show("result")
+    play.skip = skip
+    play.clock = startClock()
+    const salt = game.seed * 1000 + play.scenario
+    play.film = film(game.scenarios[play.scenario], play.chosen, play.km, salt)
+    play.show(skip ? "result" : "final")
   }
   return play
 }

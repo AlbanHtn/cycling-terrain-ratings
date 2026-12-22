@@ -44,6 +44,21 @@ export function noise(salt, turn) {
 
 export const finalSeconds = (km, speed) => LASTING[km][speed]
 
+// The clock of the final. `u` is the share ridden, `roll` the share of the crossing of the line,
+// `seconds` the time the visitor has watched, which keeps the legs turning at any speed.
+export const startClock = () => ({ u: 0, roll: 0, seconds: 0, paused: false, done: false })
+
+export function advance(clock, dt, km, speed) {
+  if (clock.paused) return clock
+  const step = Math.min(dt, MAX_STEP)
+  const seconds = clock.seconds + step
+  if (clock.u < 1) {
+    return { ...clock, seconds, u: Math.min(1, clock.u + step / finalSeconds(km, speed)) }
+  }
+  const roll = Math.min(1, clock.roll + step / ROLL_SECONDS)
+  return { ...clock, seconds, roll, done: roll === 1 }
+}
+
 export function film(scenario, chosen, km, salt) {
   const own = scenario.order.indexOf(chosen)
   const shown = scenario.order.slice(0, SHOWN).map((_, index) => index)
