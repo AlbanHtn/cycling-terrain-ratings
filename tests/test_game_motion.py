@@ -1,0 +1,139 @@
+"""The movement of the final: where it leads, and that no moment of it contradicts another."""
+
+from itertools import pairwise
+from pathlib import Path
+
+import pytest
+from node import answer
+
+from cycling_ratings.course import load
+from cycling_ratings.game import SHOWCASE, game
+
+DATA = Path(__file__).resolve().parents[1] / "app/data"
+
+
+@pytest.fixture(scope="module", params=SHOWCASE)
+def said(request):
+    return game(*load(DATA), request.param, seed=1)
+
+
+@pytest.fixture(scope="module", params=[1, 5, 10])
+def km(request):
+    return request.param
+
+
+def one(name, *given):
+    return answer("motion.mjs", [[name, *given]])[0]
+
+
+def films(said, km, salt=0):
+    """A film per scenario, the rider chosen changing from one to the next."""
+    size = len(said["riders"])
+    return answer(
+        "motion.mjs",
+        [
+            ["film", scenario, n % size, km, n + salt]
+            for n, scenario in enumerate(said["scenarios"])
+        ],
+    )
+
+
+def starts(riders):
+    return answer("motion.mjs", [["stateAt", film, 0] for film in riders])
+
+
+def test_every_rider_crosses_the_line_at_the_place_and_gap_of_the_scenario(said, km):
+    for scenario, crossings in zip(said["scenarios"], one("ends", said, km), strict=True):
+        order, gaps = scenario["order"], scenario["gaps"]
+        for chosen, crossed in enumerate(crossings):
+            places = sorted({*range(8), order.index(chosen)})
+            assert crossed == [[order[i], i + 1, gaps[i]] for i in places]
+
+
+def test_no_moment_of_the_final_contradicts_itself(said, km):
+    for film in one("along", said, km, 100):
+        before = {}
+        for state in film:
+            assert state[0]["seconds"] == 0
+            for ahead, behind in pairwise(state):
+                assert ahead["offset"] < behind["offset"]
+                assert ahead["rank"] < behind["rank"]
+                assert ahead["seconds"] <= behind["seconds"]
+            for rider in state:
+                assert rider["seconds"] >= before.get(rider["rider"], 0)
+                before[rider["rider"]] = rider["seconds"]
+
+
+def test_the_same_scenario_gives_the_same_final(said, km):
+    riders = films(said, km)
+    again, other = films(said, km), films(said, km, salt=1)
+
+    assert again == riders
+    assert starts(other) != starts(riders)
+
+
+def test_no_rider_jumps(said, km):
+    assert max(one("farthest", said, km, 600, 8)) < 0.4
+
+
+def test_a_rider_loses_at_most_30_seconds_per_kilometre_watched(said, km):
+    for film, start in zip(one("ends", said, km), starts(films(said, km)), strict=True):
+        ends = {rider: seconds for crossed in film for rider, _, seconds in crossed}
+        for rider in start:
+            assert ends[rider["rider"]] - rider["seconds"] <= 30 * km + 1
+
+
+def test_the_last_to_finish_are_the_first_to_drop(said, km):
+    for film in films(said, km):
+        drops = [rider["drop"] for rider in film if not rider["before"]]
+        assert all(later < earlier for earlier, later in pairwise(drops))
+
+
+def test_a_rider_dropped_before_the_start_already_has_their_place(said, km):
+    behind = [rider for start in starts(films(said, km)) for rider in start if rider["before"]]
+
+    assert behind
+    assert all(rider["rank"] == rider["place"] for rider in behind)
+
+
+def test_the_colours_tell_the_riders_apart(said, km):
+    for n, film in enumerate(films(said, km)):
+        colours = [rider["colour"] for rider in film]
+        assert len(set(colours)) == len(colours)
+        assert set(colours) <= {None, *range(8)}
+        for rider in film:
+            assert rider["mine"] == (rider["rider"] == n % len(said["riders"]))
+            assert (rider["colour"] is None) == rider["mine"]
+            if rider["rider"] < 8 and not rider["mine"]:
+                assert rider["colour"] == rider["rider"]
+
+
+def test_the_start_does_not_give_the_winner_away(said, km):
+    # a winner more than 30 s per kilometre ahead starts alone; the others lead as often as chance
+    # has it among the riders still together
+    final = films(said, km)
+    leading = [start[0]["place"] == 1 for start in starts(final)]
+    together = [sum(not r["before"] for r in film if r["place"] <= 8) for film in final]
+    fair = sum(1 / riders for riders in together)
+
+    assert abs(sum(leading) - fair) < 0.06 * len(leading)
+
+
+def test_a_gap_that_may_be_repeated_is_not_told(said, km):
+    for scenario, film in zip(said["scenarios"], films(said, km), strict=True):
+        gaps = scenario["gaps"]
+        for rider in film:
+            gap = gaps[rider["place"] - 1]
+            assert rider["told"] == (gap == 0 or gap < gaps[-1])
+
+
+def test_the_final_lasts_what_was_decided():
+    lasting = {
+        1: {"normal": 25, "fast": 12, "ultra": 6},
+        5: {"normal": 45, "fast": 22, "ultra": 11},
+        10: {"normal": 60, "fast": 30, "ultra": 15},
+    }
+
+    for km, speeds in lasting.items():
+        for speed, seconds in speeds.items():
+            assert one("finalSeconds", km, speed) == seconds

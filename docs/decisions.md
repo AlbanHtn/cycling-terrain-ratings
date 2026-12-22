@@ -2848,12 +2848,15 @@ scenarios existed so far.
 - A rider loses at most 30 seconds per kilometre watched. What is beyond already exists at the
   start. This value is staging and comes from no data. The other option was to start everyone
   together: a rider would then lose five minutes in one kilometre, which nobody who follows cycling
-  would believe. The cost is that the favourite starts behind in 70% of the scenarios at 1 km, 30%
-  at 5 km and 13% at 10 km, hence 5 km by default.
+  would believe. The cost, measured on ten seeds of the stage to the Tourmalet: the favourite starts
+  behind in 70% of the scenarios at 1 km, 33% at 5 km and 16% at 10 km, hence 5 km by default.
 - What a prototype showed, on the three races, 200 scenarios and three distances: the order and the
   gaps are exact on the line in the 304,200 cases, each rider of the field chosen in turn. Over
-  1,800 finals of 601 moments, no rank, gap or position contradicts another and no gap shrinks. The
-  winner to be is in front at the start of 12 to 20% of the finals.
+  1,800 finals of 601 moments, no rank, gap or position contradicts another and no gap shrinks.
+- The start gives the winner away only where the gaps do. Among the riders still together, the
+  winner to be leads as often as chance has it: 11 to 17% of the finals at 5 and 10 km. At 1 km it is
+  36 to 46% on the Tourmalet, because there the winner is more than 30 seconds ahead in 22% of the
+  scenarios and so starts alone.
 - Not to be taken for the real race. The word simulation stays in the picture during the whole
   final, and a line under it says what comes from the model and what is staged. The real finish
   appears nowhere before the result, which sets it apart from the scenario under its own date and on
