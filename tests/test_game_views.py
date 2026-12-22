@@ -10,7 +10,8 @@ from cycling_ratings.course import load
 from cycling_ratings.game import SHOWCASE, game
 
 DATA = Path(__file__).resolve().parents[1] / "app/data"
-VIEWS = ("television", "helicopter")
+VIEWS = ("television", "helicopter", "map")
+TERRAINS = ("mountain", "hilly", "flat")
 # a phone, the same one with the bars of its browser, a screen
 LARGE = ((343, 375), (358, 228), (712, 464))
 SMALL = ((166, 90), (238, 226))
@@ -21,10 +22,10 @@ def said(request):
     return game(*load(DATA), request.param, seed=1)
 
 
-def drawn(view, said, moments, size, small=False):
+def drawn(view, said, moments, size, small=False, km=5):
     """The pictures of several moments: (scenario, rider chosen, share ridden, share crossed)."""
     calls = [
-        ["drawn", view, said, n, chosen, 5, u, roll, size, small] for n, chosen, u, roll in moments
+        ["drawn", view, said, n, chosen, km, u, roll, size, small] for n, chosen, u, roll in moments
     ]
     return answer("motion.mjs", calls)
 
@@ -72,6 +73,12 @@ def test_every_view_can_be_drawn_at_every_moment(said, view, km):
     assert pictures == 4 * 10 * 4 * 9
 
 
+def overlap(one, other):
+    # letters are 12 pixels high at least, with a margin around what they say
+    beside = one["right"] < other["left"] or other["right"] < one["left"]
+    return not beside and abs(one["y"] - other["y"]) < 18
+
+
 @pytest.mark.parametrize("size", LARGE)
 def test_no_name_of_the_helicopter_is_under_what_is_written_over_it(said, size):
     moments = finishers(said, (0, 5, 12, 20), u=(0.2, 0.7, 1))
@@ -81,10 +88,7 @@ def test_no_name_of_the_helicopter_is_under_what_is_written_over_it(said, size):
         start = picture["texts"].index("1")
         names, over = written[:start], written[start:]
         assert names
-        # letters are 12 pixels high at least, with a margin around what they say
-        for name, other in product(names, over):
-            apart = abs(name["y"] - other["y"]) >= 18
-            assert apart or name["right"] < other["left"] or other["right"] < name["left"]
+        assert not any(overlap(name, other) for name, other in product(names, over))
 
 
 def test_the_helicopter_sees_farther_than_television(said):
@@ -96,3 +100,67 @@ def test_the_helicopter_sees_farther_than_television(said):
 
     assert any(tv and not above for tv, above in zip(television, helicopter, strict=True))
     assert not any(above and not tv for tv, above in zip(television, helicopter, strict=True))
+
+
+def shares(*calls):
+    return answer("map.mjs", [["shareOnMap", *given] for given in calls])
+
+
+def test_a_gap_on_the_map_is_a_distance_at_the_pace_of_the_terrain():
+    head, behind = shares((0, 0.5, 5, "flat"), (60, 0.5, 5, "flat"))
+
+    # 60 s at 14 m/s is 840 m, of the 5 km that fill 84% of the road drawn
+    assert head - behind == pytest.approx(0.84 * 840 / 5000)
+
+
+def test_the_first_reaches_the_end_of_the_road_with_the_line():
+    calls = [(0, 1, km, terrain) for km, terrain in product((1, 5, 10), TERRAINS)]
+
+    assert shares(*calls) == pytest.approx([1] * 9)
+
+
+def test_a_rider_too_far_behind_waits_at_the_foot_of_the_road():
+    calls = [(3000, u, km, t) for u, km, t in product((0, 0.5, 1), (1, 5), TERRAINS)]
+
+    assert set(shares(*calls)) == {0}
+
+
+@pytest.mark.parametrize("size", (*LARGE, *SMALL))
+def test_everyone_is_on_the_map(said, size):
+    width, height = size
+    moments = finishers(said, (0, 60, -1))
+
+    for picture in drawn("map", said, moments, size, small=size in SMALL):
+        assert picture["behind"] is False
+        assert len(picture["circles"]) == len(said["riders"])
+        assert all(0 < x < width and 0 < y < height for x, y in picture["circles"])
+
+
+@pytest.mark.parametrize(
+    ("km", "marks"),
+    [
+        (1, ["800 m", "600 m", "400 m", "200 m"]),
+        (5, ["4 km", "3 km", "2 km", "1 km"]),
+        (10, ["8 km", "6 km", "4 km", "2 km"]),
+    ],
+)
+def test_the_map_has_a_mark_every_fifth_of_the_final(said, km, marks):
+    (picture,) = drawn("map", said, [(0, 0, 0.5, 0)], LARGE[0], km=km)
+
+    assert picture["texts"][:4] == marks
+
+
+@pytest.mark.parametrize("size", LARGE)
+def test_the_name_on_the_map_is_not_hidden_and_seldom_hides_a_mark(said, size):
+    moments = finishers(said, (0, 7, 40), u=(0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1))
+    hiding = 0
+
+    for (_, chosen, *_), picture in zip(moments, drawn("map", said, moments, size), strict=True):
+        name, *over = picture["written"][4:]
+        assert name["text"] == said["riders"][chosen]["short"]
+        x, y = picture["circles"][-1]
+        assert not (name["left"] < x < name["right"] and abs(name["y"] - y) < 12)
+        assert not any(overlap(name, other) for other in over)
+        hiding += any(overlap(name, mark) for mark in picture["written"][:4])
+    # a short view may leave no place clear of the marks, with letters wider here than they are
+    assert hiding <= (len(moments) * 0.02 if size == LARGE[1] else 0)

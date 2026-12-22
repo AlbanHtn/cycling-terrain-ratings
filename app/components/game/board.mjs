@@ -150,6 +150,9 @@ export function nameBox(context, name, size, x, top, width, height) {
 const meet = (a, b) =>
   a.left < b.right + 2 && b.left < a.right + 2 && a.top < b.bottom + 2 && b.top < a.bottom + 2
 
-// the first of the boxes that meets none of those taken, or the last one
-export const freeBox = (boxes, taken) =>
-  boxes.find((box) => !taken.some((other) => meet(box, other))) ?? boxes.at(-1)
+// the first of the boxes that meets none of those taken, or else none of those that matter most,
+// or else the last one
+export function freeBox(boxes, taken, most = taken) {
+  const free = (others) => boxes.find((box) => !others.some((other) => meet(box, other)))
+  return free(taken) ?? free(most) ?? boxes.at(-1)
+}

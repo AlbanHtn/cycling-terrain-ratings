@@ -16,6 +16,7 @@ MODULES = (
     "scenery.mjs",
     "television.mjs",
     "helicopter.mjs",
+    "map.mjs",
     "game.mjs",
 )
 

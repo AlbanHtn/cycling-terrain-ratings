@@ -91,6 +91,7 @@ export const TEXTS = {
         const digits = { minimumFractionDigits: 1, maximumFractionDigits: 1 }
         return `Il reste ${new Intl.NumberFormat("fr-FR", digits).format(km)} km`
       },
+      mark: (km) => (km < 0.999 ? `${Math.round(km * 1000)} m` : `${Math.round(km)} km`),
       // the first rider is always in the picture, so the rank is never 1
       offscreen: (short, rank, gap) => `◀ ${short} ${rank}e${gap ? `, ${gap}` : ""}`,
     },

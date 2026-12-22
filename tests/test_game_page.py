@@ -204,6 +204,8 @@ def test_the_credits_are_in_the_game():
         ("tv.remaining", [4.24], "Il reste 4,2 km"),
         ("tv.remaining", [0.804], "Il reste 810 m"),
         ("tv.remaining", [0], "Arrivée"),
+        ("tv.mark", [2.0000000000000004], "2 km"),
+        ("tv.mark", [0.6000000000000001], "600 m"),
         ("tv.offscreen", ["Pinot", 23, "+1:20"], "◀ Pinot 23e, +1:20"),
         ("tv.offscreen", ["Pinot", 23, ""], "◀ Pinot 23e"),
     ],

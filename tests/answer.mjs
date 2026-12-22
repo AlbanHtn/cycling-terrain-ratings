@@ -92,10 +92,11 @@ function elapsed(km, speed, step) {
   return time
 }
 
-// a context that records what is written and where, the colours asked for and how often it is drawn
-// on; every letter is 7 pixels wide
+// a context that records what is written and where, the centre of each circle, the colours asked
+// for and how often it is drawn on; every letter is 7 pixels wide
 function recorder() {
   const written = []
+  const circles = []
   const colours = new Set()
   let align = "left"
   const measured = (text) => 7 * String(text).length
@@ -108,6 +109,10 @@ function recorder() {
     },
   }
   const seen = { calls: 0 }
+  target.arc = (x, y) => {
+    seen.calls++
+    circles.push([x, y])
+  }
   const context = new Proxy(target, {
     get: (found, name) => (name in found ? found[name] : () => seen.calls++),
     set: (_, name, value) => {
@@ -116,7 +121,7 @@ function recorder() {
       return true
     },
   })
-  return { context, written, colours, seen }
+  return { context, written, circles, colours, seen }
 }
 
 const DRAWN = { television: "drawTelevision", helicopter: "drawHelicopter", map: "drawMap" }
@@ -142,7 +147,7 @@ async function drawn(view, game, n, chosen, km, u, roll, size = [343, 300], smal
     texts: TEXTS.fr,
     small,
   }
-  const { context, written, colours, seen } = recorder()
+  const { context, written, circles, colours, seen } = recorder()
   const random = Math.random
   Math.random = () => {
     throw new Error("the drawing asked for chance")
@@ -157,6 +162,7 @@ async function drawn(view, game, n, chosen, km, u, roll, size = [343, 300], smal
   return {
     texts: written.map(({ text }) => text),
     written,
+    circles,
     colours: [...colours],
     calls: seen.calls,
     behind,
