@@ -4,6 +4,10 @@
 const REPOSITORY = "https://github.com/AlbanHtn/cycling-terrain-ratings"
 const LICENCE = `${REPOSITORY}/blob/main/app/data/LICENSE.md`
 
+function clock(seconds) {
+  return `+${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`
+}
+
 export const TEXTS = {
   fr: {
     // place names, dates and stage labels are written by hand: the tables hold no place name
@@ -38,6 +42,29 @@ export const TEXTS = {
     kilometres: (km) => `${km} km`,
     speed: "Vitesse",
     speeds: { normal: "Normale", fast: "Rapide", ultra: "Ultra" },
+    launch: "Lancer le final",
+
+    outcome: (short, place) =>
+      place === 1 ? `${short} gagne\u00a0!` : `${short} finit ${place}e`,
+    surprise: (short) =>
+      `Surprise\u00a0: le modèle donnait à ${short} moins de 1 chance sur 100.`,
+    wouldWin: (short, count) =>
+      `Si on courait 100 fois, ${short} gagnerait ` +
+      (count === 0 ? "moins d'une fois" : `environ ${count}\u00a0fois`),
+    share: (kind, count) => `${kind}\u00a0: ${count === 0 ? "moins de 1" : count}`,
+    shares: ["Victoire", "2e ou 3e", "4e à 10e", "Au-delà"],
+    scenario: "Ton scénario",
+    real: ({ day }) => `La vraie course, ${day}`,
+    columns: ["Place", "Coureur", "Écart"],
+    gap: ({ place, seconds }) => {
+      if (place === null) return "non classé"
+      if (place === 1 || seconds === null) return ""
+      return seconds === 0 ? "même temps" : clock(seconds)
+    },
+    replay: (seed, scenario) => `Partie ${seed}, scénario ${scenario}`,
+    again: "Relancer un autre scénario",
+    change: "Changer de coureur",
+    home: "Accueil",
 
     independent: "Projet indépendant, sans lien avec les organisateurs.",
     credits: [

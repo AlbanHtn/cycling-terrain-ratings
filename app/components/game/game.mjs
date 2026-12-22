@@ -2,7 +2,7 @@
 // server gives the race once and is never called back.
 
 import { COLOURS } from "./motion.mjs"
-import { chances } from "./story.mjs"
+import { chances, comparison, dots, outcome } from "./story.mjs"
 import { TEXTS } from "./texts.mjs"
 
 const FAVOURITES = 8
@@ -11,6 +11,8 @@ const SPEEDS = ["normal", "fast", "ultra"]
 const SVG = "http://www.w3.org/2000/svg"
 
 const games = new WeakMap()
+// scenarios already started, by game: coming back from another page does not replay one
+const started = new Map()
 
 function element(tag, attributes = {}, ...children) {
   const node = tag === "svg" || tag === "path"
@@ -26,6 +28,9 @@ function element(tag, attributes = {}, ...children) {
 }
 
 const title = (text) => element("h1", { tabindex: -1 }, text)
+
+const button = (text, onclick, kind = "plain") =>
+  element("button", { type: "button", class: kind, onclick }, text)
 
 // a mountain drawn for the card, not the profile of the stage
 function landscape() {
@@ -154,10 +159,86 @@ function choice(play) {
         play.speed = speed
       }),
     ),
+    button(texts.launch, play.launch, "primary"),
   ]
 }
 
-const SCREENS = { home, choice }
+function hundred(texts, counts) {
+  const marks = counts.flatMap((count, kind) =>
+    Array.from({ length: count }, () => element("i", { class: `dot kind${kind}` })),
+  )
+  const legend = counts.map((count, kind) =>
+    element(
+      "li",
+      {},
+      element("i", { class: `dot kind${kind}` }),
+      texts.share(texts.shares[kind], count),
+    ),
+  )
+  return [
+    element("div", { class: "dots", "aria-hidden": "true" }, ...marks),
+    element("ul", { class: "legend" }, ...legend),
+  ]
+}
+
+function finish(texts, kind, heading, rows) {
+  const cells = (row) => [row.place ?? "", row.short, texts.gap(row)]
+  return element(
+    "div",
+    { class: `finish ${kind}` },
+    element("h2", {}, heading),
+    element(
+      "table",
+      {},
+      element(
+        "thead",
+        {},
+        element("tr", {}, ...texts.columns.map((text) => element("th", { scope: "col" }, text))),
+      ),
+      element(
+        "tbody",
+        {},
+        ...rows.map((row) =>
+          element(
+            "tr",
+            { class: row.mine ? "mine" : null },
+            ...cells(row).map((text) => element("td", {}, String(text))),
+          ),
+        ),
+      ),
+    ),
+  )
+}
+
+function result({ game, texts, stage, chosen, scenario, launch, show }) {
+  const drawn = game.scenarios[scenario]
+  const rider = game.riders[chosen]
+  const { place, winner, surprise } = outcome(game, drawn, chosen)
+  const compared = comparison(game, drawn, chosen)
+  return [
+    title(texts.outcome(rider.short, place)),
+    ...(surprise ? [element("p", { class: "surprise" }, texts.surprise(winner))] : []),
+    element("p", { class: "lead" }, texts.wouldWin(rider.short, chances(rider.p_win))),
+    ...hundred(texts, dots(rider, game.draws)),
+    element(
+      "div",
+      { class: "finishes" },
+      finish(texts, "simulated", texts.scenario, compared.scenario),
+      finish(texts, "real", texts.real(stage), compared.real),
+    ),
+    element("p", { class: "replay" }, texts.replay(game.seed, scenario + 1)),
+    element(
+      "div",
+      { class: "actions" },
+      button(texts.again, launch, "primary"),
+      button(texts.change, () => show("choice")),
+      button(texts.home, () => show("home")),
+    ),
+    footer(texts),
+  ]
+}
+
+const SCREENS = { home, choice, result }
 
 function start(game) {
   const texts = TEXTS.fr
@@ -169,6 +250,7 @@ function start(game) {
     chosen: 0,
     km: 5,
     speed: "normal",
+    scenario: null,
     root: null,
   }
 
@@ -186,6 +268,14 @@ function start(game) {
     const heading = play.root.querySelector("h1")
     heading.focus({ preventScroll: true })
     heading.scrollIntoView({ block: "start" })
+  }
+
+  play.launch = () => {
+    const key = `${game.finish_id} ${game.seed}`
+    const before = started.get(key) ?? 0
+    started.set(key, before + 1)
+    play.scenario = before % game.scenarios.length
+    play.show("result")
   }
   return play
 }

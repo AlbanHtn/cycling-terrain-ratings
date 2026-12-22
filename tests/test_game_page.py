@@ -111,6 +111,17 @@ def test_the_credits_are_in_the_game():
         ("chance", [0], "moins de 1 chance sur 100"),
         ("chance", [1], "1 chance sur 100"),
         ("chance", [7], "7 chances sur 100"),
+        ("outcome", ["Pinot", 1], "Pinot gagne !"),
+        ("outcome", ["Pinot", 12], "Pinot finit 12e"),
+        ("wouldWin", ["Pinot", 7], "Si on courait 100 fois, Pinot gagnerait environ 7 fois"),
+        ("wouldWin", ["Bak", 0], "Si on courait 100 fois, Bak gagnerait moins d'une fois"),
+        ("surprise", ["Bak"], "Surprise : le modèle donnait à Bak moins de 1 chance sur 100."),
+        ("gap", [{"place": 1, "seconds": 0}], ""),
+        ("gap", [{"place": 2, "seconds": 0}], "même temps"),
+        ("gap", [{"place": 9, "seconds": 65}], "+1:05"),
+        ("gap", [{"place": 40, "seconds": None}], ""),
+        ("gap", [{"place": None, "seconds": None}], "non classé"),
+        ("replay", [482913, 3], "Partie 482913, scénario 3"),
     ],
 )
 def test_the_texts_say_a_figure_as_it_is(name, given, expected):

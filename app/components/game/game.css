@@ -249,6 +249,123 @@ input[type="radio"] {
   color: var(--st-background-color);
 }
 
+/* result */
+.surprise {
+  max-width: 42rem;
+  padding: 0.6rem 0.9rem;
+  border-left: 4px solid var(--st-primary-color);
+  background: var(--st-secondary-background-color);
+}
+
+.dots {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 3px;
+  max-width: 28rem;
+  margin-bottom: 0.75rem;
+}
+
+.dot {
+  display: inline-block;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+}
+
+.kind0 { border-color: var(--st-text-color); background: var(--mine); }
+.kind1 { background: var(--podium); }
+.kind2 { background: var(--top10); }
+.kind3 { border-color: var(--quiet); opacity: 0.55; }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.1rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.legend .dot {
+  width: 0.8rem;
+}
+
+.finishes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.finish {
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--st-border-color);
+  border-radius: 12px;
+}
+
+.simulated {
+  border-style: dashed;
+  border-color: var(--quiet);
+}
+
+.real {
+  background: var(--st-secondary-background-color);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  color: var(--quiet);
+  font-size: 0.75rem;
+  font-weight: 400;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 0.3rem 0.25rem;
+}
+
+td {
+  border-top: 1px solid var(--st-border-color);
+}
+
+th:last-child,
+td:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.mine td {
+  background: var(--mine);
+  color: var(--on-mine);
+  font-weight: 600;
+}
+
+.replay {
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
 footer {
   padding-top: 0.75rem;
   border-top: 1px solid var(--st-border-color);
@@ -262,6 +379,15 @@ footer p {
 
 a {
   color: var(--st-link-color);
+}
+
+/* two finishes side by side stay readable on a phone */
+@media (max-width: 40rem) {
+  .finish { padding: 0.5rem; }
+  .finish h2 { min-height: 2.5em; font-size: 0.9rem; }
+  .finish table { font-size: 0.8rem; }
+  .finish thead { display: none; }
+  th, td { padding: 0.35rem 0.15rem; }
 }
 
 @media (min-width: 48rem) {
