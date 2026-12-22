@@ -97,11 +97,17 @@ label:has(input:focus-visible) {
 }
 
 /* home */
-.card {
-  display: block;
-  width: 100%;
-  max-width: 28rem;
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
   margin-bottom: 2rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
   padding: 0 0 0.9rem;
   overflow: hidden;
   border: 1px solid var(--st-border-color);
@@ -123,7 +129,6 @@ label:has(input:focus-visible) {
 
 .card strong,
 .card span {
-  display: block;
   padding: 0 1rem;
 }
 
@@ -135,6 +140,10 @@ label:has(input:focus-visible) {
 .far { fill: #7494a6; }
 .near { fill: #4c7a5d; }
 .road { fill: none; stroke: #e8ebe8; stroke-width: 7; stroke-linecap: round; }
+.hilly .far { fill: #86ab7c; }
+.hilly .near { fill: #5d8a4c; }
+.flat .far { fill: #cfc79a; }
+.flat .near { fill: #93b06a; }
 
 /* choice */
 fieldset {
@@ -431,8 +440,20 @@ a {
   color: var(--st-link-color);
 }
 
-/* two finishes side by side stay readable on a phone */
 @media (max-width: 40rem) {
+  /* the landscape beside its text, so that the three races fit one screen */
+  .cards { grid-template-columns: 1fr; gap: 0.6rem; }
+  .card {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    min-height: 6rem;
+    padding: 0;
+  }
+  .card svg { grid-row: 1 / 3; height: 100%; margin: 0; }
+  .card strong { align-self: end; padding: 0 0.75rem; }
+  .card span { align-self: start; padding: 0 0.75rem; font-size: 0.9rem; }
+
+  /* two finishes side by side stay readable */
   .finish { padding: 0.5rem; }
   .finish h2 { min-height: 2.5em; font-size: 0.9rem; }
   .finish table { font-size: 0.8rem; }

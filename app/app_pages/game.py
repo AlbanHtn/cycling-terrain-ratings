@@ -7,9 +7,8 @@ import streamlit as st
 from game_component import last_kilometre
 from shared import tables
 
-from cycling_ratings.game import game
+from cycling_ratings.game import SHOWCASE, game
 
-TOURMALET = "2019-tour-de-france-13"
 LARGEST_SEED = 999_999
 
 # `?seed=` replays a game; without it each visit draws its own
@@ -22,4 +21,4 @@ else:
     seed = st.session_state["game_seed"]
 
 finishes, riders, _ = tables()
-last_kilometre(game(finishes, riders, TOURMALET, seed))
+last_kilometre({"games": [game(finishes, riders, finish_id, seed) for finish_id in SHOWCASE]})

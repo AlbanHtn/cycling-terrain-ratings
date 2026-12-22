@@ -1,5 +1,5 @@
 // The screens of the game and what leads from one to the next. Everything happens here: the
-// server gives the race once and is never called back.
+// server gives the races once and is never called back.
 
 import { drawBoard } from "./board.mjs"
 import { COLOURS, advance, film, packAt, startClock, stateAt } from "./motion.mjs"
@@ -12,8 +12,9 @@ const DISTANCES = [1, 5, 10]
 const SPEEDS = ["normal", "fast", "ultra"]
 const SVG = "http://www.w3.org/2000/svg"
 
-const games = new WeakMap()
-// scenarios already started, by game: coming back from another page does not replay one
+// what is being played, by place in the page
+const plays = new WeakMap()
+// scenarios already started, by race and seed: coming back from another page does not replay one
 const started = new Map()
 
 function element(tag, attributes = {}, ...children) {
@@ -34,16 +35,36 @@ const title = (text) => element("h1", { tabindex: -1 }, text)
 const button = (text, onclick, kind = "plain") =>
   element("button", { type: "button", class: kind, onclick }, text)
 
-// a mountain drawn for the card, not the profile of the stage
-function landscape() {
-  const path = (d, className) => element("path", { d, class: className })
+// landscapes drawn for the cards, not the profiles of the stages
+const LANDSCAPES = {
+  mountain: {
+    far: "M0 150V104L52 70 96 92 168 30 214 74 262 48 330 96 400 66V150z",
+    near: "M0 150V126L70 104 150 120 236 88 318 122 400 102V150z",
+    road: "M28 150C120 138 250 146 262 130S150 116 172 104 262 98 240 89",
+  },
+  hilly: {
+    far: "M0 150V96C60 60 120 62 180 88S300 50 400 84V150z",
+    near: "M0 150V118C80 92 150 96 220 116S340 96 400 108V150z",
+    road: "M20 150C110 142 170 118 230 126S310 118 330 104",
+  },
+  flat: {
+    far: "M0 150V88C80 82 160 90 240 85S360 84 400 88V150z",
+    near: "M0 150V104C120 98 260 106 400 100V150z",
+    road: "M60 150C130 130 190 120 300 101",
+  },
+}
+
+function landscape(terrain) {
+  const layers = { sky: "M0 0H400V150H0z", ...LANDSCAPES[terrain] }
   return element(
     "svg",
-    { viewBox: "0 0 400 150", preserveAspectRatio: "xMidYMax slice", "aria-hidden": "true" },
-    path("M0 0H400V150H0z", "sky"),
-    path("M0 150V104L52 70 96 92 168 30 214 74 262 48 330 96 400 66V150z", "far"),
-    path("M0 150V126L70 104 150 120 236 88 318 122 400 102V150z", "near"),
-    path("M28 150C120 138 250 146 262 130S150 116 172 104 262 98 240 89", "road"),
+    {
+      viewBox: "0 0 400 150",
+      preserveAspectRatio: "xMidYMax slice",
+      "aria-hidden": "true",
+      class: terrain,
+    },
+    ...Object.entries(layers).map(([layer, d]) => element("path", { d, class: layer })),
   )
 }
 
@@ -78,18 +99,21 @@ function footer(texts) {
   )
 }
 
-function home({ game, texts, stage, show }) {
-  const card = element(
-    "button",
-    { type: "button", class: "card", onclick: () => show("choice") },
-    landscape(),
-    element("strong", {}, stage.name),
-    element("span", {}, texts.card(stage, texts.number(game.riders.length))),
-  )
+function home({ games, texts, pick }) {
+  const cards = games.map((game) => {
+    const stage = texts.stages[game.finish_id]
+    return element(
+      "button",
+      { type: "button", class: "card", onclick: () => pick(game) },
+      landscape(game.terrain),
+      element("strong", {}, stage.name),
+      element("span", {}, texts.card(stage, texts.number(game.riders.length))),
+    )
+  })
   return [
     title(texts.title),
-    element("p", { class: "lead" }, texts.promise(texts.number(game.draws))),
-    card,
+    element("p", { class: "lead" }, texts.promise(texts.number(games[0].draws))),
+    element("div", { class: "cards" }, ...cards),
     footer(texts),
   ]
 }
@@ -308,7 +332,7 @@ function result(play) {
       finish(texts, "real", texts.real(stage), compared.real),
     ),
     element("p", { class: "note" }, texts.provenance(stage)),
-    element("p", { class: "replay" }, texts.replay(game.seed, scenario + 1)),
+    element("p", { class: "replay" }, texts.replay(stage.name, game.seed, scenario + 1)),
     element(
       "div",
       { class: "actions" },
@@ -322,15 +346,17 @@ function result(play) {
 
 const SCREENS = { home, choice, final, result }
 
-function start(game) {
+function start({ games }) {
   const texts = TEXTS.fr
   const play = {
-    game,
+    games,
     texts,
-    stage: texts.stages[game.finish_id],
-    names: game.riders.map((rider) => rider.short),
-    screen: "home",
+    // the race picked, its texts, the names of its riders and the rider chosen among them
+    game: null,
+    stage: null,
+    names: [],
     chosen: 0,
+    screen: "home",
     km: 5,
     speed: "normal",
     scenario: null,
@@ -359,8 +385,18 @@ function start(game) {
     heading.scrollIntoView({ block: "start" })
   }
 
+  play.pick = (game) => {
+    // a rider is a place in the list of one race: another race starts from its first favourite
+    if (game !== play.game) play.chosen = 0
+    play.game = game
+    play.stage = texts.stages[game.finish_id]
+    play.names = game.riders.map((rider) => rider.short)
+    play.show("choice")
+  }
+
   // `skip`: go straight to the arrival, where the final would have led
   play.launch = (skip = false) => {
+    const { game } = play
     const key = `${game.finish_id} ${game.seed}`
     const before = started.get(key) ?? 0
     started.set(key, before + 1)
@@ -377,8 +413,8 @@ function start(game) {
 export default function ({ data, parentElement }) {
   const root = parentElement.querySelector(".game")
   // the page may run again with another seed: the game being played keeps the data it began with
-  const play = games.get(parentElement) ?? start(data)
-  games.set(parentElement, play)
+  const play = plays.get(parentElement) ?? start(data)
+  plays.set(parentElement, play)
   if (play.root === root) return
   play.root = root
   play.draw()

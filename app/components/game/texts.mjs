@@ -21,6 +21,22 @@ export const TEXTS = {
         // where the gaps on the line of a scenario come from
         lent: "d'une autre étape de montagne d'un grand tour",
       },
+      "2019-tour-de-france-10": {
+        name: "Toulouse",
+        question: "Qui gagne à Toulouse\u00a0?",
+        race: "Tour de France 2019, étape 11",
+        terrain: "Plat",
+        day: "17 juillet 2019",
+        lent: "d'une autre étape de plat d'un grand tour",
+      },
+      "2019-tour-de-france-07": {
+        name: "Saint-Étienne",
+        question: "Qui gagne à Saint-Étienne\u00a0?",
+        race: "Tour de France 2019, étape 8",
+        terrain: "Vallonné",
+        day: "13 juillet 2019",
+        lent: "d'une autre étape vallonnée d'un grand tour",
+      },
     },
     number: (value) => new Intl.NumberFormat("fr-FR").format(value),
 
@@ -92,10 +108,10 @@ export const TEXTS = {
     provenance: ({ lent }) =>
       "Ton scénario est une simulation\u00a0: l'ordre d'arrivée vient du modèle, " +
       `les écarts ${lent}.`,
-    replay: (seed, scenario) => `Partie ${seed}, scénario ${scenario}`,
+    replay: (name, seed, scenario) => `${name}, partie ${seed}, scénario ${scenario}`,
     again: "Relancer un autre scénario",
     change: "Changer de coureur",
-    home: "Accueil",
+    home: "Changer de course",
 
     independent: "Projet indépendant, sans lien avec les organisateurs.",
     credits: [

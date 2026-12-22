@@ -11,11 +11,10 @@ from node import GAME, answer
 from streamlit.testing.v1 import AppTest
 
 from cycling_ratings.course import load
-from cycling_ratings.game import game
+from cycling_ratings.game import SHOWCASE, game
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "app/data"
-TOURMALET = "2019-tour-de-france-13"
 
 
 def opened(seed=None):
@@ -35,20 +34,26 @@ def french(name, *given):
     return said.replace("\u00a0", " ") if isinstance(said, str) else said
 
 
-def test_the_app_opens_on_the_game_of_the_tourmalet():
+def seeds(app):
+    return {game["seed"] for game in sent(app)["games"]}
+
+
+def test_the_app_opens_on_the_three_races_of_the_showcase():
     app = opened(seed="482913")
+    games = [game(*load(DATA), finish_id, seed=482913) for finish_id in SHOWCASE]
 
     assert not app.exception
-    assert sent(app) == game(*load(DATA), TOURMALET, seed=482913)
+    assert sent(app) == {"games": games}
     assert not app.title
 
 
 def test_a_visit_keeps_its_seed_and_another_visit_has_its_own():
     app = opened()
-    first = sent(app)["seed"]
+    first = seeds(app)
 
-    assert sent(app.run())["seed"] == first
-    assert len({first, *(sent(opened())["seed"] for _ in range(4))}) > 1
+    assert len(first) == 1
+    assert seeds(app.run()) == first
+    assert len(first.union(*(seeds(opened()) for _ in range(4)))) > 1
 
 
 @pytest.mark.parametrize("asked", ["", "0", "-3", "1000000", "abc", "²", "9" * 5000])
@@ -56,7 +61,7 @@ def test_a_seed_that_cannot_be_read_is_replaced(asked):
     app = opened(seed=asked)
 
     assert not app.exception
-    assert 1 <= sent(app)["seed"] <= 999_999
+    assert all(1 <= seed <= 999_999 for seed in seeds(app))
 
 
 @pytest.mark.parametrize("page", ["course", "stage_race", "reliability"])
@@ -81,15 +86,59 @@ def test_the_script_sent_to_the_browser_is_one_module(tmp_path, monkeypatch):
     assert {path.name for path in GAME.glob("*.mjs")} == set(MODULES)
 
 
-def test_the_texts_name_the_stage_of_the_tables():
-    finish = load(DATA)[0].row(by_predicate=pl.col("finish_id") == TOURMALET, named=True)
-    stage = french("stages")[TOURMALET]
+TERRAINS = {"mountain": "Montagne", "hilly": "Vallonné", "flat": "Plat"}
+
+
+@pytest.mark.parametrize(
+    ("finish_id", "name", "question", "said_day", "terrain", "lent"),
+    [
+        (
+            "2019-tour-de-france-13",
+            "Le Tourmalet",
+            "Qui gagne au Tourmalet ?",
+            "20 juillet 2019",
+            "Montagne",
+            "d'une autre étape de montagne d'un grand tour",
+        ),
+        (
+            "2019-tour-de-france-10",
+            "Toulouse",
+            "Qui gagne à Toulouse ?",
+            "17 juillet 2019",
+            "Plat",
+            "d'une autre étape de plat d'un grand tour",
+        ),
+        (
+            "2019-tour-de-france-07",
+            "Saint-Étienne",
+            "Qui gagne à Saint-Étienne ?",
+            "13 juillet 2019",
+            "Vallonné",
+            "d'une autre étape vallonnée d'un grand tour",
+        ),
+    ],
+)
+def test_the_texts_name_the_stages_of_the_tables(
+    finish_id, name, question, said_day, terrain, lent
+):
+    finish = load(DATA)[0].row(by_predicate=pl.col("finish_id") == finish_id, named=True)
+    stage = french("stages")[finish_id]
     day, month, year = stage["day"].split()
 
+    assert stage["name"] == name
+    assert stage["question"].replace("\u00a0", " ") == question
     assert stage["race"] == f"{finish['race']} {finish['season']}, étape {finish['stage']}"
-    assert (stage["terrain"], finish["terrain"]) == ("Montagne", "mountain")
+    assert stage["terrain"] == TERRAINS[finish["terrain"]] == terrain
+    assert stage["day"] == said_day
     assert month == "juillet"
     assert finish["start_date"] <= date(int(year), 7, int(day)) <= finish["end_date"]
+    # where the gaps come from is said under the final and in the result
+    assert f"les écarts sur la ligne {lent}" in french("note", stage)
+    assert f"les écarts {lent}" in french("provenance", stage)
+
+
+def test_every_race_offered_has_its_texts():
+    assert set(french("stages")) == set(SHOWCASE)
 
 
 def test_the_credits_are_in_the_game():
@@ -134,7 +183,7 @@ def test_the_credits_are_in_the_game():
         ("gap", [{"place": 9, "seconds": 65}], "+1:05"),
         ("gap", [{"place": 40, "seconds": None}], ""),
         ("gap", [{"place": None, "seconds": None}], "non classé"),
-        ("replay", [482913, 3], "Partie 482913, scénario 3"),
+        ("replay", ["Toulouse", 482913, 3], "Toulouse, partie 482913, scénario 3"),
         ("watching", ["Pinot", 1], "Pinot, le dernier kilomètre"),
         ("watching", ["Pinot", 5], "Pinot, les 5 derniers kilomètres"),
         ("tv.remaining", [4.24], "Il reste 4,2 km"),
@@ -148,24 +197,21 @@ def test_the_texts_say_a_figure_as_it_is(name, given, expected):
     assert french(name, *given) == expected
 
 
-def test_the_sentence_under_the_final_says_where_the_gaps_on_the_line_come_from():
-    stage = french("stages")[TOURMALET]
+def test_the_sentence_under_the_final_says_what_is_simulated_and_what_is_staged():
+    for stage in french("stages").values():
+        said = french("note", stage)
 
-    said = french("note", stage)
-
-    assert said.startswith("Simulation, pas la vraie course.")
-    assert "les écarts sur la ligne d'une autre étape de montagne d'un grand tour" in said
-    assert "mis en scène" in said
+        assert said.startswith("Simulation, pas la vraie course.")
+        assert "mis en scène" in said
 
 
-def test_the_result_says_it_is_simulated_and_where_its_gaps_come_from():
-    said = french("provenance", french("stages")[TOURMALET])
+def test_the_result_says_it_is_simulated():
+    said = french("provenance", french("stages")["2019-tour-de-france-07"])
     screens = (GAME / "game.mjs").read_text(encoding="utf-8")
     result = screens[screens.index("function result(") : screens.index("const SCREENS")]
 
     assert said.startswith("Ton scénario est une simulation")
     assert "l'ordre d'arrivée vient du modèle" in said
-    assert "les écarts d'une autre étape de montagne d'un grand tour" in said
     assert "texts.provenance(stage)" in result
 
 
