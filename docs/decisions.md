@@ -3105,3 +3105,72 @@ same way, on this branch and on `main`.
 - On Linux, where the app is hosted, the source of Polars 2.2.0 picks another allocator, jemalloc, so
   this defect should not occur there. This was read, not tried.
 - No test covers it. The thread can go once Polars carries mimalloc 3.4.1 or later.
+
+## 2026-12-22: Two languages, a font, small screens and screen readers
+
+The game works on three races and three views, in French, on a screen that is tall enough, for
+someone who sees the picture. This entry says how it is finished. It is written before the code, from
+a prototype that is thrown away. "Before" is the game at `4226f8c`.
+
+- French stays the language by default. A button at the top of each screen switches to English and
+  back, and `?lang=en` in the address opens the game in English. The button is hidden during the
+  final, where a phone has no height to spare. Switching keeps the game being played.
+  - Rejected: following the language of the browser. The game was designed to open in French, and a
+    link that asks for English is enough to send it to someone who does not read French.
+- Barlow Condensed is used for the titles, the names and what is written in the picture. The rest
+  keeps the font of the app, and the other pages do not change. It is free (SIL Open Font License
+  1.1) and narrow, so a name takes less room at the same size. Two files of 22 kB, the weights 600
+  and 700, are kept in the repository with the licence and sent with the component: a visitor's
+  browser asks no other site for them. If the font does not load, the game shows the system one.
+  - Rejected: the font of the app everywhere. It needs no file, but it is wider and says nothing of
+    a race on television.
+- The sentence under the final gets shorter: "A simulation, not the real race. The finishing order
+  comes from the model, the gaps on the line from a mountain stage of an earlier grand tour.
+  Everything else is staged."
+  - It no longer lists what is staged, nor says that a gap on the map is a distance at an assumed
+    speed and that riders too far behind wait at the foot of the road. This partly undoes what a
+    review had asked for in the entry on the three views. Both points move to the page that explains
+    the model, which is one link away from the home screen and from the result.
+  - Rejected: keeping the long sentence. It takes six lines on a phone, and at 320 by 568 it ends
+    40 pixels below the screen.
+- When the large view is less than 220 pixels high, the ranking keeps the first three riders and the
+  one chosen, and the map loses its marks of the distance left, which stays written in the corner.
+  - Rejected: leaving short views as they are because they are rare. At 320 by 568 the ranking hid
+    up to half of the picture.
+- "Understand the model" is one page of five questions inside the game: what 7 chances in 100 means,
+  where the chances come from, whether it works, where it is wrong, and what is invented in the
+  final. It gives the figures of 2021 already published in the report, and no other.
+  - Rejected: the same page without figures. It is shorter, and asks to be believed.
+
+Heights in pixels, for the worst of the three races. "After" is the prototype, and English gives the
+same heights as French. "End" is the bottom of the sentence under the views:
+
+| Screen | End before | End after | Large view before | After | Ranking before | After |
+|---|---|---|---|---|---|---|
+| 375 x 812 | 795 | 740 | 343 x 375 | 343 x 375 | 20% of the view | 21% |
+| 390 x 664 | 648 | 625 | 358 x 228 | 358 x 260 | 34% | 31% |
+| 360 x 640 | 624 | 601 | 328 x 204 | 328 x 236 | 36% | 32% |
+| 320 x 568 | 608, 40 too many | 547 | 288 x 148 | 288 x 164 | 51% | 36% |
+| 1280 x 720 | 578 | 576 | 712 x 384 | 712 x 400 | 16% | 18% |
+| 812 x 375, a phone on its side | 421, 46 too many | 402, 27 too many | 532 x 208 | 532 x 208 | 39% | 33% |
+
+- On its side, a phone still has 27 pixels to scroll. This is accepted, as it was before.
+
+Contrasts computed from the colours of the code, against 4.5 for a text and 3 for a sign (WCAG AA).
+These are too low and will be corrected:
+
+| Element | Light | Dark |
+|---|---|---|
+| Name in white on the colour of the rider, in the picture | 3.3 to 4.7, six colours in eight under 4.5 | the same |
+| Dot "4th to 10th" on the page | 2.2 | 8.3 |
+| Dot "Lower" on the page | 2.4 | 3.3 |
+| Yellow card of the rider chosen on the page | 1.8 | 10.1 |
+
+- The rider chosen is also told apart by the yellow alone, which a colour-blind reader may miss.
+- A screen reader hears nothing during the final, neither the distance left nor the place. The two
+  tables of the result have no name, and on a phone no headers. This was read in the accessibility
+  tree of a browser, not heard.
+- What the prototype does not prove: anything on a real phone or with a real screen reader; the font
+  sent with the component, since the prototype asked Google for it; the links to the app online; and
+  the size of the names in the views, since the prototype only enlarged the ranking. The places
+  where names meet what is written over a view are counted again once the font is in.
