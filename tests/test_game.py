@@ -248,8 +248,18 @@ def test_the_real_finish_keeps_a_rider_the_forecast_did_not_know(published):
     top = said["real"]["top"]
 
     assert [rider["place"] for rider in top] == list(range(1, 11))
-    assert top[0] == {"name": "Thomas DE GENDT", "place": 1, "gap_seconds": 0}
-    assert top[3] == {"name": "Michael James MATTHEWS", "place": 4, "gap_seconds": 26}
+    assert top[0] == {
+        "name": "Thomas DE GENDT",
+        "short": "T. De Gendt",
+        "place": 1,
+        "gap_seconds": 0,
+    }
+    assert top[3] == {
+        "name": "Michael James MATTHEWS",
+        "short": "Matthews",
+        "place": 4,
+        "gap_seconds": 26,
+    }
     assert "Michael James MATTHEWS" not in {rider["name"] for rider in said["riders"]}
 
 
@@ -295,6 +305,21 @@ def test_riders_are_called_by_a_name_that_tells_them_apart():
     assert short_names(names) == ["A. Yates", "S. Yates", "Bernal", "Van Avermaet"]
     assert short_names(["Ivan SOSA", "Iker SOSA"]) == ["Ivan SOSA", "Iker SOSA"]
     assert short_names(["Brandon McNULTY", "Edvald BOASSON-HAGEN"]) == ["McNulty", "Boasson-Hagen"]
+
+
+def test_riders_known_by_another_name_are_called_by_it():
+    names = ["Magnus Cort NIELSEN", "Michael Valgren HUNDAHL", "Christopher JENSEN"]
+
+    assert short_names(names) == ["Cort", "Valgren", "Juul-Jensen"]
+
+
+def test_the_real_finish_calls_a_rider_as_the_scenarios_do(published):
+    said = game(*published, SAINT_ETIENNE, seed=1)
+    shorts = {rider["name"]: rider["short"] for rider in said["riders"]}
+    top = {rider["name"]: rider["short"] for rider in said["real"]["top"]}
+
+    assert top.pop("Michael James MATTHEWS") == "Matthews"
+    assert top == {name: shorts[name] for name in top}
 
 
 @pytest.mark.parametrize("finish_id", SHOWCASE)

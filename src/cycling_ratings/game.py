@@ -25,6 +25,12 @@ SHOWCASE = {
     "2019-tour-de-france-10": "Toulouse",
     "2019-tour-de-france-07": "Saint-Étienne",
 }
+# riders the public knows by another name than the surname of the file
+KNOWN_AS = {
+    "Christopher JENSEN": "Juul-Jensen",
+    "Magnus Cort NIELSEN": "Cort",
+    "Michael Valgren HUNDAHL": "Valgren",
+}
 # riders with two surnames in the file and one in use
 USUAL_NAMES = {
     "AMADOR BIKKAZAKOVA": "Amador",
@@ -97,7 +103,10 @@ def _title(name: str) -> str:
 
 def short_names(names: Sequence[str]) -> list[str]:
     """The surname of each rider, with the initial or the full name where riders share it."""
-    short = [USUAL_NAMES.get(surname(name)) or _title(surname(name)) for name in names]
+    short = [
+        KNOWN_AS.get(name) or USUAL_NAMES.get(surname(name)) or _title(surname(name))
+        for name in names
+    ]
     shared = Counter(short)
     short = [
         f"{name[0]}. {said}" if shared[said] > 1 else said
@@ -111,7 +120,7 @@ def _stretch(gaps: list[int], count: int) -> list[int]:
     return (gaps + gaps[-1:] * count)[:count]
 
 
-def _real(rows: pl.DataFrame, riders: pl.DataFrame, finish_id: str) -> dict:
+def _real(rows: pl.DataFrame, shorts: list[str], riders: pl.DataFrame, finish_id: str) -> dict:
     # the first ten come from the whole finish: some were not in the field of the forecast
     top = (
         riders.filter(pl.col("finish_id") == finish_id, pl.col("place").is_not_null())
@@ -121,6 +130,12 @@ def _real(rows: pl.DataFrame, riders: pl.DataFrame, finish_id: str) -> dict:
             "name", "place", gap_seconds=pl.when(pl.col("gap_status") == "ok").then("gap_seconds")
         )
     )
+    names = rows["name"].to_list()
+    absent = [name for name in top["name"] if name not in names]
+    # a rider of the field keeps the name the scenarios give them
+    known = dict(zip(absent, short_names(names + absent)[len(names) :], strict=True))
+    known |= dict(zip(names, shorts, strict=True))
+    top = top.with_columns(short=pl.col("name").replace_strict(known, return_dtype=pl.String))
     return {"places": rows["place"].to_list(), "top": top.to_dicts()}
 
 
@@ -148,9 +163,10 @@ def game(
         np.bincount(orders[:, :places].ravel(), minlength=rows.height).tolist()
         for places in (3, TOP)
     )
+    shorts = short_names(rows["name"].to_list())
     said = zip(
         rows["name"],
-        short_names(rows["name"].to_list()),
+        shorts,
         rows["team"],
         rows["p_win"],
         podium,
@@ -176,5 +192,5 @@ def game(
             {"order": order.tolist(), "gaps": _stretch(lent[lender], rows.height)}
             for order, lender in zip(orders[:shown], lenders, strict=True)
         ],
-        "real": _real(rows, riders, finish_id),
+        "real": _real(rows, shorts, riders, finish_id),
     }
