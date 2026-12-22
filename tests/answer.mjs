@@ -2,9 +2,11 @@
 // argument, or a function below, followed by its arguments. A value that is no function is given.
 
 import { readFileSync } from "node:fs"
+import { dirname, join } from "node:path"
 import { pathToFileURL } from "node:url"
 
 const module = await import(pathToFileURL(process.argv[2]))
+const beside = (name) => import(pathToFileURL(join(dirname(process.argv[2]), name)))
 
 // for each scenario and each rider chosen, [rider, rank, seconds] on the line
 function ends(game, km) {
@@ -47,10 +49,82 @@ function farthest(game, km, steps, places) {
   })
 }
 
-const own = { ends, along, farthest }
+// seconds from the start of the final to the end of the line, the clock ticking by `step`
+function elapsed(km, speed, step) {
+  let clock = { u: 0, roll: 0, seconds: 0, paused: false, done: false }
+  let time = 0
+  while (!clock.done && time < 1000) {
+    clock = module.advance(clock, step, km, speed)
+    time += step
+  }
+  return time
+}
 
-const answers = JSON.parse(readFileSync(0, "utf-8")).map(([name, ...given]) => {
-  const found = own[name] ?? name.split(".").reduce((value, key) => value[key], module)
-  return typeof found === "function" ? found(...given) : found
-})
+// a context that records what is written and how often it is drawn on
+function recorder() {
+  const texts = []
+  const target = {
+    measureText: (text) => ({ width: 7 * String(text).length }),
+    createLinearGradient: () => ({ addColorStop() {} }),
+    fillText: (text) => texts.push(text),
+  }
+  const seen = { calls: 0 }
+  const context = new Proxy(target, {
+    get: (found, name) => (name in found ? found[name] : () => seen.calls++),
+    set: () => true,
+  })
+  return { context, texts, seen }
+}
+
+// what the picture of one moment of a final says, and whether chance was asked for anything
+async function drawn(game, n, chosen, km, u, roll, size = [343, 300]) {
+  const { film, stateAt } = await beside("motion.mjs")
+  const { TEXTS } = await beside("texts.mjs")
+  const state = stateAt(film(game.scenarios[n], chosen, km, n), u)
+  const moment = {
+    state,
+    u,
+    km,
+    roll,
+    seconds: 4.2,
+    names: game.riders.map((rider) => rider.short),
+    texts: TEXTS.fr,
+  }
+  const { context, texts, seen } = recorder()
+  const random = Math.random
+  Math.random = () => {
+    throw new Error("the drawing asked for chance")
+  }
+  try {
+    module.drawTelevision(context, size[0], size[1], moment)
+  } finally {
+    Math.random = random
+  }
+  return { texts, calls: seen.calls, mine: state.find((rider) => rider.mine) }
+}
+
+// draws a final from end to end on several sizes; how many pictures were drawn
+async function sweep(game, km, steps) {
+  let pictures = 0
+  for (const size of [[343, 300], [1120, 520]]) {
+    for (let n = 0; n < game.scenarios.length; n += 20) {
+      for (const chosen of [0, 7, 40, game.riders.length - 1]) {
+        for (let step = 0; step <= steps; step++) {
+          await drawn(game, n, chosen, km, step / steps, step / steps, size)
+          pictures++
+        }
+      }
+    }
+  }
+  return pictures
+}
+
+const own = { ends, along, farthest, elapsed, drawn, sweep }
+
+const answers = await Promise.all(
+  JSON.parse(readFileSync(0, "utf-8")).map(([name, ...given]) => {
+    const found = own[name] ?? name.split(".").reduce((value, key) => value[key], module)
+    return typeof found === "function" ? found(...given) : found
+  }),
+)
 process.stdout.write(JSON.stringify(answers))

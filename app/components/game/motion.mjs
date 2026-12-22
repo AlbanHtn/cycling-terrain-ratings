@@ -27,10 +27,15 @@ const LASTING = {
   10: { normal: 60, fast: 30, ultra: 15 },
 }
 
+// seconds the line takes to cross once the first rider reaches it
+export const ROLL_SECONDS = 3
+// longest step of the clock: a slow frame, or a tab brought back, does not skip the film
+const MAX_STEP = 0.1
+
 const clamp = (x) => Math.min(1, Math.max(0, x))
 const ease = (x) => x * x * (3 - 2 * x)
 
-function noise(salt, turn) {
+export function noise(salt, turn) {
   let h = Math.imul(salt ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(turn + 1, 0xc2b2ae35)
   h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d)
   h = Math.imul(h ^ (h >>> 12), 0x297a2d39)

@@ -18,6 +18,8 @@ export const TEXTS = {
         race: "Tour de France 2019, étape 14",
         terrain: "Montagne",
         day: "20 juillet 2019",
+        // where the gaps on the line of a scenario come from
+        lent: "d'une autre étape de montagne d'un grand tour",
       },
     },
     number: (value) => new Intl.NumberFormat("fr-FR").format(value),
@@ -43,6 +45,32 @@ export const TEXTS = {
     speed: "Vitesse",
     speeds: { normal: "Normale", fast: "Rapide", ultra: "Ultra" },
     launch: "Lancer le final",
+    seeFinish: "Voir l'arrivée",
+
+    watching: (short, km) =>
+      `${short}, ${km === 1 ? "le dernier kilomètre" : `les ${km} derniers kilomètres`}`,
+    view: "Direct télé du final simulé",
+    pause: "Pause",
+    resume: "Reprendre",
+    skip: "Aller à l'arrivée",
+    note: ({ lent }) =>
+      "Simulation, pas la vraie course. L'ordre d'arrivée vient du modèle, " +
+      `les écarts sur la ligne ${lent}. ` +
+      "Le décor, les mouvements et les écarts avant la ligne sont mis en scène.",
+    // written in the picture of the final
+    tv: {
+      simulation: "SIMULATION",
+      arrival: "ARRIVÉE",
+      ordinal: (rank) => (rank === 1 ? "1er" : `${rank}e`),
+      remaining: (km) => {
+        if (km <= 0) return "Arrivée"
+        if (km < 1) return `Il reste ${Math.ceil(km * 100) * 10} m`
+        const one = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+        return `Il reste ${one.format(km)} km`
+      },
+      offscreen: (short, rank, gap) =>
+        `◀ ${short} ${rank === 1 ? "1er" : `${rank}e`}${gap ? `, ${gap}` : ""}`,
+    },
 
     outcome: (short, place) =>
       place === 1 ? `${short} gagne\u00a0!` : `${short} finit ${place}e`,

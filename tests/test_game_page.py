@@ -122,10 +122,27 @@ def test_the_credits_are_in_the_game():
         ("gap", [{"place": 40, "seconds": None}], ""),
         ("gap", [{"place": None, "seconds": None}], "non classé"),
         ("replay", [482913, 3], "Partie 482913, scénario 3"),
+        ("watching", ["Pinot", 1], "Pinot, le dernier kilomètre"),
+        ("watching", ["Pinot", 5], "Pinot, les 5 derniers kilomètres"),
+        ("tv.remaining", [4.24], "Il reste 4,2 km"),
+        ("tv.remaining", [0.804], "Il reste 810 m"),
+        ("tv.remaining", [0], "Arrivée"),
+        ("tv.offscreen", ["Pinot", 23, "+1:20"], "◀ Pinot 23e, +1:20"),
+        ("tv.offscreen", ["Pinot", 23, ""], "◀ Pinot 23e"),
     ],
 )
 def test_the_texts_say_a_figure_as_it_is(name, given, expected):
     assert french(name, *given) == expected
+
+
+def test_the_sentence_under_the_final_says_where_the_gaps_on_the_line_come_from():
+    stage = french("stages")[TOURMALET]
+
+    said = french("note", stage)
+
+    assert said.startswith("Simulation, pas la vraie course.")
+    assert "les écarts sur la ligne d'une autre étape de montagne d'un grand tour" in said
+    assert "mis en scène" in said
 
 
 def test_the_game_never_speaks_of_betting():
