@@ -3215,3 +3215,32 @@ These are too low and will be corrected:
 - The last answer says that a gap on the map becomes a distance at an assumed speed and that riders
   too far behind wait at the foot of the road, which the shortened sentence under the final no longer
   does.
+
+### What a review of the texts changed
+
+An independent review of the texts against the reports found the figures exact and the wording too
+firm or incomplete in a few places. Corrected:
+
+- The "surprise" sentence said that the riders in that case win about N times in 100, as if observed.
+  It is the sum of the chances the model gives them, and now says so.
+- The last answer of the explanation says that the finishing order is drawn from the model's chances
+  and that the gaps on the line are borrowed from another stage, which the short sentence under the
+  final only implies.
+- The third answer says the 184 stages are those that follow another stage of the same race, that
+  the points ranking covers the last 12 months, and that the three stages of the game, from 2019,
+  prove nothing alone.
+- "The favourite nearly always loses" became "most of the time", "corrected for the terrain"
+  "adjusted to", and the list of the dots is named "Out of 100 simulated races".
+
+Not changed, left to the author because the text had been settled with the plan or because it costs a
+line on a small phone:
+
+- the heading of the result, "Pinot wins!", which says nothing of the scenario until the sentence
+  under the tables; "In this scenario, Pinot wins!" would;
+- the sentences under the final and under the result, which could say that the order is drawn at
+  random from the chances and that the gaps are those of other riders;
+- "too sure of the big favourites" rests on 144 cases without an interval, "it seems too sure" would
+  be closer to the evidence;
+- the second answer reads "men's professional races" and "the ratings of all the starters", where only
+  the two top divisions are read and the field is that of the previous stage;
+- "the final" for the last kilometres, which an English reader may take for "the finale".

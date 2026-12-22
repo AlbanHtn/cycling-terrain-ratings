@@ -107,7 +107,7 @@ export const TEXTS = {
     heard: (left, short, rank, gap) =>
       `Il reste ${left}. ${short} ${rank === 1 ? "1er" : `${rank}e`}${gap ? `, ${gap}` : ""}.`,
     yours: "ton coureur",
-    hundred: "Sur 100 courses",
+    hundred: "Sur 100 courses simulées",
     // written in the picture of the final
     tv: {
       simulation: "SIMULATION",
@@ -127,7 +127,8 @@ export const TEXTS = {
       place === 1 ? `${short} gagne\u00a0!` : `${short} finit ${place}e`,
     surprise: (short, often) =>
       `Surprise\u00a0: le modèle donnait à ${short} moins de 1 chance sur 100. ` +
-      `Pris ensemble, les coureurs dans ce cas gagnent environ ${often}\u00a0fois sur 100.`,
+      "Mais, selon lui, tous les coureurs à moins de 1 chance sur 100 réunis gagneraient " +
+      `environ ${often}\u00a0fois sur 100.`,
     wouldWin: (short, count) =>
       `Selon le modèle, si on courait 100 fois, ${short} gagnerait ` +
       (count === 0 ? "moins d'une fois" : `environ ${count}\u00a0fois`),
@@ -156,7 +157,7 @@ export const TEXTS = {
       [
         "Que veut dire «\u00a07 chances sur 100\u00a0»\u00a0?",
         "Si la même étape était courue 100 fois, ce coureur en gagnerait environ 7 et en perdrait 93. " +
-          "Le favori perd donc presque toujours. Une seule course ne dit pas si le modèle a raison " +
+          "Le favori perd donc le plus souvent. Une seule course ne dit pas si le modèle a raison " +
           "ou tort\u00a0: il faut en regarder beaucoup.",
       ],
       [
@@ -168,9 +169,10 @@ export const TEXTS = {
       ],
       [
         "Est-ce que ça marche\u00a0?",
-        "Le modèle a été jugé une seule fois, sur une saison mise de côté\u00a0: 184 étapes de 2021. " +
-          "Le futur vainqueur y avait reçu en moyenne 3,0 chances sur 100 avant le départ, contre 2,1 " +
-          "avec un classement aux points et 0,7 si tous les coureurs se valaient.",
+        "Jugé une seule fois, sur une saison mise de côté\u00a0: 184 étapes de 2021 qui en suivent une " +
+          "autre dans la course. Le futur vainqueur y avait reçu en moyenne 3,0 chances sur 100, " +
+          "contre 2,1 avec un classement aux points des 12 derniers mois et 0,7 si tous les coureurs " +
+          "se valaient. Les trois étapes du jeu sont de 2019\u00a0: une seule ne prouve rien.",
       ],
       [
         "Où se trompe-t-il\u00a0?",
@@ -180,9 +182,10 @@ export const TEXTS = {
       ],
       [
         "Qu'est-ce qui est inventé dans le final\u00a0?",
-        "Le décor, la carte, les mouvements et les écarts avant la ligne\u00a0: les données ne " +
-          "contiennent que des arrivées. Sur la carte, un écart devient une distance à une vitesse " +
-          "supposée, et les coureurs trop en retard attendent au pied de la route.",
+        "L'ordre d'arrivée est tiré au sort d'après les chances du modèle\u00a0; les écarts à la ligne " +
+          "viennent d'une autre étape. Le décor, la carte et les mouvements sont inventés\u00a0: les " +
+          "données ne contiennent que des arrivées. Sur la carte, un écart devient une distance à une " +
+          "vitesse supposée, et les coureurs trop en retard attendent au pied de la route.",
       ],
     ],
     further: "Pour aller plus loin, en anglais\u00a0:",
@@ -274,7 +277,7 @@ export const TEXTS = {
     heard: (left, short, rank, gap) =>
       `${left} to go. ${short} ${ordinal(rank)}${gap ? `, ${gap}` : ""}.`,
     yours: "your rider",
-    hundred: "Out of 100 races",
+    hundred: "Out of 100 simulated races",
     tv: {
       simulation: "SIMULATION",
       arrival: "FINISH",
@@ -292,7 +295,8 @@ export const TEXTS = {
       place === 1 ? `${short} wins!` : `${short} finishes ${ordinal(place)}`,
     surprise: (short, often) =>
       `Surprise: the model gave ${short} less than 1 chance in 100. ` +
-      `Together, the riders in that case win about ${often}\u00a0times out of 100.`,
+      "But by its own count, all the riders given less than 1 in 100, taken together, would win " +
+      `about ${often}\u00a0times out of 100.`,
     wouldWin: (short, count) =>
       `According to the model, if this were raced 100 times, ${short} would win ` +
       (count === 0 ? "less than once" : count === 1 ? "about once" : `about ${count}\u00a0times`),
@@ -318,21 +322,22 @@ export const TEXTS = {
       [
         "What does “7 chances in 100” mean?",
         "If the same stage were raced 100 times, this rider would win about 7 and lose 93. " +
-          "So the favourite nearly always loses. One race does not tell whether the model is right " +
+          "So the favourite loses most of the time. One race does not tell whether the model is right " +
           "or wrong: it takes many.",
       ],
       [
         "Where do the chances come from?",
         "From the results of men's professional races since 2010. Each rider has a rating, " +
-          "corrected for the terrain: flat, hilly or mountain. It rises when they finish ahead of " +
+          "adjusted to the terrain: flat, hilly or mountain. It rises when they finish ahead of " +
           "good riders. Before the start, the model compares the ratings of everyone in the race. " +
-          "It knows nothing of the form of the day, the weather or team tactics.",
+          "It knows nothing of their form on the day, the weather or team tactics.",
       ],
       [
         "Does it work?",
-        "The model was judged once, on a season set aside: 184 stages of 2021. Before the start, " +
-          "the rider who went on to win had been given 3.0 chances in 100 on average, against 2.1 " +
-          "with a points ranking and 0.7 if all riders were equal.",
+        "Judged once, on a season set aside: 184 stages of 2021 that follow another stage of the same " +
+          "race. The rider who went on to win had been given 3.0 chances in 100 on average, against " +
+          "2.1 with a points ranking over the last 12 months and 0.7 if all riders were equal. The " +
+          "three stages of the game are from 2019: one alone proves nothing.",
       ],
       [
         "Where does it go wrong?",
@@ -342,9 +347,10 @@ export const TEXTS = {
       ],
       [
         "What is made up in the final?",
-        "The scenery, the map, the movements and the gaps before the line: the data hold finishes " +
-          "only. On the map, a gap becomes a distance at an assumed speed, and riders too far " +
-          "behind wait at the foot of the road.",
+        "The finishing order is drawn at random from the model's chances; the gaps on the line come " +
+          "from another stage. The scenery, the map and the movements are made up: the data hold " +
+          "finishes only. On the map, a gap becomes a distance at an assumed speed, and riders too " +
+          "far behind wait at the foot of the road.",
       ],
     ],
     further: "To go further, all in English:",

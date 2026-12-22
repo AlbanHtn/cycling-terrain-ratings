@@ -285,7 +285,8 @@ def test_the_credits_are_in_the_game(language, independent):
             "surprise",
             ["Bak", 24],
             "Surprise : le modèle donnait à Bak moins de 1 chance sur 100. "
-            "Pris ensemble, les coureurs dans ce cas gagnent environ 24 fois sur 100.",
+            "Mais, selon lui, tous les coureurs à moins de 1 chance sur 100 réunis gagneraient "
+            "environ 24 fois sur 100.",
         ),
         (
             "given",
@@ -352,7 +353,8 @@ def test_the_texts_say_a_figure_as_it_is(name, given, expected):
             "surprise",
             ["Bak", 24],
             "Surprise: the model gave Bak less than 1 chance in 100. "
-            "Together, the riders in that case win about 24 times out of 100.",
+            "But by its own count, all the riders given less than 1 in 100, taken together, "
+            "would win about 24 times out of 100.",
         ),
         ("given", ["Ewan", 12], "Before the start, the model gave Ewan 12 chances in 100."),
         (
@@ -468,8 +470,8 @@ def test_the_final_is_said_to_a_screen_reader_in_english(given, expected):
 
 
 def test_what_only_a_screen_reader_needs_is_written_in_both_languages():
-    assert (french("yours"), french("hundred")) == ("ton coureur", "Sur 100 courses")
-    assert (english("yours"), english("hundred")) == ("your rider", "Out of 100 races")
+    assert (french("yours"), french("hundred")) == ("ton coureur", "Sur 100 courses simulées")
+    assert (english("yours"), english("hundred")) == ("your rider", "Out of 100 simulated races")
 
 
 def test_the_final_is_announced_in_a_place_a_screen_reader_watches():
