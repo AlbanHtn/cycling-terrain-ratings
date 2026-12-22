@@ -3180,3 +3180,38 @@ These are too low and will be corrected:
     map. Two long names did, at the end of the road, until three places were added around the rider;
   - on a short view, a name of television still goes under the ranking in 4 moments of 120 at worst,
     at Toulouse on 288 by 164, and never on the helicopter or on the map.
+
+### What was done about the contrasts, the screen reader and the explanation
+
+- A test (`tests/test_game_contrast.py`) reads the colours from the code, in both themes, and asks
+  4.5 for a text and 3 for a sign.
+  - A name in the picture is white on the dark ink of the game (16.4), edged in 2 pixels of the colour
+    of the rider, which stands out from the ink at 3.5 to 4.9. The rider chosen stays dark on yellow
+    (9.0).
+  - Each dot of the hundred has an edge that meets 3 on the page: the text colour for a win, the
+    podium blue for the podium and for 4th to 10th, the quiet text colour for the others, without the
+    transparency it had. On the dark page the podium blue gives 3.26, the lowest of them.
+  - The card of the rider chosen has an edge in the colour of the text, 3 pixels thick, and a tick
+    mark, so that the choice no longer rests on the yellow alone.
+- During the final a screen reader is told, at most every 4 seconds of the final, the distance left,
+  the place and the gap of the rider chosen: "2 km to go. Pinot 3rd, +0:12." The distance is the one
+  at the moment it is said, to the kilometre, or to 100 metres in the last one, not the one of the
+  fifth that was passed: an announcement held back by the 4 seconds would be wrong. Nothing is said at
+  the line, where the result comes with its own heading. A 1 km final at the fastest speed lasts 6
+  seconds and is still announced twice.
+- The two tables are named after their title and keep their column headers, which are shown to
+  nobody on a phone and read by a screen reader; the rider chosen is read as "(your rider)"; the
+  hundred dots are a list named "Out of 100 races"; the large view is described by the sentence under
+  it. This was read in the accessibility tree of a browser, and the announcements were read from the
+  page while a final ran. It was not heard with a screen reader.
+- "Understand the model" has the five answers planned. The figures of the third and the fourth are
+  compared by a test with the report of the test season: 184 stages; 3.0, 2.1 and 0.7 chances in 100
+  given on average to the winner, which are geometric means of the chance given (the exponential of
+  minus the log loss of the winner) and are not called so on screen; 81 against 74 for the riders
+  given 70 chances in 100 or more of the top 10. A test also checks that the model does no better
+  than the reference on hilly stages, which the fourth answer says.
+  - "Since 2010" in the second answer is the scope of the project (elite men, 2010 to 2021, the first
+    two seasons settling the ratings), not the span of a figure.
+- The last answer says that a gap on the map becomes a distance at an assumed speed and that riders
+  too far behind wait at the foot of the road, which the shortened sentence under the final no longer
+  does.
