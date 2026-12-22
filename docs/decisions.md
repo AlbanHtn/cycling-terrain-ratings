@@ -2857,7 +2857,8 @@ scenarios existed so far.
 - The start gives the winner away only where the gaps do. Among the riders still together, the
   winner to be leads as often as chance has it: 11 to 17% of the finals at 5 and 10 km. At 1 km it is
   36 to 46% on the Tourmalet, because there the winner is more than 30 seconds ahead in 22% of the
-  scenarios and so starts alone.
+  scenarios and so starts alone. These shares and those of the favourite above changed with the
+  finishes that lend: see "Gaps lent by the grand tours only".
 - Not to be taken for the real race. The word simulation stays in the picture during the whole
   final, and a line under it says what comes from the model and what is staged. The real finish
   appears nowhere before the result, which sets it apart from the scenario under its own date and on
@@ -2869,3 +2870,52 @@ scenarios existed so far.
 - Small chances. Under 0.01 the game says "less than 1 chance in 100" and shows no dot for a win.
 - The JavaScript is tested from pytest, which calls Node. Nothing is added to the dependencies. The
   tests are skipped without Node, and fail without it on the continuous integration.
+
+## 2026-12-22: Gaps lent by the grand tours only
+
+Until now a scenario borrowed its gaps from any earlier stage on the same terrain, whatever the race.
+The entry on the scenarios already said that the gaps of a stage of the Tour came out too small.
+From now on only stages of the Tour, the Giro and the Vuelta lend. The rest of the rule is unchanged,
+and so are the chances, the orders, the podiums and the top 10.
+
+- How the rule was chosen. Three rules were set before reading a result: every race, the races of the
+  first tier, the grand tours. Each was asked for the gaps of the 271 stages of a grand tour from
+  2014 to 2018, with the finishes over before the start of the race. The score is the CRPS of
+  log(1 + gap), averaged over the 2nd, 5th, 10th, 20th and 50th classified: 0 would be a perfect
+  forecast. The intervals are at 95%, over 10,000 draws of the 15 editions.
+
+| Finishes that lend | All 271 | Mountain, 85 | Hilly, 98 | Flat, 88 |
+|---|---|---|---|---|
+| every race, the old rule | 0.697 | 0.599 | 1.043 | 0.406 |
+| first tier | 0.685 | 0.595 | 1.024 | 0.396 |
+| grand tours | 0.665 | 0.539 | 0.997 | 0.417 |
+| grand tours less every race | -0.032 [-0.062, -0.001] | -0.060 [-0.111, -0.014] | -0.045 [-0.112, +0.020] | +0.011 [+0.001, +0.021] |
+
+- What it gains. Mostly the mountains, where the 10th classified is typically at 119 seconds with the
+  grand tours and 67 with every race, against 109 in the finishes that came. On hilly stages the gain
+  is not certain, and on flat ones the rule is slightly worse. One rule for the three terrains is kept
+  all the same: a rule per terrain would be picked on the figures of this table.
+- What is not known. The rule was not tried on 2019, the season that judged the model and that the
+  game plays.
+- What can be played. Only stages of a grand tour: the rule was measured on nothing else.
+- What it removes. The check "the median of a season falls between the quartiles of the seasons
+  before it" fails with the grand tours in two of its nine cases, both in 2016: the first group on the
+  flat (67 riders, upper quartile 62) and the 10th on hilly stages (70 seconds, upper quartile 67). It
+  had been found to tell terrains apart and little more. The tests now hold the table above instead.
+- Fewer finishes lend, and the last gap is repeated less. The figures below replace those of the two
+  entries on the game.
+
+| Stage | Lend, of all | Were | Last gap repeated | Were |
+|---|---|---|---|---|
+| Tourmalet | 118 of 122 | 257 | 38% | 65% |
+| Toulouse | 77 of 136 | 211 | 38% | 69% |
+| Saint-Etienne | 126 of 136 | 375 | 27% | 71% |
+
+- What the visitor sees on the Tourmalet, over ten seeds. Wider gaps leave more riders behind before
+  the final starts:
+
+| Kilometres watched | Favourite starts behind | Was | Winner to be leads at the start | Winner starts alone |
+|---|---|---|---|---|
+| 1 | 80% | 70% | 51% | 32% |
+| 5 | 47% | 33% | 18% | 3% |
+| 10 | 26% | 16% | 13% | 0% |
