@@ -396,8 +396,8 @@ function result(play) {
 
 const SCREENS = { home, choice, final, result }
 
-function start({ games }) {
-  const texts = TEXTS.fr
+function start({ games, language }) {
+  const texts = TEXTS[language]
   const play = {
     games,
     texts,
@@ -421,6 +421,7 @@ function start({ games }) {
   }
 
   play.draw = () => {
+    play.root.lang = texts.language
     for (const section of play.root.querySelectorAll("[data-screen]")) {
       const shown = section.dataset.screen === play.screen
       section.hidden = !shown

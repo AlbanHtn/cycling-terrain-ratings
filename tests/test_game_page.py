@@ -17,10 +17,12 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "app/data"
 
 
-def opened(seed=None):
+def opened(seed=None, lang=None):
     app = AppTest.from_file(str(ROOT / "app/streamlit_app.py"), default_timeout=60)
     if seed is not None:
         app.query_params["seed"] = seed
+    if lang is not None:
+        app.query_params["lang"] = lang
     return app.run()
 
 
@@ -29,9 +31,17 @@ def sent(app):
     return json.loads(component.proto.json)
 
 
-def french(name, *given):
-    said = answer("texts.mjs", [[f"TEXTS.fr.{name}", *given]])[0]
+def told(language, name, *given):
+    said = answer("texts.mjs", [[f"TEXTS.{language}.{name}", *given]])[0]
     return said.replace("\u00a0", " ") if isinstance(said, str) else said
+
+
+def french(name, *given):
+    return told("fr", name, *given)
+
+
+def english(name, *given):
+    return told("en", name, *given)
 
 
 def seeds(app):
@@ -43,7 +53,7 @@ def test_the_app_opens_on_the_three_races_of_the_showcase():
     games = [game(*load(DATA), finish_id, seed=482913) for finish_id in SHOWCASE]
 
     assert not app.exception
-    assert sent(app) == {"games": games}
+    assert sent(app) == {"language": "fr", "games": games}
     assert not app.title
 
 
@@ -62,6 +72,13 @@ def test_a_seed_that_cannot_be_read_is_replaced(asked):
 
     assert not app.exception
     assert all(1 <= seed <= 999_999 for seed in seeds(app))
+
+
+@pytest.mark.parametrize(
+    ("asked", "language"), [(None, "fr"), ("fr", "fr"), ("en", "en"), ("EN", "fr"), ("xx", "fr")]
+)
+def test_a_link_can_ask_for_english(asked, language):
+    assert sent(opened(seed="482913", lang=asked))["language"] == language
 
 
 @pytest.mark.parametrize("page", ["course", "stage_race", "reliability"])
@@ -84,6 +101,19 @@ def test_the_script_sent_to_the_browser_is_one_module(tmp_path, monkeypatch):
     assert answer(tmp_path / "game.mjs", [["default.constructor.name"]]) == ["Function"]
     assert not [line for line in script.splitlines() if line.startswith("import")]
     assert {path.name for path in GAME.glob("*.mjs")} == set(MODULES)
+
+
+def test_the_two_languages_have_the_same_texts():
+    french_shape, english_shape = answer("texts.mjs", [["shape", "fr"], ["shape", "en"]])
+
+    assert french_shape == english_shape
+
+
+def test_each_language_offers_the_other_one():
+    assert french("language") == "fr"
+    assert english("language") == "en"
+    assert french("other") == {"language": "en", "name": "English"}
+    assert english("other") == {"language": "fr", "name": "Français"}
 
 
 TERRAINS = {"mountain": "Montagne", "hilly": "Vallonné", "flat": "Plat"}
@@ -137,15 +167,69 @@ def test_the_texts_name_the_stages_of_the_tables(
     assert f"les écarts {lent}" in french("provenance", stage)
 
 
-def test_every_race_offered_has_its_texts():
-    assert set(french("stages")) == set(SHOWCASE)
+@pytest.mark.parametrize(
+    ("finish_id", "question", "said_day", "terrain", "lent"),
+    [
+        (
+            "2019-tour-de-france-13",
+            "Who wins at the Tourmalet?",
+            "20 July 2019",
+            "mountain",
+            "from a mountain stage of an earlier grand tour",
+        ),
+        (
+            "2019-tour-de-france-10",
+            "Who wins in Toulouse?",
+            "17 July 2019",
+            "flat",
+            "from a flat stage of an earlier grand tour",
+        ),
+        (
+            "2019-tour-de-france-07",
+            "Who wins in Saint-Étienne?",
+            "13 July 2019",
+            "hilly",
+            "from a hilly stage of an earlier grand tour",
+        ),
+    ],
+)
+def test_the_english_texts_name_the_stages_of_the_tables(
+    finish_id, question, said_day, terrain, lent
+):
+    finish = load(DATA)[0].row(by_predicate=pl.col("finish_id") == finish_id, named=True)
+    stage = english("stages")[finish_id]
+    day, month, year = stage["day"].split()
+
+    assert stage["name"] == french("stages")[finish_id]["name"]
+    assert stage["question"] == question
+    assert stage["race"] == f"{finish['season']} {finish['race']}, stage {finish['stage']}"
+    assert stage["terrain"].lower() == finish["terrain"] == terrain
+    assert stage["day"] == said_day
+    assert month == "July"
+    assert finish["start_date"] <= date(int(year), 7, int(day)) <= finish["end_date"]
+    assert f"the gaps on the line {lent}" in english("note", stage)
+    assert f"the gaps {lent}" in english("provenance", stage)
 
 
-def test_the_credits_are_in_the_game():
-    said = json.dumps([french("independent"), french("credits")], ensure_ascii=False)
+@pytest.mark.parametrize("language", ["fr", "en"])
+def test_every_race_offered_has_its_texts(language):
+    assert set(told(language, "stages")) == set(SHOWCASE)
+
+
+@pytest.mark.parametrize(
+    ("language", "independent"),
+    [
+        ("fr", "sans lien avec les organisateurs"),
+        ("en", "not affiliated with the organisers"),
+    ],
+)
+def test_the_credits_are_in_the_game(language, independent):
+    said = json.dumps(
+        [told(language, "independent"), told(language, "credits")], ensure_ascii=False
+    )
 
     for expected in (
-        "sans lien avec les organisateurs",
+        independent,
         "CC BY 4.0",
         "CC BY-SA 4.0",
         "10.17632/mkzht8948x",
@@ -216,6 +300,87 @@ def test_the_texts_say_a_figure_as_it_is(name, given, expected):
     assert french(name, *given) == expected
 
 
+@pytest.mark.parametrize(
+    ("name", "given", "expected"),
+    [
+        ("number", [10000], "10,000"),
+        ("chance", [0], "less than 1 chance in 100"),
+        ("chance", [1], "1 chance in 100"),
+        ("chance", [7], "7 chances in 100"),
+        ("outcome", ["Pinot", 1], "Pinot wins!"),
+        (
+            "wouldWin",
+            ["Pinot", 7],
+            "According to the model, if this were raced 100 times, Pinot would win about 7 times",
+        ),
+        (
+            "wouldWin",
+            ["Bak", 1],
+            "According to the model, if this were raced 100 times, Bak would win about once",
+        ),
+        (
+            "wouldWin",
+            ["Bak", 0],
+            "According to the model, if this were raced 100 times, Bak would win less than once",
+        ),
+        (
+            "surprise",
+            ["Bak", 24],
+            "Surprise: the model gave Bak less than 1 chance in 100. "
+            "Together, the riders in that case win about 24 times out of 100.",
+        ),
+        ("given", ["Ewan", 12], "Before the start, the model gave Ewan 12 chances in 100."),
+        (
+            "given",
+            ["T. De Gendt", 0],
+            "Before the start, the model gave T. De Gendt less than 1 chance in 100.",
+        ),
+        ("tableGap", [{"place": 1, "seconds": 0}], ""),
+        ("tableGap", [{"place": 2, "seconds": 0}], "+0:00"),
+        ("tableGap", [{"place": 9, "seconds": 65}], "+1:05"),
+        ("tableGap", [{"place": None, "seconds": None}], "not classified"),
+        ("gap", [{"place": 2, "seconds": 0}], "same time"),
+        ("gap", [{"place": 9, "seconds": 65}], "+1:05"),
+        ("gap", [{"place": 40, "seconds": None}], ""),
+        ("gap", [{"place": None, "seconds": None}], "not classified"),
+        ("replay", ["Toulouse", 482913, 3], "Toulouse, game 482913, scenario 3"),
+        ("watching", ["Pinot", 1], "Pinot, the last kilometre"),
+        ("watching", ["Pinot", 5], "Pinot, the last 5 kilometres"),
+        ("tv.remaining", [4.24], "4.2 km to go"),
+        ("tv.remaining", [0.804], "810 m to go"),
+        ("tv.remaining", [0], "Finish"),
+        ("enlarge", ["Helicopter"], "Enlarge: Helicopter"),
+        ("view", ["Map"], "Map of the simulated final"),
+        ("tv.mark", [2.0000000000000004], "2 km"),
+        ("tv.mark", [0.6000000000000001], "600 m"),
+        ("tv.offscreen", ["Pinot", 23, "+1:20"], "◀ Pinot 23rd, +1:20"),
+        ("tv.offscreen", ["Pinot", 12, ""], "◀ Pinot 12th"),
+    ],
+)
+def test_the_english_texts_say_a_figure_as_it_is(name, given, expected):
+    assert english(name, *given) == expected
+
+
+@pytest.mark.parametrize(
+    ("place", "said"),
+    [
+        (2, "2nd"),
+        (3, "3rd"),
+        (4, "4th"),
+        (11, "11th"),
+        (12, "12th"),
+        (13, "13th"),
+        (21, "21st"),
+        (22, "22nd"),
+        (101, "101st"),
+        (111, "111th"),
+        (123, "123rd"),
+    ],
+)
+def test_a_place_in_english(place, said):
+    assert english("outcome", "Pinot", place) == f"Pinot finishes {said}"
+
+
 def test_the_sentence_under_the_final_says_what_is_simulated_and_what_is_staged():
     for stage in french("stages").values():
         said = french("note", stage)
@@ -250,3 +415,4 @@ def test_the_game_never_speaks_of_betting():
     said = " ".join(path.read_text(encoding="utf-8") for path in GAME.glob("*.mjs"))
 
     assert not re.search(r"\b(miser|misez|mises|parier|pariez|pari)\b", said, re.IGNORECASE)
+    assert not re.search(r"\b(bet|bets|betting|wager|gamble)\b", said, re.IGNORECASE)

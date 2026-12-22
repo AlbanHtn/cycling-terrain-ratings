@@ -13,14 +13,27 @@ const outOf100 = (count) =>
     ? "moins de 1 chance sur 100"
     : `${count} ${count === 1 ? "chance" : "chances"} sur 100`
 
-function gapSaid({ place, seconds }, level) {
-  if (place === null) return "non classé"
+const in100 = (count) =>
+  count === 0
+    ? "less than 1 chance in 100"
+    : `${count} ${count === 1 ? "chance" : "chances"} in 100`
+
+function ordinal(place) {
+  const tens = place % 100
+  const last = tens > 10 && tens < 14 ? 0 : place % 10
+  return `${place}${["th", "st", "nd", "rd"][last] ?? "th"}`
+}
+
+function gapSaid({ place, seconds }, level, unplaced) {
+  if (place === null) return unplaced
   if (place === 1 || seconds === null) return ""
   return seconds === 0 ? level : clock(seconds)
 }
 
 export const TEXTS = {
   fr: {
+    language: "fr",
+    other: { language: "en", name: "English" },
     // place names, dates and stage labels are written by hand: the tables hold no place name
     stages: {
       "2019-tour-de-france-13": {
@@ -113,9 +126,9 @@ export const TEXTS = {
     scenario: "Ton scénario",
     real: ({ day }) => `La vraie course, ${day}`,
     columns: ["Place", "Coureur", "Écart"],
-    gap: (row) => gapSaid(row, "même temps"),
+    gap: (row) => gapSaid(row, "même temps", "non classé"),
     // shorter in the tables, where two finishes share the width of a phone
-    tableGap: (row) => gapSaid(row, clock(0)),
+    tableGap: (row) => gapSaid(row, clock(0), "non classé"),
     given: (short, count) =>
       `Avant le départ, le modèle donnait à ${short} ${outOf100(count)}.`,
     provenance: ({ lent }) =>
@@ -147,6 +160,129 @@ export const TEXTS = {
         ".",
       ],
       [["Code et décisions", REPOSITORY], "."],
+    ],
+  },
+  en: {
+    language: "en",
+    other: { language: "fr", name: "Français" },
+    stages: {
+      "2019-tour-de-france-13": {
+        name: "Le Tourmalet",
+        question: "Who wins at the Tourmalet?",
+        race: "2019 Tour de France, stage 14",
+        terrain: "Mountain",
+        day: "20 July 2019",
+        lent: "from a mountain stage of an earlier grand tour",
+      },
+      "2019-tour-de-france-10": {
+        name: "Toulouse",
+        question: "Who wins in Toulouse?",
+        race: "2019 Tour de France, stage 11",
+        terrain: "Flat",
+        day: "17 July 2019",
+        lent: "from a flat stage of an earlier grand tour",
+      },
+      "2019-tour-de-france-07": {
+        name: "Saint-Étienne",
+        question: "Who wins in Saint-Étienne?",
+        race: "2019 Tour de France, stage 8",
+        terrain: "Hilly",
+        day: "13 July 2019",
+        lent: "from a hilly stage of an earlier grand tour",
+      },
+    },
+    number: (value) => new Intl.NumberFormat("en-GB").format(value),
+
+    title: "Pick your rider. Live the final.",
+    promise: (draws) =>
+      `Each start plays a scenario taken from ${draws} races simulated from real results.`,
+    card: ({ race, terrain }, riders) => `${race}. ${terrain}, ${riders} riders`,
+
+    chancesGiven: "The chances the model gave before the start, knowing nothing of the finish.",
+    chance: in100,
+    favourites: "The eight favourites",
+    another: "Another rider",
+    nobody: "Choose from the list",
+    option: (short, chance) => `${short}, ${chance}`,
+    distance: "Distance",
+    kilometres: (km) => `${km} km`,
+    speed: "Speed",
+    speeds: { normal: "Normal", fast: "Fast", ultra: "Ultra" },
+    launch: "Start the final",
+    seeFinish: "See the finish",
+
+    watching: (short, km) =>
+      `${short}, ${km === 1 ? "the last kilometre" : `the last ${km} kilometres`}`,
+    views: { television: "Live TV", helicopter: "Helicopter", map: "Map" },
+    view: (name) => `${name} of the simulated final`,
+    enlarge: (name) => `Enlarge: ${name}`,
+    pause: "Pause",
+    resume: "Resume",
+    skip: "Go to the finish",
+    note: ({ lent }) =>
+      "A simulation, not the real race. The finishing order comes from the model, " +
+      `the gaps on the line ${lent}. ` +
+      "The scenery, the map, the movements and the gaps before the line are staged. " +
+      "On the map, a gap becomes a distance at an assumed speed; " +
+      "riders too far behind wait at the foot of the road.",
+    tv: {
+      simulation: "SIMULATION",
+      arrival: "FINISH",
+      remaining: (km) => {
+        if (km <= 0) return "Finish"
+        if (km < 1) return `${Math.ceil(km * 100) * 10} m to go`
+        const digits = { minimumFractionDigits: 1, maximumFractionDigits: 1 }
+        return `${new Intl.NumberFormat("en-GB", digits).format(km)} km to go`
+      },
+      mark: (km) => (km < 0.999 ? `${Math.round(km * 1000)} m` : `${Math.round(km)} km`),
+      offscreen: (short, rank, gap) => `◀ ${short} ${ordinal(rank)}${gap ? `, ${gap}` : ""}`,
+    },
+
+    outcome: (short, place) =>
+      place === 1 ? `${short} wins!` : `${short} finishes ${ordinal(place)}`,
+    surprise: (short, often) =>
+      `Surprise: the model gave ${short} less than 1 chance in 100. ` +
+      `Together, the riders in that case win about ${often}\u00a0times out of 100.`,
+    wouldWin: (short, count) =>
+      `According to the model, if this were raced 100 times, ${short} would win ` +
+      (count === 0 ? "less than once" : count === 1 ? "about once" : `about ${count}\u00a0times`),
+    share: (kind, count) => `${kind}: ${count === 0 ? "less than 1" : count}`,
+    shares: ["Win", "2nd or 3rd", "4th to 10th", "Lower"],
+    scenario: "Your scenario",
+    real: ({ day }) => `The real race, ${day}`,
+    columns: ["Place", "Rider", "Gap"],
+    gap: (row) => gapSaid(row, "same time", "not classified"),
+    tableGap: (row) => gapSaid(row, clock(0), "not classified"),
+    given: (short, count) => `Before the start, the model gave ${short} ${in100(count)}.`,
+    provenance: ({ lent }) =>
+      "Your scenario is a simulation: the finishing order comes from the model, " +
+      `the gaps ${lent}.`,
+    replay: (name, seed, scenario) => `${name}, game ${seed}, scenario ${scenario}`,
+    again: "Play another scenario",
+    change: "Change rider",
+    home: "Change race",
+
+    independent: "An independent project, not affiliated with the organisers.",
+    credits: [
+      [
+        "Results: ",
+        ["UCI race results", "https://doi.org/10.17632/mkzht8948x"],
+        " by Jesse Korf, ",
+        ["CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"],
+        ". ",
+        ["Changes made", LICENCE],
+        ".",
+      ],
+      [
+        "Dates, stage numbers and types: contributors to ",
+        ["English Wikipedia", "https://en.wikipedia.org"],
+        ", ",
+        ["CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/"],
+        ". ",
+        ["Pages and versions read", LICENCE],
+        ".",
+      ],
+      [["Code and decisions", REPOSITORY], "."],
     ],
   },
 }

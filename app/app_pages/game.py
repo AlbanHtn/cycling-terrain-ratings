@@ -21,4 +21,10 @@ else:
     seed = st.session_state["game_seed"]
 
 finishes, riders, _ = tables()
-last_kilometre({"games": [game(finishes, riders, finish_id, seed) for finish_id in SHOWCASE]})
+last_kilometre(
+    {
+        # `?lang=en` opens the game in English; the button of the game does the rest
+        "language": "en" if st.query_params.get("lang") == "en" else "fr",
+        "games": [game(finishes, riders, finish_id, seed) for finish_id in SHOWCASE],
+    }
+)

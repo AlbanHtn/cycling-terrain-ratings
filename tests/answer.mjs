@@ -128,7 +128,18 @@ const DRAWN = { television: "drawTelevision", helicopter: "drawHelicopter", map:
 
 // what the picture of one moment of a final says in one of the views, and whether chance was asked
 // for anything; a small view is drawn without the ranking
-async function drawn(view, game, n, chosen, km, u, roll, size = [343, 300], small = false) {
+async function drawn(
+  view,
+  game,
+  n,
+  chosen,
+  km,
+  u,
+  roll,
+  size = [343, 300],
+  small = false,
+  language = "fr",
+) {
   const draw = (await beside(`${view}.mjs`))[DRAWN[view]]
   const { film, packAt, stateAt } = await beside("motion.mjs")
   const { TEXTS } = await beside("texts.mjs")
@@ -144,7 +155,7 @@ async function drawn(view, game, n, chosen, km, u, roll, size = [343, 300], smal
     roll,
     seconds: 4.2,
     names: game.riders.map((rider) => rider.short),
-    texts: TEXTS.fr,
+    texts: TEXTS[language],
     small,
   }
   const { context, written, circles, colours, seen } = recorder()
@@ -194,7 +205,19 @@ async function sweep(view, game, km, steps) {
   return pictures
 }
 
-const own = { ends, along, farthest, pack, elapsed, drawn, sweep }
+// the keys of a language with what kind of text each holds
+async function shape(language) {
+  const { TEXTS } = await beside("texts.mjs")
+  const of = (value) => {
+    if (typeof value === "function") return `function/${value.length}`
+    if (Array.isArray(value)) return value.map(of)
+    if (typeof value === "string") return "text"
+    return Object.fromEntries(Object.entries(value).map(([key, held]) => [key, of(held)]))
+  }
+  return of(TEXTS[language])
+}
+
+const own = { shape, ends, along, farthest, pack, elapsed, drawn, sweep }
 
 const answers = await Promise.all(
   JSON.parse(readFileSync(0, "utf-8")).map(([name, ...given]) => {
