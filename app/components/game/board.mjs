@@ -6,11 +6,14 @@ import { COLOURS } from "./motion.mjs"
 
 export const MINE = "#f2b705"
 export const INK = "#14212b"
-export const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+export const FONT = '"Barlow Condensed", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
 // riders of the ranking always written
 export const FIRST_LISTED = 5
 
 export const between = (x, low, high) => Math.min(high, Math.max(low, x))
+
+// how high what is written in a picture of this width is
+export const lettering = (width) => between(width / 25, 13, 19)
 
 function roundBox(context, x, y, width, height, radius) {
   context.beginPath()
@@ -51,7 +54,7 @@ const apart = (rider, size) => (rider.rank > FIRST_LISTED ? size * 0.5 : 0)
 
 // what the ranking says and the place it takes; a name too long for the picture is cut
 function ranking(context, width, { state, km, names, texts }) {
-  const size = between(width / 28, 12, 16)
+  const size = lettering(width)
   const mine = state.find((rider) => rider.mine)
   const first = state.filter((rider) => rider.rank <= FIRST_LISTED)
   const rows = first.includes(mine) ? first : [...first, mine]

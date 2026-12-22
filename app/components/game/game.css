@@ -22,10 +22,12 @@
 }
 
 h1 {
+  /* as high as the button beside it */
+  min-height: 2.75rem;
   margin: 0.5rem 0;
   /* clear of the menu of the app when a screen scrolls to it */
   scroll-margin-top: 5rem;
-  font-family: var(--st-heading-font);
+  font-family: "Barlow Condensed", var(--st-heading-font);
   font-size: clamp(1.6rem, 1.2rem + 2vw, 2.4rem);
   line-height: 1.15;
 }
@@ -41,7 +43,7 @@ h1:focus-visible {
 
 h2 {
   margin: 0 0 0.5rem;
-  font-family: var(--st-heading-font);
+  font-family: "Barlow Condensed", var(--st-heading-font);
   font-size: 1rem;
   line-height: 1.25;
 }
@@ -101,6 +103,13 @@ label:has(input:focus-visible) {
   margin: 0.25rem 0 0.25rem 0.75rem;
 }
 
+.card strong,
+.rider strong {
+  font-family: "Barlow Condensed", var(--st-heading-font);
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
 /* home */
 .cards {
   display: grid;
@@ -135,10 +144,6 @@ label:has(input:focus-visible) {
 .card strong,
 .card span {
   padding: 0 1rem;
-}
-
-.card strong {
-  font-size: 1.3rem;
 }
 
 .sky { fill: #8fc3e3; }
@@ -271,6 +276,7 @@ input[type="radio"] {
 }
 
 .final h1 {
+  min-height: 0;
   margin: 0;
   font-size: 1.15rem;
 }

@@ -92,20 +92,23 @@ function elapsed(km, speed, step) {
   return time
 }
 
-// a context that records what is written and where, the centre of each circle, the colours asked
-// for and how often it is drawn on; every letter is 7 pixels wide
+// a context that records what is written, where and in what font, the centre of each circle, the
+// colours asked for and how often it is drawn on; a letter is half as wide as it is high, more than
+// in the font of the game
 function recorder() {
   const written = []
   const circles = []
   const colours = new Set()
   let align = "left"
-  const measured = (text) => 7 * String(text).length
+  let font = ""
+  const size = () => Number(font.match(/([\d.]+)px/)[1])
+  const measured = (text) => 0.5 * size() * String(text).length
   const target = {
     measureText: (text) => ({ width: measured(text) }),
     createLinearGradient: () => ({ addColorStop() {} }),
     fillText: (text, x, y) => {
       const left = x - measured(text) * { left: 0, center: 0.5, right: 1 }[align]
-      written.push({ text, left, right: left + measured(text), y })
+      written.push({ text, left, right: left + measured(text), y, size: size(), font })
     },
   }
   const seen = { calls: 0 }
@@ -117,6 +120,7 @@ function recorder() {
     get: (found, name) => (name in found ? found[name] : () => seen.calls++),
     set: (_, name, value) => {
       if (name === "textAlign") align = value
+      if (name === "font") font = value
       if (name.endsWith("Style") && typeof value === "string") colours.add(value)
       return true
     },

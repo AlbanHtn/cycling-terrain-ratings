@@ -11,7 +11,7 @@
 //   small    the view is one of the two small ones: only the rider chosen is named
 
 import { FIRST_LISTED, FONT, INK, MINE, between, pill, pillWidth } from "./board.mjs"
-import { freeBox, nameBox, writtenOver } from "./board.mjs"
+import { freeBox, lettering, nameBox, writtenOver } from "./board.mjs"
 import { ABREAST, COLOURS, ROLL_SECONDS, finalSeconds, noise } from "./motion.mjs"
 import { SCENERY, crestOf, house, treeInProfile } from "./scenery.mjs"
 
@@ -286,7 +286,7 @@ function cyclist(context, size, jersey, turn) {
 export function drawTelevision(context, width, height, moment) {
   const { state, pack, terrain, u, km, roll, seconds, names, texts, small } = moment
   const frame = frameOf(width, height, SCENERY[terrain])
-  const size = between(width / 28, 12, 16)
+  const size = lettering(width)
 
   // the scenery follows the share ridden, so the speed chosen only changes the clock
   const world = PACE * width * finalSeconds(km, "normal")

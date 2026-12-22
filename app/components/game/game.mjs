@@ -398,6 +398,18 @@ function result(play) {
 
 const SCREENS = { home, choice, final, result }
 
+// A typeface named in the style sheet of the component is not taken: it lives in a shadow tree. It
+// is given to the document instead, once. Without it the texts keep the font of the system; when it
+// arrives during the final, the next picture takes it, since one is drawn at every frame.
+let fonts = null
+const loadFonts = () =>
+  Promise.allSettled(
+    Object.entries(FONTS).map(async ([weight, address]) => {
+      const face = new FontFace("Barlow Condensed", `url(${address})`, { weight })
+      document.fonts.add(await face.load())
+    }),
+  )
+
 function start({ games }) {
   const play = {
     games,
@@ -488,4 +500,5 @@ export default function ({ data, parentElement }) {
   play.root = root
   root.querySelector(".language").onclick = () => play.speak(play.texts.other.language)
   play.draw()
+  fonts ??= loadFonts()
 }

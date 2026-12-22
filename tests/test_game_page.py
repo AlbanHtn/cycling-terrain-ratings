@@ -1,5 +1,6 @@
 """The page of the game, run on the published tables, and the texts it shows."""
 
+import base64
 import json
 import re
 from datetime import date
@@ -99,8 +100,32 @@ def test_the_script_sent_to_the_browser_is_one_module(tmp_path, monkeypatch):
     (tmp_path / "game.mjs").write_text(script, encoding="utf-8")
 
     assert answer(tmp_path / "game.mjs", [["default.constructor.name"]]) == ["Function"]
+    assert script.startswith("const FONTS = {")
     assert not [line for line in script.splitlines() if line.startswith("import")]
     assert {path.name for path in GAME.glob("*.mjs")} == set(MODULES)
+
+
+def test_the_typeface_travels_with_the_component(monkeypatch):
+    monkeypatch.syspath_prepend(ROOT / "app")
+    from game_component import fonts
+
+    said = fonts()
+
+    assert set(said) == {"600", "700"}
+    for weight, address in said.items():
+        kind, held = address.split(",")
+        letters = base64.b64decode(held)
+        assert kind == "data:font/woff2;base64"
+        assert letters == (GAME / f"fonts/barlow-condensed-{weight}.woff2").read_bytes()
+        assert letters.startswith(b"wOF2")
+        assert len(letters) < 30_000
+
+
+def test_the_licence_of_the_typeface_is_beside_it():
+    said = (GAME / "fonts/OFL.txt").read_text(encoding="utf-8")
+
+    assert "The Barlow Project Authors" in said
+    assert "SIL Open Font License, Version 1.1" in said
 
 
 def test_the_two_languages_have_the_same_texts():

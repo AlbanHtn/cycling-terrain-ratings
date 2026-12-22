@@ -73,10 +73,24 @@ def test_every_view_can_be_drawn_at_every_moment(said, view, km):
     assert pictures == 4 * 10 * 4 * 9
 
 
+@pytest.mark.parametrize(
+    ("size", "high"), [((288, 164), 13), ((343, 375), 343 / 25), ((712, 480), 19)]
+)
+@pytest.mark.parametrize("view", VIEWS)
+def test_what_is_written_in_a_view_grows_with_it(said, view, size, high):
+    first = said["scenarios"][0]["order"][0]
+    (picture,) = drawn(view, said, [(0, first, 1, 0)], size)
+    written = {text["text"]: text["size"] for text in picture["written"]}
+
+    assert written["SIMULATION"] == pytest.approx(high)
+    assert written[said["riders"][first]["short"]] == pytest.approx(high)
+    assert all('"Barlow Condensed"' in text["font"] for text in picture["written"])
+
+
 def overlap(one, other):
-    # letters are 12 pixels high at least, with a margin around what they say
+    # what is written has a margin around it, of 0.3 of its height above and below
     beside = one["right"] < other["left"] or other["right"] < one["left"]
-    return not beside and abs(one["y"] - other["y"]) < 18
+    return not beside and abs(one["y"] - other["y"]) < 0.75 * (one["size"] + other["size"])
 
 
 @pytest.mark.parametrize("size", LARGE)
@@ -165,4 +179,4 @@ def test_the_name_on_the_map_is_not_hidden_and_seldom_hides_a_mark(said, size):
         assert not any(overlap(name, other) for other in over)
         hiding += any(overlap(name, mark) for mark in picture["written"][:4])
     # a short view may leave no place clear of the marks, with letters wider here than they are
-    assert hiding <= (len(moments) * 0.02 if size == LARGE[1] else 0)
+    assert hiding <= (len(moments) * 0.05 if size == LARGE[1] else 0)

@@ -1,7 +1,8 @@
 // The road of the final and where everyone is on it. The road is drawn by hand, one per terrain:
 // it is not that of the stage. A gap in seconds is a distance at the speed staged for the terrain.
 
-import { INK, MINE, between, freeBox, nameBox, pill, pillWidth, writtenOver } from "./board.mjs"
+import { INK, MINE, between, pill, pillWidth } from "./board.mjs"
+import { freeBox, lettering, nameBox, writtenOver } from "./board.mjs"
 import { COLOURS } from "./motion.mjs"
 import { SCENERY, crestOf } from "./scenery.mjs"
 
@@ -78,7 +79,7 @@ function smoothed(given) {
 function traced(terrain, width, height, wide, small) {
   const { road } = MAPS[terrain]
   // in a large view the flag stays below the word simulation and the distance left
-  const size = between(width / 28, 12, 16)
+  const size = lettering(width)
   const last = road.at(-1)[1]
   const flag = 12 + 3.5 * size + 3 * wide
   const top = small ? 0 : Math.max(0.06 * height, (flag - last * height) / (1 - last))
@@ -173,7 +174,7 @@ function besideRoad(context, points, at, text, size, wide, width, height) {
 // Says whether the rider chosen is out of the picture: never, since everyone is on the map.
 export function drawMap(context, width, height, moment) {
   const { state, pack, terrain, u, km, names, texts, small } = moment
-  const size = between(width / 28, 12, 16)
+  const size = lettering(width)
   const wide = between(0.035 * width, 5, 15)
   const points = roadOf(terrain, width, height, wide, small)
   const place = (share) => {

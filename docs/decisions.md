@@ -3117,9 +3117,9 @@ a prototype that is thrown away. "Before" is the game at `4226f8c`.
   final, where a phone has no height to spare. Switching keeps the game being played.
   - Rejected: following the language of the browser. The game was designed to open in French, and a
     link that asks for English is enough to send it to someone who does not read French.
-- Barlow Condensed is used for the titles, the names and what is written in the picture. The rest
-  keeps the font of the app, and the other pages do not change. It is free (SIL Open Font License
-  1.1) and narrow, so a name takes less room at the same size. Two files of 22 kB, the weights 600
+- Barlow Condensed is used for the titles, the names on the cards and what is written in the picture.
+  The rest keeps the font of the app, and the other pages do not change. It is free (SIL Open Font
+  License 1.1) and narrow, so a name takes less room at the same size. Two files of 22 kB, the weights 600
   and 700, are kept in the repository with the licence and sent with the component: a visitor's
   browser asks no other site for them. If the font does not load, the game shows the system one.
   - Rejected: the font of the app everywhere. It needs no file, but it is wider and says nothing of

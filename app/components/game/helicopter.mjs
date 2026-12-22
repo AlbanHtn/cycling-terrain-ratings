@@ -1,7 +1,8 @@
 // The final seen from a helicopter: the same moment as television.mjs, over a longer stretch of
 // road. Fields, trees, roofs and bends are staged, and nothing is left to chance.
 
-import { FIRST_LISTED, INK, MINE, between, freeBox, nameBox, pill, writtenOver } from "./board.mjs"
+import { FIRST_LISTED, INK, MINE, between, pill } from "./board.mjs"
+import { freeBox, lettering, nameBox, writtenOver } from "./board.mjs"
 import { ABREAST, COLOURS, ROLL_SECONDS, finalSeconds, noise } from "./motion.mjs"
 import { SCENERY } from "./scenery.mjs"
 import { CASUAL, GREY } from "./television.mjs"
@@ -160,7 +161,7 @@ function fromAbove(context, length, jersey, sway, ringed) {
 export function drawHelicopter(context, width, height, moment) {
   const { state, pack, terrain, u, km, roll, seconds, names, small } = moment
   const scenery = SCENERY[terrain]
-  const size = between(width / 28, 12, 16)
+  const size = lettering(width)
   const length = between(width / SEEN, 9, 34)
 
   // the leader keeps one place in the picture; after the line the ground and the riders share what
