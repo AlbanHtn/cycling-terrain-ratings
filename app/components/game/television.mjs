@@ -1,18 +1,24 @@
 // The final drawn as television would show it: a camera beside the front of the race, riders in
-// profile on a road that climbs, the finish arch coming up. The same moment always gives the same
-// picture: nothing here is left to chance, and nothing here moves a rider.
+// profile on the road of the terrain, the finish arch coming up. The same moment always gives the
+// same picture: nothing here is left to chance, and nothing here moves a rider.
 //
-// moment = { state, u, km, roll, seconds, names, texts }
+// moment = { state, pack, terrain, u, km, roll, seconds, names, texts }
 //   state    riders as `stateAt` gives them; `offset` is in bicycle lengths behind the first
+//   pack     the other riders as `packAt` gives them, drawn in grey and never named
 //   u        share of the final ridden; roll: share of the crossing of the line, once u is 1
 //   seconds  time watched, for the legs and the crowd
 //   names    short name of each rider, by rider number; texts: one language of texts.mjs
 
 import { FIRST_LISTED, FONT, INK, MINE, between, pill, pillWidth } from "./board.mjs"
-import { COLOURS, ROLL_SECONDS, finalSeconds, noise } from "./motion.mjs"
+import { ABREAST, COLOURS, ROLL_SECONDS, finalSeconds, noise } from "./motion.mjs"
+import { SCENERY, crestOf, house, treeInProfile } from "./scenery.mjs"
 
 // the riders are real people and the data say nothing of their looks: one tone for all of them
 const SKIN = "#d3a27c"
+// the jersey of the riders who are not named
+const GREY = "#aab3b9"
+// lanes the pack rides in
+const FILES = 4
 const FACES = ["#e8bd9b", "#c68b62", "#8d5a3b"]
 const CASUAL = ["#8e9aaf", "#cdb4db", "#ffc8a2", "#bde0a8", "#f3d98b", "#7aa5c9", "#d98b8b"]
 // the scenery runs this share of the width per second of the final at normal speed
@@ -22,18 +28,12 @@ const CADENCE = 1.4
 // bicycle lengths behind the first up to which the camera follows the rider chosen
 const REACH = 8
 
-// from the farthest to the nearest; `speed` is the share of the road's scroll they follow
-const RIDGES = [
-  { speed: 0.04, base: 0.62, tall: 0.34, size: 7, colour: "#a9bfd3", seed: 1 },
-  { speed: 0.12, base: 0.68, tall: 0.25, size: 10, colour: "#7f9fb0", seed: 4 },
-  { speed: 0.3, base: 0.75, tall: 0.15, size: 14, colour: "#5c8467", seed: 8 },
-]
-
-function frameOf(width, height) {
+function frameOf(width, height, scenery) {
   return {
     width,
     height,
-    slope: (0.13 * height) / width,
+    scenery,
+    slope: (scenery.slope * height) / width,
     base: 0.74 * height,
     thick: 0.11 * height,
   }
@@ -42,10 +42,10 @@ function frameOf(width, height) {
 // height of the top edge of the road at a given x
 const ground = (frame, x) => frame.base - frame.slope * x
 
-function sky(context, { width, height }, scroll) {
+function sky(context, { width, height, scenery }, scroll) {
   const gradient = context.createLinearGradient(0, 0, 0, height * 0.7)
-  gradient.addColorStop(0, "#6aa9de")
-  gradient.addColorStop(1, "#d6ebf7")
+  gradient.addColorStop(0, scenery.sky[0])
+  gradient.addColorStop(1, scenery.sky[1])
   context.fillStyle = gradient
   context.fillRect(0, 0, width, height)
   context.fillStyle = "rgba(255, 255, 255, 0.85)"
@@ -65,9 +65,7 @@ function ridge(context, { width, height }, scroll, layer) {
   context.moveTo(0, height)
   for (let x = 0; x <= width + 6; x += 6) {
     const t = ((x + scroll * layer.speed) / width) * layer.size + layer.seed
-    const crest =
-      0.6 * Math.abs(Math.sin(t)) + 0.3 * Math.abs(Math.sin(2.7 * t + 1)) + 0.1 * Math.sin(7 * t)
-    context.lineTo(x, height * (layer.base - layer.tall * crest))
+    context.lineTo(x, height * (layer.base - layer.tall * crestOf(layer, t)))
   }
   context.lineTo(width + 6, height)
   context.closePath()
@@ -81,27 +79,26 @@ function along(frame, scroll, pitch) {
   return Array.from({ length: last - first + 1 }, (_, i) => first + i)
 }
 
-function pines(context, frame, scroll, arch) {
+function trees(context, frame, scroll, arch) {
   const pitch = 38
   for (const k of along(frame, scroll, pitch)) {
     const world = k * pitch + 14 * noise(11, k)
     const toGo = arch - world
-    if (toGo < 0.3 * frame.width || noise(12, k) > 0.55) continue
+    if (toGo < 0.3 * frame.width || noise(12, k) > frame.scenery.density) continue
     const x = world - scroll
     const tall = frame.height * (0.1 + 0.11 * noise(13, k))
-    const foot = ground(frame, x) - 0.01 * frame.height
-    const wide = tall * 0.38
-    context.fillStyle = "#1f4d36"
-    for (let tier = 0; tier < 3; tier++) {
-      const top = foot - tall + tier * tall * 0.26
-      const bottom = foot - tall * (0.5 - tier * 0.25)
-      context.beginPath()
-      context.moveTo(x, top)
-      context.lineTo(x + wide * (0.55 + 0.25 * tier), bottom)
-      context.lineTo(x - wide * (0.55 + 0.25 * tier), bottom)
-      context.closePath()
-      context.fill()
-    }
+    treeInProfile(context, frame.scenery, x, ground(frame, x) - 0.01 * frame.height, tall)
+  }
+}
+
+// the houses of the town where the stage ends
+function town(context, frame, scroll, arch) {
+  const size = 0.13 * frame.height
+  for (const k of along(frame, scroll, size)) {
+    const world = k * size
+    if (arch - world > 1.6 * frame.width || noise(51, k) >= frame.scenery.houses) continue
+    const x = world - scroll
+    house(context, k, x, ground(frame, x) - 0.004 * frame.height, size)
   }
 }
 
@@ -174,7 +171,7 @@ function road(context, frame, scroll, arch) {
     context.fill()
   }
   // the verge below the road, then the road itself
-  band(0, width, thick, 1.2 * frame.height, "#3f6b4a")
+  band(0, width, thick, 1.2 * frame.height, frame.scenery.verge)
   band(0, width, 0, thick, "#5b6168")
   band(0, width, 0, thick * 0.05, "#d9dde0")
   band(0, width, thick * 0.95, thick, "#d9dde0")
@@ -282,9 +279,10 @@ function cyclist(context, size, jersey, turn) {
   context.fill()
 }
 
+// Says whether the rider chosen is behind the picture.
 export function drawTelevision(context, width, height, moment) {
-  const { state, u, km, roll, seconds, names, texts } = moment
-  const frame = frameOf(width, height)
+  const { state, pack, terrain, u, km, roll, seconds, names, texts } = moment
+  const frame = frameOf(width, height, SCENERY[terrain])
   const size = between(width / 28, 12, 16)
 
   // the scenery follows the share ridden, so the speed chosen only changes the clock
@@ -297,7 +295,8 @@ export function drawTelevision(context, width, height, moment) {
   const mine = state.find((rider) => rider.mine)
   const followed = between((REACH + 3 - mine.offset) / 3, 0, 1)
   const near = fifth + Math.max(0, Math.min(mine.offset, REACH) - fifth) * followed + 1
-  const length = between((0.55 * width) / Math.max(near, 6), width / 17, height * 0.4)
+  const { wide: least, ridges } = frame.scenery
+  const length = between((0.55 * width) / Math.max(near, least), width / 17, height * 0.4)
   // the first rider keeps one place in the picture, then sprints through the line
   const start = 0.55 * width
   const finish = 0.8 * width + (fifth + 2) * length
@@ -305,31 +304,47 @@ export function drawTelevision(context, width, height, moment) {
   const leader = start + first * roll + (finish - start - first) * roll * roll
 
   sky(context, frame, scroll)
-  for (const layer of RIDGES) ridge(context, frame, scroll, layer)
-  pines(context, frame, scroll, arch)
+  for (const layer of ridges) ridge(context, frame, scroll, layer)
+  trees(context, frame, scroll, arch)
+  town(context, frame, scroll, arch)
   crowd(context, frame, scroll, arch, seconds)
   barrier(context, frame, scroll, arch)
   road(context, frame, scroll, arch)
   gantry(context, frame, scroll, arch, texts)
 
+  const across = (offset) => leader - (offset - state[0].offset) * length
+  const ride = (x, foot, scale, colour, salt, number) => {
+    if (x < -length || x > width + length) return
+    const pace = CADENCE * (0.92 + 0.16 * noise(salt, number))
+    context.save()
+    context.translate(x, foot)
+    context.rotate(-Math.atan(frame.slope))
+    const turn = 2 * Math.PI * (seconds * pace + noise(salt + 1, number))
+    cyclist(context, length * scale, colour, turn)
+    context.restore()
+  }
+
+  // the pack behind the riders named, from the far side of the road to the near one; each is moved
+  // back by less than what separates two of them, so the order holds
+  for (let file = 0; file < FILES; file++) {
+    for (const { index, offset } of pack.filter((rider) => rider.index % FILES === file)) {
+      const x = across(offset + 0.8 * ABREAST * noise(35, index))
+      const foot = ground(frame, x) + frame.thick * (0.26 + 0.19 * file)
+      ride(x, foot, 0.9 + 0.03 * file, GREY, 33, index)
+    }
+  }
+
   // two lanes; the far one is drawn first, a little smaller
   const placed = state
     .map((rider) => {
       const lane = rider.rider % 2
-      const x = leader - (rider.offset - state[0].offset) * length
+      const x = across(rider.offset)
       return { rider, lane, x, foot: ground(frame, x) + frame.thick * (lane ? 0.38 : 0.78) }
     })
     .sort((a, b) => b.lane - a.lane || a.x - b.x)
   const jersey = (rider) => (rider.mine ? MINE : COLOURS[rider.colour])
   for (const { rider, x, lane, foot } of placed) {
-    if (x < -length || x > width + length) continue
-    const pace = CADENCE * (0.92 + 0.16 * noise(31, rider.rider))
-    context.save()
-    context.translate(x, foot)
-    context.rotate(-Math.atan(frame.slope))
-    const turn = 2 * Math.PI * (seconds * pace + noise(32, rider.rider))
-    cyclist(context, length * (lane ? 0.93 : 1), jersey(rider), turn)
-    context.restore()
+    ride(x, foot, lane ? 0.93 : 1, jersey(rider), 31, rider.rider)
   }
 
   const high = size * 1.6
@@ -348,6 +363,5 @@ export function drawTelevision(context, width, height, moment) {
     pill(context, left, top, names[rider.rider], size, jersey(rider), rider.mine ? INK : "#fff")
   }
 
-  // whether the rider chosen is behind the picture
   return placed.find(({ rider }) => rider.mine).x <= -0.3 * length
 }

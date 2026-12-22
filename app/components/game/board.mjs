@@ -37,17 +37,26 @@ function gapOf(texts, rider) {
   return texts.gap({ place: rider.rank, seconds: rider.told ? rider.seconds : null })
 }
 
-function leaderboard(context, rows, { names, texts }, size) {
+// the text, or as much of it as fits followed by an ellipsis
+function shortened(context, text, room) {
+  if (context.measureText(text).width <= room) return text
+  let kept = text.length
+  while (kept > 1 && context.measureText(`${text.slice(0, kept).trimEnd()}…`).width > room) kept--
+  return `${text.slice(0, kept).trimEnd()}…`
+}
+
+// `room` is the most the ranking can be wide: a name too long for it is cut
+function leaderboard(context, rows, { names, texts }, size, room) {
   const row = size * 1.5
   const pad = size * 0.5
   context.font = `600 ${size}px ${FONT}`
-  const widest = Math.max(
-    ...rows.map((rider) => {
-      const said = (text) => context.measureText(text).width
-      return said(names[rider.rider]) + said(gapOf(texts, rider))
-    }),
-  )
-  const wide = pad * 2 + size * 3.2 + widest + size * 0.8
+  const said = (text) => context.measureText(text).width
+  const around = pad * 2 + size * 3.2 + size * 0.8
+  const lines = rows.map((rider) => {
+    const gap = gapOf(texts, rider)
+    return { gap, name: shortened(context, names[rider.rider], room - around - said(gap)) }
+  })
+  const wide = around + Math.max(...lines.map(({ name, gap }) => said(name) + said(gap)))
   // the rider chosen stands apart when out of the first ones
   const apart = (rider) => (rider.rank > FIRST_LISTED ? pad : 0)
   const high = pad * 2 + rows.length * row + apart(rows.at(-1))
@@ -71,9 +80,9 @@ function leaderboard(context, rows, { names, texts }, size) {
       context.fillRect(8 + pad + size * 1.5, y + row / 2 - size * 0.35, size * 0.7, size * 0.7)
       context.fillStyle = "#fff"
     }
-    context.fillText(names[rider.rider], 8 + pad + size * 2.4, y + row / 2)
+    context.fillText(lines[index].name, 8 + pad + size * 2.4, y + row / 2)
     context.textAlign = "right"
-    context.fillText(gapOf(texts, rider), 8 + wide - pad, y + row / 2)
+    context.fillText(lines[index].gap, 8 + wide - pad, y + row / 2)
   })
 }
 
@@ -83,7 +92,11 @@ export function drawBoard(context, width, height, moment, behind) {
   const size = between(width / 28, 12, 16)
   const mine = state.find((rider) => rider.mine)
   const rows = state.filter((rider) => rider.rank <= FIRST_LISTED)
-  leaderboard(context, rows.includes(mine) ? rows : [...rows, mine], moment, size)
+  // the widest the corner gets during the final, so that a name is cut once and for all
+  const corners = [texts.tv.simulation, texts.tv.remaining(km)]
+  const widest = Math.max(...corners.map((text) => pillWidth(context, text, size)))
+  const room = width - 16 - widest - size / 2
+  leaderboard(context, rows.includes(mine) ? rows : [...rows, mine], moment, size, room)
 
   const corner = (text, y, fill, ink) =>
     pill(context, width - pillWidth(context, text, size) - 8, y, text, size, fill, ink)

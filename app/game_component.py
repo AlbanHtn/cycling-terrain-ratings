@@ -8,7 +8,15 @@ import streamlit as st
 
 _SOURCES = Path(__file__).resolve().parent / "components/game"
 # in the order of their dependencies
-MODULES = ("motion.mjs", "story.mjs", "texts.mjs", "board.mjs", "television.mjs", "game.mjs")
+MODULES = (
+    "motion.mjs",
+    "story.mjs",
+    "texts.mjs",
+    "board.mjs",
+    "scenery.mjs",
+    "television.mjs",
+    "game.mjs",
+)
 
 
 def assembled(names: Sequence[str]) -> str:

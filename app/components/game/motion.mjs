@@ -19,7 +19,7 @@ const SLIDE = 0.12
 // lost before the start
 const LOSS_PER_KM = { mountain: 30, hilly: 15, flat: 12 }
 // bicycle lengths between two riders of the pack, who ride several abreast
-const ABREAST = 0.3
+export const ABREAST = 0.3
 // bicycle lengths behind the first for a gap, tighter as it grows
 const lengths = (seconds) => 3.6 * Math.log1p(seconds)
 

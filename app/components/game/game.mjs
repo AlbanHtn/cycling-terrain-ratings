@@ -2,7 +2,7 @@
 // server gives the race once and is never called back.
 
 import { drawBoard } from "./board.mjs"
-import { COLOURS, advance, film, startClock, stateAt } from "./motion.mjs"
+import { COLOURS, advance, film, packAt, startClock, stateAt } from "./motion.mjs"
 import { chances, comparison, dots, outcome } from "./story.mjs"
 import { drawTelevision } from "./television.mjs"
 import { TEXTS } from "./texts.mjs"
@@ -189,9 +189,11 @@ function paint(play) {
   }
   context.setTransform(ratio, 0, 0, ratio, 0, 0)
   const { u, roll, seconds } = play.clock
-  const { km, names, texts } = play
+  const { game, chosen, km, names, texts } = play
+  const { terrain } = game
   const state = stateAt(play.film, u)
-  const moment = { state, u, km, roll, seconds, names, texts }
+  const pack = packAt(game.scenarios[play.scenario], chosen, km, terrain, u)
+  const moment = { state, pack, terrain, u, km, roll, seconds, names, texts }
   const behind = drawTelevision(context, width, height, moment)
   drawBoard(context, width, height, moment, behind)
 }

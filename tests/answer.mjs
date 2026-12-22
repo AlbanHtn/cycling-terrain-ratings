@@ -92,30 +92,44 @@ function elapsed(km, speed, step) {
   return time
 }
 
-// a context that records what is written and how often it is drawn on
+// a context that records what is written and where, the colours asked for and how often it is drawn
+// on; every letter is 7 pixels wide
 function recorder() {
-  const texts = []
+  const written = []
+  const colours = new Set()
+  let align = "left"
+  const measured = (text) => 7 * String(text).length
   const target = {
-    measureText: (text) => ({ width: 7 * String(text).length }),
+    measureText: (text) => ({ width: measured(text) }),
     createLinearGradient: () => ({ addColorStop() {} }),
-    fillText: (text) => texts.push(text),
+    fillText: (text, x, y) => {
+      const left = x - measured(text) * { left: 0, center: 0.5, right: 1 }[align]
+      written.push({ text, left, right: left + measured(text), y })
+    },
   }
   const seen = { calls: 0 }
   const context = new Proxy(target, {
     get: (found, name) => (name in found ? found[name] : () => seen.calls++),
-    set: () => true,
+    set: (_, name, value) => {
+      if (name === "textAlign") align = value
+      if (name.endsWith("Style") && typeof value === "string") colours.add(value)
+      return true
+    },
   })
-  return { context, texts, seen }
+  return { context, written, colours, seen }
 }
 
 // what the picture of one moment of a final says, and whether chance was asked for anything
 async function drawn(game, n, chosen, km, u, roll, size = [343, 300]) {
-  const { film, stateAt } = await beside("motion.mjs")
+  const { film, packAt, stateAt } = await beside("motion.mjs")
   const { TEXTS } = await beside("texts.mjs")
   const { drawBoard } = await beside("board.mjs")
-  const state = stateAt(film(game.scenarios[n], chosen, km, n, game.terrain), u)
+  const { terrain } = game
+  const state = stateAt(film(game.scenarios[n], chosen, km, n, terrain), u)
   const moment = {
     state,
+    pack: packAt(game.scenarios[n], chosen, km, terrain, u),
+    terrain,
     u,
     km,
     roll,
@@ -123,7 +137,7 @@ async function drawn(game, n, chosen, km, u, roll, size = [343, 300]) {
     names: game.riders.map((rider) => rider.short),
     texts: TEXTS.fr,
   }
-  const { context, texts, seen } = recorder()
+  const { context, written, colours, seen } = recorder()
   const random = Math.random
   Math.random = () => {
     throw new Error("the drawing asked for chance")
@@ -134,7 +148,13 @@ async function drawn(game, n, chosen, km, u, roll, size = [343, 300]) {
   } finally {
     Math.random = random
   }
-  return { texts, calls: seen.calls, mine: state.find((rider) => rider.mine) }
+  return {
+    texts: written.map(({ text }) => text),
+    written,
+    colours: [...colours],
+    calls: seen.calls,
+    mine: state.find((rider) => rider.mine),
+  }
 }
 
 // draws a final from end to end on several sizes; how many pictures were drawn
