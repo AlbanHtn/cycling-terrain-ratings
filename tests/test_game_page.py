@@ -204,6 +204,8 @@ def test_the_credits_are_in_the_game():
         ("tv.remaining", [4.24], "Il reste 4,2 km"),
         ("tv.remaining", [0.804], "Il reste 810 m"),
         ("tv.remaining", [0], "Arrivée"),
+        ("enlarge", ["Hélicoptère"], "Agrandir : Hélicoptère"),
+        ("view", ["Carte"], "Carte du final simulé"),
         ("tv.mark", [2.0000000000000004], "2 km"),
         ("tv.mark", [0.6000000000000001], "600 m"),
         ("tv.offscreen", ["Pinot", 23, "+1:20"], "◀ Pinot 23e, +1:20"),
@@ -219,7 +221,10 @@ def test_the_sentence_under_the_final_says_what_is_simulated_and_what_is_staged(
         said = french("note", stage)
 
         assert said.startswith("Simulation, pas la vraie course.")
-        assert "mis en scène" in said
+        assert (
+            "Le décor, la carte, les mouvements et les écarts avant la ligne sont mis en scène."
+            in said
+        )
 
 
 def test_the_result_says_it_is_simulated():

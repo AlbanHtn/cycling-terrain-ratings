@@ -2,6 +2,8 @@
 // server gives the races once and is never called back.
 
 import { drawBoard } from "./board.mjs"
+import { drawHelicopter } from "./helicopter.mjs"
+import { drawMap } from "./map.mjs"
 import { COLOURS, advance, film, packAt, startClock, stateAt } from "./motion.mjs"
 import { chances, comparison, dots, outcome, winnerGiven } from "./story.mjs"
 import { drawTelevision } from "./television.mjs"
@@ -10,6 +12,7 @@ import { TEXTS } from "./texts.mjs"
 const FAVOURITES = 8
 const DISTANCES = [1, 5, 10]
 const SPEEDS = ["normal", "fast", "ultra"]
+const VIEWS = { television: drawTelevision, helicopter: drawHelicopter, map: drawMap }
 const SVG = "http://www.w3.org/2000/svg"
 
 // what is being played, by place in the page
@@ -201,30 +204,45 @@ function choice(play) {
 // the system asks for less movement: the arrival is offered first
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
-function paint(play) {
-  const { canvas, context } = play.view
+// the context of a canvas as large as its box, or null when it has none
+function fitted(canvas) {
   const ratio = Math.min(window.devicePixelRatio || 1, 2)
   const width = canvas.clientWidth
   const height = canvas.clientHeight
-  if (!width || !height) return
+  if (!width || !height) return null
   if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
     canvas.width = Math.round(width * ratio)
     canvas.height = Math.round(height * ratio)
   }
+  const context = canvas.getContext("2d")
   context.setTransform(ratio, 0, 0, ratio, 0, 0)
+  return { context, width, height }
+}
+
+// The same moment in the three views. During the final the large one is drawn at every frame and
+// each small one every third frame, in turn; without a turn, all of them are.
+function paint(play, turn = null) {
   const { u, roll, seconds } = play.clock
   const { game, chosen, km, names, texts } = play
   const { terrain } = game
   const state = stateAt(play.film, u)
   const pack = packAt(game.scenarios[play.scenario], chosen, km, terrain, u)
   const moment = { state, pack, terrain, u, km, roll, seconds, names, texts }
-  const behind = drawTelevision(context, width, height, moment)
-  drawBoard(context, width, height, moment, behind)
+  play.slots.forEach((canvas, slot) => {
+    if (slot && turn !== null && turn % 3 !== slot) return
+    const box = fitted(canvas)
+    if (!box) return
+    const { context, width, height } = box
+    const shown = { ...moment, small: slot > 0 }
+    const behind = VIEWS[play.views[slot]](context, width, height, shown)
+    if (!slot) drawBoard(context, width, height, shown, behind)
+  })
 }
 
 // the clock of the final: one frame after another until the line is crossed, then the result
 function run(play) {
   let before = null
+  let turn = 0
   const frame = (now) => {
     if (play.loop !== frame || play.screen !== "final" || !play.root?.isConnected) return
     const passed = before === null ? 0 : (now - before) / 1000
@@ -234,7 +252,7 @@ function run(play) {
       play.show("result")
       return
     }
-    paint(play)
+    paint(play, turn++)
     requestAnimationFrame(frame)
   }
   play.loop = frame
@@ -243,9 +261,33 @@ function run(play) {
 
 function final(play) {
   const { game, texts, stage } = play
-  const canvas = element("canvas", { class: "view", role: "img", "aria-label": texts.view })
-  play.view = { canvas, context: canvas.getContext("2d") }
-  new ResizeObserver(() => paint(play)).observe(canvas)
+  // three places that do not move: what each shows is in play.views
+  const large = element("canvas", { class: "view", role: "img" })
+  const small = [1, 2].map((slot) => {
+    const canvas = element("canvas", { "aria-hidden": "true" })
+    const name = element("span")
+    const given = { type: "button", class: "small", onclick: () => swap(slot) }
+    return { canvas, name, node: element("button", given, canvas, name) }
+  })
+  const label = () => {
+    const [first, ...others] = play.views.map((view) => texts.views[view])
+    large.setAttribute("aria-label", texts.view(first))
+    small.forEach(({ name, node }, i) => {
+      name.textContent = others[i]
+      node.setAttribute("aria-label", texts.enlarge(others[i]))
+    })
+  }
+  // drawn at once, so that it also shows while the final is paused
+  const swap = (slot) => {
+    const { views } = play
+    ;[views[0], views[slot]] = [views[slot], views[0]]
+    label()
+    paint(play)
+  }
+  label()
+  play.slots = [large, ...small.map(({ canvas }) => canvas)]
+  const observer = new ResizeObserver(() => paint(play))
+  for (const canvas of play.slots) observer.observe(canvas)
 
   const pause = button(play.clock.paused ? texts.resume : texts.pause, () => {
     play.clock = { ...play.clock, paused: !play.clock.paused }
@@ -261,7 +303,12 @@ function final(play) {
   })
   return [
     title(texts.watching(game.riders[play.chosen].short, play.km)),
-    canvas,
+    element(
+      "div",
+      { class: "views" },
+      large,
+      element("div", { class: "aside" }, ...small.map(({ node }) => node)),
+    ),
     element("div", { class: "controls" }, pause, skip, speeds),
     element("p", { class: "note" }, texts.note(stage)),
   ]
@@ -366,7 +413,9 @@ function start({ games }) {
     skip: false,
     clock: startClock(),
     film: null,
-    view: null,
+    // the view in the large place, then in the two small ones; kept from one scenario to the next
+    views: ["television", "helicopter", "map"],
+    slots: [],
     loop: null,
     root: null,
   }

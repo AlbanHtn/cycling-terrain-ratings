@@ -80,13 +80,15 @@ def overlap(one, other):
 
 
 @pytest.mark.parametrize("size", LARGE)
-def test_no_name_of_the_helicopter_is_under_what_is_written_over_it(said, size):
+@pytest.mark.parametrize("view", ["television", "helicopter"])
+def test_no_name_is_under_what_is_written_over_the_view(said, view, size):
     moments = finishers(said, (0, 5, 12, 20), u=(0.2, 0.7, 1))
 
-    for picture in drawn("helicopter", said, moments, size):
+    for picture in drawn(view, said, moments, size):
         written = picture["written"]
         start = picture["texts"].index("1")
-        names, over = written[:start], written[start:]
+        names = [text for text in written[:start] if text["text"] != "ARRIVÉE"]
+        over = written[start:]
         assert names
         assert not any(overlap(name, other) for name, other in product(names, over))
 

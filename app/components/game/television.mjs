@@ -11,6 +11,7 @@
 //   small    the view is one of the two small ones: only the rider chosen is named
 
 import { FIRST_LISTED, FONT, INK, MINE, between, pill, pillWidth } from "./board.mjs"
+import { freeBox, nameBox, writtenOver } from "./board.mjs"
 import { ABREAST, COLOURS, ROLL_SECONDS, finalSeconds, noise } from "./motion.mjs"
 import { SCENERY, crestOf, house, treeInProfile } from "./scenery.mjs"
 
@@ -354,18 +355,26 @@ export function drawTelevision(context, width, height, moment) {
   const named = placed
     .filter(({ rider }) => rider.mine || (rider.rank === 1 && !small))
     .filter(inside)
-  const taken = []
+  const behind = placed.find(({ rider }) => rider.mine).x <= -0.3 * length
+  // over the rider, higher when the other name is there; below the ranking of a short view, under
+  // the road or ahead of the rider
+  const taken = writtenOver(context, width, height, moment, behind)
   for (const { rider, x, foot } of named) {
-    const wide = pillWidth(context, names[rider.rider], size)
-    const left = between(x - wide / 2, 4, width - wide - 4)
-    let top = foot - 0.95 * length - size * 1.8
-    // a name that would sit on the other goes above it
-    if (taken.some((box) => Math.abs(box.left - left) < Math.max(box.wide, wide))) {
-      top = Math.min(top, taken[0].top - high - 3)
-    }
-    taken.push({ left, wide, top })
-    pill(context, left, top, names[rider.rider], size, jersey(rider), rider.mine ? INK : "#fff")
+    const name = names[rider.rider]
+    const above = foot - 0.95 * length - size * 1.8
+    const below = ground(frame, x) + frame.thick + 0.3 * size
+    const ahead = x + 0.6 * length + pillWidth(context, name, size) / 2
+    const spots = [
+      [x, above],
+      [x, above - high - 3],
+      [x, below],
+      [ahead, foot - 0.45 * length - high / 2],
+    ]
+    const boxes = spots.map(([at, top]) => nameBox(context, name, size, at, top, width, height))
+    const box = freeBox(boxes, taken)
+    taken.push(box)
+    pill(context, box.left, box.top, name, size, jersey(rider), rider.mine ? INK : "#fff")
   }
 
-  return placed.find(({ rider }) => rider.mine).x <= -0.3 * length
+  return behind
 }

@@ -73,14 +73,16 @@ export const TEXTS = {
 
     watching: (short, km) =>
       `${short}, ${km === 1 ? "le dernier kilomètre" : `les ${km} derniers kilomètres`}`,
-    view: "Direct télé du final simulé",
+    views: { television: "Direct télé", helicopter: "Hélicoptère", map: "Carte" },
+    view: (name) => `${name} du final simulé`,
+    enlarge: (name) => `Agrandir\u00a0: ${name}`,
     pause: "Pause",
     resume: "Reprendre",
     skip: "Aller à l'arrivée",
     note: ({ lent }) =>
       "Simulation, pas la vraie course. L'ordre d'arrivée vient du modèle, " +
       `les écarts sur la ligne ${lent}. ` +
-      "Le décor, les mouvements et les écarts avant la ligne sont mis en scène.",
+      "Le décor, la carte, les mouvements et les écarts avant la ligne sont mis en scène.",
     // written in the picture of the final
     tv: {
       simulation: "SIMULATION",
