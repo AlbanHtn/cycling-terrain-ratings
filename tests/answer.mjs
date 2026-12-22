@@ -119,8 +119,12 @@ function recorder() {
   return { context, written, colours, seen }
 }
 
-// what the picture of one moment of a final says, and whether chance was asked for anything
-async function drawn(game, n, chosen, km, u, roll, size = [343, 300]) {
+const DRAWN = { television: "drawTelevision", helicopter: "drawHelicopter", map: "drawMap" }
+
+// what the picture of one moment of a final says in one of the views, and whether chance was asked
+// for anything; a small view is drawn without the ranking
+async function drawn(view, game, n, chosen, km, u, roll, size = [343, 300], small = false) {
+  const draw = (await beside(`${view}.mjs`))[DRAWN[view]]
   const { film, packAt, stateAt } = await beside("motion.mjs")
   const { TEXTS } = await beside("texts.mjs")
   const { drawBoard } = await beside("board.mjs")
@@ -136,15 +140,17 @@ async function drawn(game, n, chosen, km, u, roll, size = [343, 300]) {
     seconds: 4.2,
     names: game.riders.map((rider) => rider.short),
     texts: TEXTS.fr,
+    small,
   }
   const { context, written, colours, seen } = recorder()
   const random = Math.random
   Math.random = () => {
     throw new Error("the drawing asked for chance")
   }
+  let behind
   try {
-    const behind = module.drawTelevision(context, size[0], size[1], moment)
-    drawBoard(context, size[0], size[1], moment, behind)
+    behind = draw(context, size[0], size[1], moment)
+    if (!small) drawBoard(context, size[0], size[1], moment, behind)
   } finally {
     Math.random = random
   }
@@ -153,18 +159,27 @@ async function drawn(game, n, chosen, km, u, roll, size = [343, 300]) {
     written,
     colours: [...colours],
     calls: seen.calls,
+    behind,
     mine: state.find((rider) => rider.mine),
   }
 }
 
-// draws a final from end to end on several sizes; how many pictures were drawn
-async function sweep(game, km, steps) {
+// the sizes of a large and of a small view, on a phone then on a screen
+const SIZES = [
+  [[343, 375], false],
+  [[166, 90], true],
+  [[712, 464], false],
+  [[238, 226], true],
+]
+
+// draws a final from end to end on every size; how many pictures were drawn
+async function sweep(view, game, km, steps) {
   let pictures = 0
-  for (const size of [[343, 300], [1120, 520]]) {
+  for (const [size, small] of SIZES) {
     for (let n = 0; n < game.scenarios.length; n += 20) {
       for (const chosen of [0, 7, 40, game.riders.length - 1]) {
         for (let step = 0; step <= steps; step++) {
-          await drawn(game, n, chosen, km, step / steps, step / steps, size)
+          await drawn(view, game, n, chosen, km, step / steps, step / steps, size, small)
           pictures++
         }
       }

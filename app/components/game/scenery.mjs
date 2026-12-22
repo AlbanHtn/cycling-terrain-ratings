@@ -3,7 +3,7 @@
 //   slope    how much of the height of the picture the road climbs over its width
 //   ridges   from the farthest to the nearest; `speed` is the share of the road's scroll they follow
 //   density  share of the places along the road that hold a tree; houses: those that hold a house
-//   ground   the fields, seen from above
+//   ground   the fields, seen from above; bends: share of the height the road winds over, up there
 //   metres   ridden by the first in a second; wide: least bicycle lengths the camera shows
 
 import { noise } from "./motion.mjs"
@@ -23,6 +23,7 @@ export const SCENERY = {
     houses: 0,
     verge: "#3f6b4a",
     ground: ["#4f7f57", "#477551", "#5b8a60"],
+    bends: 0.13,
     metres: 5.5,
     wide: 6,
   },
@@ -40,6 +41,7 @@ export const SCENERY = {
     houses: 0.25,
     verge: "#5d8a4c",
     ground: ["#7ba363", "#6f9a58", "#8bb070"],
+    bends: 0.08,
     metres: 11,
     wide: 8,
   },
@@ -57,6 +59,7 @@ export const SCENERY = {
     houses: 0.8,
     verge: "#7a9a52",
     ground: ["#c9c08c", "#a8bb74", "#93ad62"],
+    bends: 0.02,
     metres: 14,
     wide: 11,
   },

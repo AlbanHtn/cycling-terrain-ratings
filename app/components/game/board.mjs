@@ -1,5 +1,6 @@
 // What is written over the large view of the final: the ranking, the word simulation, the distance
-// left and, when the rider chosen is out of the picture, where they are.
+// left and, when the rider chosen is out of the picture, where they are. A view asks here where it
+// can write a name without going under it.
 
 import { COLOURS } from "./motion.mjs"
 
@@ -45,9 +46,19 @@ function shortened(context, text, room) {
   return `${text.slice(0, kept).trimEnd()}…`
 }
 
-// `room` is the most the ranking can be wide: a name too long for it is cut
-function leaderboard(context, rows, { names, texts }, size, room) {
-  const row = size * 1.5
+// riders of the ranking who come after the first ones
+const apart = (rider, size) => (rider.rank > FIRST_LISTED ? size * 0.5 : 0)
+
+// what the ranking says and the place it takes; a name too long for the picture is cut
+function ranking(context, width, { state, km, names, texts }) {
+  const size = between(width / 28, 12, 16)
+  const mine = state.find((rider) => rider.mine)
+  const first = state.filter((rider) => rider.rank <= FIRST_LISTED)
+  const rows = first.includes(mine) ? first : [...first, mine]
+  // the widest the corner gets during the final, so that a name is cut once and for all
+  const corners = [texts.tv.simulation, texts.tv.remaining(km)]
+  const widest = Math.max(...corners.map((text) => pillWidth(context, text, size)))
+  const room = width - 16 - widest - size / 2
   const pad = size * 0.5
   context.font = `600 ${size}px ${FONT}`
   const said = (text) => context.measureText(text).width
@@ -57,14 +68,19 @@ function leaderboard(context, rows, { names, texts }, size, room) {
     return { gap, name: shortened(context, names[rider.rider], room - around - said(gap)) }
   })
   const wide = around + Math.max(...lines.map(({ name, gap }) => said(name) + said(gap)))
-  // the rider chosen stands apart when out of the first ones
-  const apart = (rider) => (rider.rank > FIRST_LISTED ? pad : 0)
-  const high = pad * 2 + rows.length * row + apart(rows.at(-1))
+  const high = pad * 2 + rows.length * size * 1.5 + apart(rows.at(-1), size)
+  return { size, rows, lines, wide, high, widest }
+}
+
+function leaderboard(context, { size, rows, lines, wide, high }) {
+  const row = size * 1.5
+  const pad = size * 0.5
+  context.font = `600 ${size}px ${FONT}`
   roundBox(context, 8, 8, wide, high, size * 0.5)
   context.fillStyle = "rgba(20, 33, 43, 0.8)"
   context.fill()
   rows.forEach((rider, index) => {
-    const y = 8 + pad + index * row + apart(rider)
+    const y = 8 + pad + index * row + apart(rider, size)
     if (rider.mine) {
       roundBox(context, 8 + 2, y, wide - 4, row, size * 0.4)
       context.fillStyle = MINE
@@ -86,26 +102,54 @@ function leaderboard(context, rows, { names, texts }, size, room) {
   })
 }
 
+// the rider chosen, their place and their gap, said from the edge of the picture they are behind
+function pointed({ state, names, texts }) {
+  const mine = state.find((rider) => rider.mine)
+  return texts.tv.offscreen(names[mine.rider], mine.rank, gapOf(texts, mine))
+}
+
 // `moment` is that of television.mjs; `behind` says that the rider chosen is out of the picture
 export function drawBoard(context, width, height, moment, behind) {
-  const { state, u, km, names, texts } = moment
-  const size = between(width / 28, 12, 16)
-  const mine = state.find((rider) => rider.mine)
-  const rows = state.filter((rider) => rider.rank <= FIRST_LISTED)
-  // the widest the corner gets during the final, so that a name is cut once and for all
-  const corners = [texts.tv.simulation, texts.tv.remaining(km)]
-  const widest = Math.max(...corners.map((text) => pillWidth(context, text, size)))
-  const room = width - 16 - widest - size / 2
-  leaderboard(context, rows.includes(mine) ? rows : [...rows, mine], moment, size, room)
+  const { u, km, texts } = moment
+  const written = ranking(context, width, moment)
+  const { size } = written
+  leaderboard(context, written)
 
   const corner = (text, y, fill, ink) =>
     pill(context, width - pillWidth(context, text, size) - 8, y, text, size, fill, ink)
   corner(texts.tv.simulation, 8, "rgba(20, 33, 43, 0.85)", "#fff")
   corner(texts.tv.remaining((1 - u) * km), 8 + size * 1.9, "rgba(255, 255, 255, 0.88)", INK)
 
-  // the name, place and gap of the rider chosen at the edge of the picture they are behind
-  if (behind) {
-    const text = texts.tv.offscreen(names[mine.rider], mine.rank, gapOf(texts, mine))
-    pill(context, 8, height - size * 1.6 - 8, text, size, MINE, INK)
-  }
+  if (behind) pill(context, 8, height - size * 1.6 - 8, pointed(moment), size, MINE, INK)
 }
+
+// the places of the picture that are written over: the title of a small view, or the board
+export function writtenOver(context, width, height, moment, behind) {
+  if (moment.small) return [{ left: 0, top: 0, right: 92, bottom: 26 }]
+  const { size, wide, high, widest } = ranking(context, width, moment)
+  const boxes = [
+    { left: 0, top: 0, right: 8 + wide, bottom: 8 + high },
+    { left: width - widest - 8, top: 0, right: width, bottom: 8 + size * 3.5 },
+  ]
+  if (behind) {
+    const right = 8 + pillWidth(context, pointed(moment), size)
+    boxes.push({ left: 0, top: height - size * 1.6 - 8, right, bottom: height })
+  }
+  return boxes
+}
+
+// the box of a name centred on x, kept inside the picture
+export function nameBox(context, name, size, x, top, width, height) {
+  const wide = pillWidth(context, name, size)
+  const high = size * 1.6
+  const left = between(x - wide / 2, 4, width - wide - 4)
+  const upper = between(top, 4, height - high - 4)
+  return { left, top: upper, right: left + wide, bottom: upper + high }
+}
+
+const meet = (a, b) =>
+  a.left < b.right + 2 && b.left < a.right + 2 && a.top < b.bottom + 2 && b.top < a.bottom + 2
+
+// the first of the boxes that meets none of those taken, or the last one
+export const freeBox = (boxes, taken) =>
+  boxes.find((box) => !taken.some((other) => meet(box, other))) ?? boxes.at(-1)

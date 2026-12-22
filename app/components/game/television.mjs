@@ -2,12 +2,13 @@
 // profile on the road of the terrain, the finish arch coming up. The same moment always gives the
 // same picture: nothing here is left to chance, and nothing here moves a rider.
 //
-// moment = { state, pack, terrain, u, km, roll, seconds, names, texts }
+// moment = { state, pack, terrain, u, km, roll, seconds, names, texts, small }
 //   state    riders as `stateAt` gives them; `offset` is in bicycle lengths behind the first
 //   pack     the other riders as `packAt` gives them, drawn in grey and never named
 //   u        share of the final ridden; roll: share of the crossing of the line, once u is 1
 //   seconds  time watched, for the legs and the crowd
 //   names    short name of each rider, by rider number; texts: one language of texts.mjs
+//   small    the view is one of the two small ones: only the rider chosen is named
 
 import { FIRST_LISTED, FONT, INK, MINE, between, pill, pillWidth } from "./board.mjs"
 import { ABREAST, COLOURS, ROLL_SECONDS, finalSeconds, noise } from "./motion.mjs"
@@ -16,11 +17,11 @@ import { SCENERY, crestOf, house, treeInProfile } from "./scenery.mjs"
 // the riders are real people and the data say nothing of their looks: one tone for all of them
 const SKIN = "#d3a27c"
 // the jersey of the riders who are not named
-const GREY = "#aab3b9"
+export const GREY = "#aab3b9"
 // lanes the pack rides in
 const FILES = 4
 const FACES = ["#e8bd9b", "#c68b62", "#8d5a3b"]
-const CASUAL = ["#8e9aaf", "#cdb4db", "#ffc8a2", "#bde0a8", "#f3d98b", "#7aa5c9", "#d98b8b"]
+export const CASUAL = ["#8e9aaf", "#cdb4db", "#ffc8a2", "#bde0a8", "#f3d98b", "#7aa5c9", "#d98b8b"]
 // the scenery runs this share of the width per second of the final at normal speed
 const PACE = 0.1
 // turns of the cranks per second
@@ -206,6 +207,7 @@ function gantry(context, frame, scroll, arch, texts) {
   context.fillRect(x - wide / 2, top, wide, high)
   context.fillStyle = "#f4f4f4"
   context.fillRect(x - wide / 2, top + high - 3, wide, 3)
+  if (!texts) return
   context.font = `700 ${between(high * 0.56, 10, 22)}px ${FONT}`
   context.textAlign = "center"
   context.textBaseline = "middle"
@@ -281,7 +283,7 @@ function cyclist(context, size, jersey, turn) {
 
 // Says whether the rider chosen is behind the picture.
 export function drawTelevision(context, width, height, moment) {
-  const { state, pack, terrain, u, km, roll, seconds, names, texts } = moment
+  const { state, pack, terrain, u, km, roll, seconds, names, texts, small } = moment
   const frame = frameOf(width, height, SCENERY[terrain])
   const size = between(width / 28, 12, 16)
 
@@ -310,7 +312,7 @@ export function drawTelevision(context, width, height, moment) {
   crowd(context, frame, scroll, arch, seconds)
   barrier(context, frame, scroll, arch)
   road(context, frame, scroll, arch)
-  gantry(context, frame, scroll, arch, texts)
+  gantry(context, frame, scroll, arch, small ? null : texts)
 
   const across = (offset) => leader - (offset - state[0].offset) * length
   const ride = (x, foot, scale, colour, salt, number) => {
@@ -349,7 +351,9 @@ export function drawTelevision(context, width, height, moment) {
 
   const high = size * 1.6
   const inside = ({ x }) => x > -0.3 * length && x < width + 0.3 * length
-  const named = placed.filter(({ rider }) => rider.rank === 1 || rider.mine).filter(inside)
+  const named = placed
+    .filter(({ rider }) => rider.mine || (rider.rank === 1 && !small))
+    .filter(inside)
   const taken = []
   for (const { rider, x, foot } of named) {
     const wide = pillWidth(context, names[rider.rider], size)

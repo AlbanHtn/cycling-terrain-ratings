@@ -27,12 +27,14 @@ def toulouse():
 
 
 def drawn(said, scenario, chosen, km=5, u=0.5, roll=0, size=(343, 300)):
-    return answer("television.mjs", [["drawn", said, scenario, chosen, km, u, roll, size]])[0]
+    return answer(
+        "television.mjs", [["drawn", "television", said, scenario, chosen, km, u, roll, size]]
+    )[0]
 
 
 def pictures(said, moments, size):
     """The pictures of several moments: (scenario, rider chosen, kilometres, share ridden)."""
-    calls = [["drawn", said, *moment, 0, size] for moment in moments]
+    calls = [["drawn", "television", said, *moment, 0, size] for moment in moments]
     return answer("television.mjs", calls)
 
 
@@ -174,13 +176,3 @@ def test_the_picture_leaves_nothing_to_chance(said):
 
     assert first == second
     assert first["calls"] > 100
-
-
-@pytest.mark.parametrize("finish_id", SHOWCASE)
-@pytest.mark.parametrize("km", [1, 5, 10])
-def test_every_moment_of_every_final_can_be_drawn_on_a_phone_and_a_screen(finish_id, km):
-    said_there = game(*load(DATA), finish_id, seed=2)
-
-    (pictures,) = answer("television.mjs", [["sweep", said_there, km, 8]])
-
-    assert pictures == 2 * 10 * 4 * 9
