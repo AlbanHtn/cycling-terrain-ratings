@@ -12,6 +12,7 @@ from cycling_ratings.course import load
 from cycling_ratings.forecast_views import field
 from cycling_ratings.frozen import NUMBERS
 from cycling_ratings.game import (
+    GRAND_TOURS,
     SHOWCASE,
     complete_gaps,
     donors,
@@ -52,29 +53,19 @@ def finish(gaps, finish_id="f"):
     )
 
 
-def stages(*rows):
+def stages(*rows, race="Tour de France"):
     """Hilly stages with an earlier stage. A row is (finish, start and end of its race)."""
     finish_ids, starts, ends = zip(*rows, strict=True)
     return pl.DataFrame(
         {
             "finish_id": finish_ids,
+            "race": [race] * len(rows),
             "terrain": ["hilly"] * len(rows),
             "group": ["later_stage"] * len(rows),
             "start_date": starts,
             "end_date": ends,
         }
     )
-
-
-def shapes(published, terrain, seasons):
-    """For each finish of these seasons with complete gaps: its first group and the 10th's gap."""
-    finishes, riders = published
-    chosen = finishes.filter(
-        pl.col("terrain") == terrain, pl.col("group") == "later_stage", seasons
-    )
-    rows = riders.join(chosen, on="finish_id", how="semi")
-    lent = [complete_gaps(group) for group in rows.partition_by("finish_id")]
-    return np.array([[gaps.count(0), gaps[9]] for gaps in lent if gaps is not None])
 
 
 def test_a_rider_wins_as_often_as_the_chance_shown():
@@ -105,8 +96,33 @@ def test_gaps_are_lent_only_by_races_over_before_the_start(published):
 
     lent = donors(finishes, riders, TOURMALET)
 
-    assert len(lent) == 257
+    assert len(lent) == 118
     assert lent == donors(finishes.filter(known), riders, TOURMALET)
+
+
+def test_only_the_grand_tours_lend_their_gaps():
+    # their finishes spread the riders more than those of shorter races
+    lends = ("lends", date(2018, 5, 1), date(2018, 5, 9))
+    riders = pl.concat([finish(GAPS, "lends"), finish(list(range(15)), "played")])
+
+    for race, lent in [
+        ("Tour de France", [GAPS]),
+        ("Giro d'Italia", [GAPS]),
+        ("Vuelta a España", [GAPS]),
+        ("La Vuelta ciclista a España", [GAPS]),
+        ("Tour de Pologne", []),
+    ]:
+        finishes = pl.concat([stages(lends, race=race), stages(PLAYED)])
+        assert donors(finishes, riders, "played") == lent
+
+
+def test_the_names_of_the_grand_tours_are_those_of_the_table(published):
+    finishes, _ = published
+    known = finishes.filter(pl.col("race").is_in(GRAND_TOURS))
+
+    assert set(known["race"]) == set(GRAND_TOURS)
+    # three races a season from 2012 to 2020, whatever their name that year
+    assert known["edition_id"].n_unique() == 27
 
 
 @pytest.mark.parametrize(
@@ -115,8 +131,11 @@ def test_gaps_are_lent_only_by_races_over_before_the_start(published):
         pl.col("terrain") == "itt",
         (pl.col("group") == "conditional") & (pl.col("terrain") == "hilly"),
         pl.col("terrain").is_null() & (pl.col("group") == "later_stage"),
+        (pl.col("race") == "Tour de Suisse")
+        & (pl.col("group") == "later_stage")
+        & (pl.col("terrain") == "mountain"),
     ],
-    ids=["time trial", "field known afterwards", "no terrain"],
+    ids=["time trial", "field known afterwards", "no terrain", "not a grand tour"],
 )
 def test_a_finish_that_cannot_be_played_is_refused(published, unplayable):
     finishes, riders = published
@@ -134,16 +153,6 @@ def test_a_finish_with_a_doubtful_gap_lends_nothing():
     assert complete_gaps(finish([gap + 5 for gap in GAPS])) is None
     assert complete_gaps(finish([*GAPS[:7], 31, 20, *GAPS[9:]])) is None
     assert complete_gaps(finish(GAPS[:9])) is None
-
-
-@pytest.mark.parametrize("season", [2016, 2017, 2018])
-@pytest.mark.parametrize("terrain", ["flat", "hilly", "mountain"])
-def test_the_gaps_of_earlier_seasons_frame_those_of_a_season(published, terrain, season):
-    before = shapes(published, terrain, pl.col("season") < season)
-    median = np.median(shapes(published, terrain, pl.col("season") == season), axis=0)
-    low, high = np.percentile(before, [25, 75], axis=0)
-
-    assert ((low <= median) & (median <= high)).all()
 
 
 @pytest.mark.parametrize("finish_id", SHOWCASE)

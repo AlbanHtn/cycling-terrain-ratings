@@ -1,6 +1,7 @@
 """The scenarios of the game: orders of finish drawn from the model, at the gaps of real finishes.
 
-The rules are in docs/decisions.md, "The scenarios of the game".
+The rules are in docs/decisions.md, "The scenarios of the game" and "Gaps lent by the grand tours
+only".
 """
 
 from collections import Counter
@@ -19,6 +20,13 @@ _, TOP10_MULTIPLE = NUMBERS["plackett_luce"]
 # no time trial: its riders start one by one
 TERRAINS = ("flat", "hilly", "mountain")
 FEWEST_CLASSIFIED = 10
+# the races played, and those that lend their gaps; the Vuelta has two names in the file
+GRAND_TOURS = (
+    "Tour de France",
+    "Giro d'Italia",
+    "Vuelta a España",
+    "La Vuelta ciclista a España",
+)
 # where each stage ends, read on the Wikipedia page of the edition: the tables hold no place name
 SHOWCASE = {
     "2019-tour-de-france-13": "Tourmalet",
@@ -81,9 +89,16 @@ def complete_gaps(rows: pl.DataFrame) -> list[int] | None:
 def donors(finishes: pl.DataFrame, riders: pl.DataFrame, finish_id: str) -> list[list[int]]:
     """The gaps of every finish that can lend them to `finish_id`, by finish."""
     played = finishes.row(by_predicate=pl.col("finish_id") == finish_id, named=True)
-    if played["group"] != "later_stage" or played["terrain"] not in TERRAINS:
-        raise ValueError(f"{finish_id} is not a road stage with an earlier stage and a terrain")
+    if (
+        played["race"] not in GRAND_TOURS
+        or played["group"] != "later_stage"
+        or played["terrain"] not in TERRAINS
+    ):
+        raise ValueError(
+            f"{finish_id} is not a road stage of a grand tour with an earlier stage and a terrain"
+        )
     earlier = finishes.filter(
+        pl.col("race").is_in(GRAND_TOURS),
         pl.col("terrain") == played["terrain"],
         pl.col("group") == "later_stage",
         pl.col("end_date") < played["start_date"],
