@@ -1,6 +1,7 @@
 """The app: a game, a page on one race, one on a stage race and one on what the model is worth."""
 
 import sys
+import threading
 from pathlib import Path
 
 import streamlit as st
@@ -8,6 +9,22 @@ import streamlit as st
 APP = Path(__file__).resolve().parent
 # the host is not known to install the project itself, nor every process to know this folder
 sys.path[:0] = [str(APP.parent / "src"), str(APP)]
+
+
+def _hold_polars(loaded: threading.Event) -> None:
+    try:
+        import polars  # noqa: F401
+    finally:
+        loaded.set()
+    threading.Event().wait()
+
+
+# polars 2.2.0 on Windows stops the server when a thread gets the address of the one that loaded it
+# (pola-rs/polars#31525). Streamlit runs a page in a thread that ends, so another one loads polars
+if "polars" not in sys.modules:
+    _loaded = threading.Event()
+    threading.Thread(target=_hold_polars, args=(_loaded,), daemon=True).start()
+    _loaded.wait()
 
 st.set_page_config(page_title="Cycling Terrain Ratings", layout="wide")
 game = st.Page(
