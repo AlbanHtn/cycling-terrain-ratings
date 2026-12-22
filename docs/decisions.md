@@ -2870,6 +2870,22 @@ scenarios existed so far.
 - Small chances. Under 0.01 the game says "less than 1 chance in 100" and shows no dot for a win.
 - The JavaScript is tested from pytest, which calls Node. Nothing is added to the dependencies. The
   tests are skipped without Node, and fail without it on the continuous integration.
+- What drawing it and trying it changed:
+  - The clock is a pure function beside the movement, so that its length, its pause and its longest
+    step are tested. A step lasts a tenth of a second at most: a tab brought back or a slow phone
+    resumes the final where it was.
+  - Every rider has the same skin tone. A first version varied it with the number of the rider; these
+    are real people, and the data say nothing of their looks.
+  - The camera shows the first five and pulls back for the rider chosen. It gives up between 8 and 11
+    bicycle lengths, where everyone would be too small to see, and a label at the edge then gives the
+    place and the gap.
+  - The scenery follows the share of the final ridden and not the seconds watched, so that a change of
+    speed does not make it jump.
+  - A visitor whose system asks for less movement is offered the result first, and the final beside it.
+  - In a desktop browser slowed four times, the median time between two pictures was 8 ms on both
+    sizes. The final was then tried on one phone, by the author, over the home network: nothing had to
+    be changed. That is one trial, without measurements.
+  - Kept after the trial: 30 seconds per kilometre at most, and 5 km by default.
 
 ## 2026-12-22: Gaps lent by the grand tours only
 
