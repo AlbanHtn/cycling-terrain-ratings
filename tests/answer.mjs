@@ -132,6 +132,26 @@ const DRAWN = { television: "drawTelevision", helicopter: "drawHelicopter", map:
 
 // what the picture of one moment of a final says in one of the views, and whether chance was asked
 // for anything; a small view is drawn without the ranking
+// what is announced to a screen reader over a whole final, the clock ticking by `step`; the clock
+// is paused from `pause[0]` seconds on for `pause[1]` seconds. [[fifth, seconds], ...]
+function announcements(km, speed, step, pause = null) {
+  let clock = { u: 0, roll: 0, seconds: 0, paused: false, done: false }
+  let last = null
+  let time = 0
+  const said = []
+  while (!clock.done && time < 1000) {
+    const held = pause && time >= pause[0] && time < pause[0] + pause[1]
+    clock = module.advance({ ...clock, paused: held }, step, km, speed)
+    time += step
+    const now = module.announced(clock, last)
+    if (now) {
+      last = now
+      said.push([now.fifth, now.seconds])
+    }
+  }
+  return said
+}
+
 async function drawn(
   view,
   game,
@@ -221,7 +241,7 @@ async function shape(language) {
   return of(TEXTS[language])
 }
 
-const own = { shape, ends, along, farthest, pack, elapsed, drawn, sweep }
+const own = { shape, ends, along, farthest, pack, elapsed, announcements, drawn, sweep }
 
 const answers = await Promise.all(
   JSON.parse(readFileSync(0, "utf-8")).map(([name, ...given]) => {

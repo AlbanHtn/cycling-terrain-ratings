@@ -1,10 +1,10 @@
 // The screens of the game and what leads from one to the next. Everything happens here: the
 // server gives the races once and is never called back.
 
-import { drawBoard } from "./board.mjs"
+import { drawBoard, gapOf } from "./board.mjs"
 import { drawHelicopter } from "./helicopter.mjs"
 import { drawMap } from "./map.mjs"
-import { COLOURS, advance, film, packAt, startClock, stateAt } from "./motion.mjs"
+import { COLOURS, advance, announced, film, packAt, startClock, stateAt } from "./motion.mjs"
 import { chances, comparison, dots, outcome, winnerGiven } from "./story.mjs"
 import { drawTelevision } from "./television.mjs"
 import { TEXTS } from "./texts.mjs"
@@ -241,6 +241,16 @@ function paint(play, turn = null) {
   })
 }
 
+// what a screen reader is told of the rider chosen when a fifth of the final has been ridden: the
+// distance left as it is then, to the kilometre, or to a hundred metres in the last one
+function announce(play) {
+  const { texts, km, names, clock } = play
+  const mine = stateAt(play.film, clock.u).find((rider) => rider.mine)
+  const away = km * (1 - clock.u)
+  const left = texts.tv.mark(away >= 1 ? Math.round(away) : Math.round(away * 10) / 10)
+  play.status.textContent = texts.heard(left, names[mine.rider], mine.rank, gapOf(texts, mine))
+}
+
 // the clock of the final: one frame after another until the line is crossed, then the result
 function run(play) {
   let before = null
@@ -254,6 +264,11 @@ function run(play) {
       play.show("result")
       return
     }
+    const heard = announced(play.clock, play.last)
+    if (heard) {
+      play.last = heard
+      announce(play)
+    }
     paint(play, turn++)
     requestAnimationFrame(frame)
   }
@@ -264,7 +279,11 @@ function run(play) {
 function final(play) {
   const { game, texts, stage } = play
   // three places that do not move: what each shows is in play.views
-  const large = element("canvas", { class: "view", role: "img" })
+  const large = element("canvas", {
+    class: "view",
+    role: "img",
+    "aria-describedby": "final-note",
+  })
   const small = [1, 2].map((slot) => {
     const canvas = element("canvas", { "aria-hidden": "true" })
     const name = element("span")
@@ -312,7 +331,7 @@ function final(play) {
       element("div", { class: "aside" }, ...small.map(({ node }) => node)),
     ),
     element("div", { class: "controls" }, pause, skip, speeds),
-    element("p", { class: "note" }, texts.note(stage)),
+    element("p", { class: "note", id: "final-note" }, texts.note(stage)),
   ]
 }
 
@@ -330,19 +349,25 @@ function hundred(texts, counts) {
   )
   return [
     element("div", { class: "dots", "aria-hidden": "true" }, ...marks),
-    element("ul", { class: "legend" }, ...legend),
+    element("ul", { class: "legend", "aria-label": texts.hundred }, ...legend),
   ]
 }
 
 function finish(texts, kind, heading, rows, ...notes) {
-  const cells = (row) => [row.place ?? "", row.short, texts.tableGap(row)]
+  // the rider chosen is yellow; a screen reader is told so too
+  const yours = element("span", { class: "unseen" }, ` (${texts.yours})`)
+  const cells = (row) => [
+    row.place ?? "",
+    row.mine ? [row.short, yours.cloneNode(true)] : row.short,
+    texts.tableGap(row),
+  ]
   return element(
     "div",
     { class: `finish ${kind}` },
     element("h2", {}, heading),
     element(
       "table",
-      {},
+      { "aria-label": heading },
       element(
         "thead",
         {},
@@ -355,7 +380,7 @@ function finish(texts, kind, heading, rows, ...notes) {
           element(
             "tr",
             { class: row.mine ? "mine" : null },
-            ...cells(row).map((text) => element("td", {}, String(text))),
+            ...cells(row).map((cell) => element("td", {}, ...[cell].flat())),
           ),
         ),
       ),
@@ -425,6 +450,9 @@ function start({ games }) {
     scenario: null,
     skip: false,
     clock: startClock(),
+    // the last thing a screen reader was told during the final, and the place where it is told
+    last: null,
+    status: null,
     film: null,
     // the view in the large place, then in the two small ones; kept from one scenario to the next
     views: ["television", "helicopter", "map"],
@@ -437,6 +465,7 @@ function start({ games }) {
     const { texts } = play
     const other = play.root.querySelector(".language")
     play.root.lang = texts.language
+    play.status.textContent = ""
     other.textContent = texts.other.name
     other.lang = texts.other.language
     // a phone has no height to spare during the final
@@ -483,6 +512,7 @@ function start({ games }) {
     play.scenario = before % game.scenarios.length
     play.skip = skip
     play.clock = startClock()
+    play.last = null
     const salt = game.seed * 1000 + play.scenario
     play.film = film(game.scenarios[play.scenario], play.chosen, play.km, salt, game.terrain)
     play.show(skip ? "result" : "final")
@@ -498,6 +528,7 @@ export default function ({ data, parentElement }) {
   plays.set(parentElement, play)
   if (play.root === root) return
   play.root = root
+  play.status = root.querySelector("[role=status]")
   root.querySelector(".language").onclick = () => play.speak(play.texts.other.language)
   play.draw()
   fonts ??= loadFonts()

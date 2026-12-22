@@ -75,6 +75,19 @@ export function advance(clock, dt, km, speed) {
   return { ...clock, seconds, roll, done: roll === 1 }
 }
 
+// seconds of the final that separate two announcements to a screen reader
+const QUIET = 4
+
+// What a screen reader is told of the final: the fifth of it just passed, from the first to the
+// fourth, when it is new and the last announcement `last` (null at the start) is old enough.
+// Nothing is said at the line: the result comes next, with its own heading.
+export function announced(clock, last) {
+  const fifth = Math.min(4, Math.floor(clock.u * 5 + 1e-9))
+  if (clock.u >= 1 || fifth === 0 || (last && fifth <= last.fifth)) return null
+  if (last && clock.seconds - last.seconds < QUIET) return null
+  return { fifth, seconds: clock.seconds }
+}
+
 export function film(scenario, chosen, km, salt, terrain) {
   const own = scenario.order.indexOf(chosen)
   const shown = scenario.order.slice(0, SHOWN).map((_, index) => index)

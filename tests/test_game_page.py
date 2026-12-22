@@ -441,3 +441,56 @@ def test_the_game_never_speaks_of_betting():
 
     assert not re.search(r"\b(miser|misez|mises|parier|pariez|pari)\b", said, re.IGNORECASE)
     assert not re.search(r"\b(bet|bets|betting|wager|gamble)\b", said, re.IGNORECASE)
+
+
+@pytest.mark.parametrize(
+    ("given", "expected"),
+    [
+        (["2 km", "Pinot", 3, "+0:12"], "Il reste 2 km. Pinot 3e, +0:12."),
+        (["800 m", "Pinot", 2, "même temps"], "Il reste 800 m. Pinot 2e, même temps."),
+        (["2 km", "Pinot", 1, ""], "Il reste 2 km. Pinot 1er."),
+    ],
+)
+def test_the_final_is_said_to_a_screen_reader_in_french(given, expected):
+    assert french("heard", *given) == expected
+
+
+@pytest.mark.parametrize(
+    ("given", "expected"),
+    [
+        (["2 km", "Pinot", 3, "+0:12"], "2 km to go. Pinot 3rd, +0:12."),
+        (["800 m", "Pinot", 12, "same time"], "800 m to go. Pinot 12th, same time."),
+        (["2 km", "Pinot", 1, ""], "2 km to go. Pinot 1st."),
+    ],
+)
+def test_the_final_is_said_to_a_screen_reader_in_english(given, expected):
+    assert english("heard", *given) == expected
+
+
+def test_what_only_a_screen_reader_needs_is_written_in_both_languages():
+    assert (french("yours"), french("hundred")) == ("ton coureur", "Sur 100 courses")
+    assert (english("yours"), english("hundred")) == ("your rider", "Out of 100 races")
+
+
+def test_the_final_is_announced_in_a_place_a_screen_reader_watches():
+    page = (GAME / "game.html").read_text(encoding="utf-8")
+    screens = (GAME / "game.mjs").read_text(encoding="utf-8")
+    style = (GAME / "game.css").read_text(encoding="utf-8")
+
+    assert re.search(r'<p[^>]*class="unseen"[^>]*role="status"', page)
+    assert page.index('role="status"') < page.index("data-screen")
+    assert "announced(" in screens and "texts.heard(" in screens
+    assert 'role: "img"' in screens and "aria-describedby" in screens
+    # what is hidden from the eye is not removed from the page
+    assert re.search(r"\.unseen\s*{[^}]*clip-path", style)
+    assert not re.search(r"thead\s*{\s*display:\s*none", style)
+
+
+def test_the_tables_and_the_dots_are_named_and_the_rider_chosen_is_not_only_yellow():
+    screens = (GAME / "game.mjs").read_text(encoding="utf-8")
+    finish = screens[screens.index("function finish(") : screens.index("function result(")]
+    hundred = screens[screens.index("function hundred(") : screens.index("function finish(")]
+
+    assert '"aria-label": heading' in finish
+    assert "texts.yours" in finish and "unseen" in finish
+    assert "texts.hundred" in hundred

@@ -52,7 +52,7 @@ export function pill(context, x, y, text, size, fill, ink, edge = null) {
   context.fillText(text, x + size * 0.5, y + size * 0.82)
 }
 
-function gapOf(texts, rider) {
+export function gapOf(texts, rider) {
   return texts.gap({ place: rider.rank, seconds: rider.told ? rider.seconds : null })
 }
 

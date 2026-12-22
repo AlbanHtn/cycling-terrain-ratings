@@ -5,6 +5,7 @@
   --podium: #1c66c0;
   --top10: #7fb2ea;
   --quiet: color-mix(in srgb, var(--st-text-color) 72%, var(--st-background-color));
+  position: relative;
   max-width: 60rem;
   margin: 0 auto;
   color: var(--st-text-color);
@@ -19,6 +20,16 @@
 
 [hidden] {
   display: none;
+}
+
+/* out of the sight and in the page: a screen reader reads it */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
 }
 
 h1 {
@@ -543,7 +554,8 @@ a {
   .finish { padding: 0.5rem; }
   .finish h2 { min-height: 2.5em; font-size: 0.9rem; }
   .finish table { font-size: 0.8rem; }
-  .finish thead { display: none; }
+  /* the headings keep their place in the table, without a row to show them */
+  .finish thead th { height: 0; padding: 0; border: 0; font-size: 0; line-height: 0; }
   th, td { padding: 0.35rem 0.15rem; }
 }
 

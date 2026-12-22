@@ -95,6 +95,11 @@ export const TEXTS = {
     note: ({ lent }) =>
       "Simulation, pas la vraie course. L'ordre d'arrivée vient du modèle, " +
       `les écarts sur la ligne ${lent}. Tout le reste est mis en scène.`,
+    // what a screen reader is told during the final; `left` is said by `tv.mark`
+    heard: (left, short, rank, gap) =>
+      `Il reste ${left}. ${short} ${rank === 1 ? "1er" : `${rank}e`}${gap ? `, ${gap}` : ""}.`,
+    yours: "ton coureur",
+    hundred: "Sur 100 courses",
     // written in the picture of the final
     tv: {
       simulation: "SIMULATION",
@@ -219,6 +224,10 @@ export const TEXTS = {
     note: ({ lent }) =>
       "A simulation, not the real race. The finishing order comes from the model, " +
       `the gaps on the line ${lent}. Everything else is staged.`,
+    heard: (left, short, rank, gap) =>
+      `${left} to go. ${short} ${ordinal(rank)}${gap ? `, ${gap}` : ""}.`,
+    yours: "your rider",
+    hundred: "Out of 100 races",
     tv: {
       simulation: "SIMULATION",
       arrival: "FINISH",

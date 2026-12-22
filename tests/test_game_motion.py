@@ -188,3 +188,42 @@ def test_the_result_comes_only_after_the_line_has_been_crossed():
     crossing = tick(at_the_line, 0.1, 5, "normal")
     assert (crossing["u"], crossing["roll"], crossing["done"]) == (1, 0, False)
     assert tick({**crossing, "roll": 0.99}, 0.1, 5, "normal")["done"] is True
+
+
+def announced(km, speed, pause=None):
+    (said,) = answer("motion.mjs", [["announcements", km, speed, 1 / 60, pause]])
+    return said
+
+
+def test_five_kilometres_at_normal_speed_are_announced_four_times():
+    assert [fifth for fifth, _ in announced(5, "normal")] == [1, 2, 3, 4]
+
+
+@pytest.mark.parametrize("km", [1, 5, 10])
+@pytest.mark.parametrize("speed", ["normal", "fast", "ultra"])
+def test_a_final_is_announced_at_least_once_and_never_twice_within_four_seconds(km, speed):
+    said = announced(km, speed)
+    times = [seconds for _, seconds in said]
+
+    assert said
+    assert all(
+        later - earlier >= 4 - 1e-9 for earlier, later in zip(times, times[1:], strict=False)
+    )
+    assert [fifth for fifth, _ in said] == sorted({fifth for fifth, _ in said})
+
+
+def test_a_paused_final_announces_nothing():
+    # paused from the tenth second on: the first fifth is passed at nine seconds, no other comes
+    said = announced(5, "normal", [10, 1000])
+
+    assert [fifth for fifth, _ in said] == [1]
+
+
+def test_nothing_is_announced_at_the_start_or_at_the_line():
+    calls = [
+        ["announced", {**CLOCK, "u": 0.19, "seconds": 8}, None],
+        ["announced", {**CLOCK, "u": 1, "seconds": 50}, {"fifth": 4, "seconds": 36}],
+        ["announced", {**CLOCK, "u": 1, "seconds": 15}, {"fifth": 3, "seconds": 11}],
+    ]
+
+    assert answer("motion.mjs", calls) == [None, None, None]
