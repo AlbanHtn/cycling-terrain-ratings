@@ -170,6 +170,7 @@ def game(
     lent = donors(finishes, riders, finish_id)
     if not lent:
         raise ValueError(f"no earlier finish can lend its gaps to {finish_id}")
+    terrain = finishes.filter(pl.col("finish_id") == finish_id)["terrain"].item()
     rows = field(riders, finish_id)
     rng = np.random.default_rng(seed)
     orders = scenario_orders(rows["p_win"], draws, rng)
@@ -190,6 +191,7 @@ def game(
     )
     return {
         "finish_id": finish_id,
+        "terrain": terrain,
         "seed": seed,
         "draws": draws,
         "riders": [

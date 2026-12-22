@@ -223,6 +223,14 @@ def test_the_game_is_plain_json_and_follows_its_seed(published, finish_id):
 
 
 @pytest.mark.parametrize("finish_id", SHOWCASE)
+def test_the_game_says_the_terrain_of_the_tables(published, finish_id):
+    finishes, _ = published
+    row = finishes.row(by_predicate=pl.col("finish_id") == finish_id, named=True)
+
+    assert game(*published, finish_id, seed=1)["terrain"] == row["terrain"]
+
+
+@pytest.mark.parametrize("finish_id", SHOWCASE)
 def test_no_scenario_depends_on_the_real_finish(published, finish_id):
     finishes, riders = published
     played = pl.col("finish_id") == finish_id
