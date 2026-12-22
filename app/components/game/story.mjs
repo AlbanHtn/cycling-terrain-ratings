@@ -1,0 +1,54 @@
+// What the result says of a scenario, of the rider chosen and of the real finish. The figures are
+// those of Python: a chance is only rounded to a number out of 100.
+
+// places listed on each side of the comparison
+const LISTED = 5
+const RARE = 0.01
+
+export const chances = (pWin) => (pWin < RARE ? 0 : Math.round(100 * pWin))
+
+// out of 100 races: won, on the rest of the podium, in the rest of the top 10, beyond
+export function dots(rider, draws) {
+  const won = chances(rider.p_win)
+  const podium = Math.max(won, Math.round((100 * rider.podium) / draws))
+  const top10 = Math.max(podium, Math.round((100 * rider.top10) / draws))
+  return [won, podium - won, top10 - podium, 100 - top10]
+}
+
+export function comparison(game, scenario, chosen) {
+  const last = scenario.gaps.at(-1)
+  const crossed = scenario.order.map((rider, index) => {
+    const gap = scenario.gaps[index]
+    return {
+      place: index + 1,
+      short: game.riders[rider].short,
+      // the last gap may be repeated by the rule of the scenarios: it is not told
+      seconds: gap === 0 || gap < last ? gap : null,
+      mine: rider === chosen,
+    }
+  })
+
+  const { name, short } = game.riders[chosen]
+  const top = game.real.top.map((rider) => ({
+    place: rider.place,
+    short: rider.short,
+    seconds: rider.gap_seconds,
+    mine: rider.name === name,
+  }))
+  // beyond the first ten the tables of the game give a place and no gap
+  if (!top.some((row) => row.mine)) {
+    top.push({ place: game.real.places[chosen], short, seconds: null, mine: true })
+  }
+
+  const listed = (rows) => rows.filter((row, index) => index < LISTED || row.mine)
+  return { scenario: listed(crossed), real: listed(top) }
+}
+
+export function outcome(game, scenario, chosen) {
+  const winner = game.riders[scenario.order[0]]
+  return {
+    place: scenario.order.indexOf(chosen) + 1,
+    winner: winner.short,
+    surprise: winner.p_win < RARE,
+  }
+}
