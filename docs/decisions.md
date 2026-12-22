@@ -3022,3 +3022,48 @@ helicopter or on a map.
   apart with the three views, whatever the race.
 - What it does not prove: that three views stay smooth on a phone, or are large enough there. That
   waits for a trial.
+
+## 2026-12-22: Polars is loaded by a thread that never ends
+
+On Windows the server of the app stopped at once, with an access violation (0xC0000005) inside
+Polars, after 90 to 180 openings of a page. The game was not the cause: the race page stopped the
+same way, on this branch and on `main`.
+
+- The cause is mimalloc 3.3.2, the memory allocator that Polars 2.2.0 carries on Windows. It takes
+  the thread that loads Polars for the main one. Streamlit runs a page in a thread that ends, and the
+  first page that needs Polars loads it. Once Windows gives the address of that thread to a later
+  one, the first use of Polars there reads a null pointer. The defect is known:
+  [pola-rs/polars#31525](https://github.com/pola-rs/polars/issues/31525), where a comment gives this
+  explanation.
+- Checked without Streamlit, on 5,000 threads run one after the other, five times each:
+
+| Polars is loaded by | Runs stopped |
+|---|---|
+| a thread that ends | 5 of 5, at the first thread given its address |
+| the main thread | 0 of 5 |
+| a thread kept alive | 0 of 5 |
+
+- `app/streamlit_app.py` therefore starts a thread that loads Polars and then waits for ever. The
+  price is 17 lines and one idle thread.
+- Checked on the server, three pages opened at a time. "Address reused" counts the page threads given
+  the address of the first one that needed Polars:
+
+| Page | Openings | Address reused | Server |
+|---|---|---|---|
+| Game, before | 177 | not followed | stopped |
+| Game, before, second run | 501 | never | running |
+| Race, before | 156 | once | stopped there |
+| Race on `main` | 165 | once | stopped there |
+| Game, after | 501 | twice | running |
+| Race, after | 501 | twice | running |
+
+- The second run is why openings alone prove nothing: without the change, the server lasts as long as
+  the address is not reused.
+- Set aside: the tables shared between threads by `st.cache_resource` and the reading of the parquet
+  files. The check without Streamlit stops with neither, and the app now runs with both.
+- Rejected: going back to Polars 1.41.2, the last version tried that does not stop. The versions tried
+  from 1.42.0 to 2.2.0 all do. It would undo a major version for a defect of one system. No fixed
+  version was out on this date.
+- On Linux, where the app is hosted, the source of Polars 2.2.0 picks another allocator, jemalloc, so
+  this defect should not occur there. This was read, not tried.
+- No test covers it. The thread can go once Polars carries mimalloc 3.4.1 or later.
