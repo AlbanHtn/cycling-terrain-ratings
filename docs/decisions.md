@@ -2823,3 +2823,45 @@ them. A race with no finish to borrow from is refused with its name.
 
 Left for the next step: the chance shown holds over the draws, not over the 200 scenarios of one
 seed, so each visit needs its own seed.
+
+## 2026-12-22: The final of the game
+
+Written before the code of the page. The game opens on the stage to the Tourmalet: the visitor picks
+a rider, watches the end of a scenario as television would show it, and reads the result. Only the
+scenarios existed so far.
+
+- What each side computes. Python gives the riders, their chances, the counts, the scenarios, the
+  real finish and the seed, once. The browser holds the screens, the movement, the drawing, the
+  texts and the layout of the result. It computes no figure of the model again, except to round a
+  chance to a number out of 100.
+- One component holds the whole visit and never calls the server back. It keeps the first data it
+  receives, so a page that runs again with another seed does not replace the game being played.
+- Several files, one script. Streamlit loads the script of a component as an isolated module, where
+  an import of a file beside it does not work. Python joins the files in the order of their
+  dependencies and drops the import lines; Node reads the same files with their imports. A package
+  built with Vite, which the guide of Streamlit advises for several files, is rejected: the host is
+  not known to install the project, and it would add npm to a project that has no build step.
+- The movement is a pure function of the scenario, the rider chosen, the distance and the share of
+  the final already ridden. Each rider stays in the group, slides to its back, then loses time until
+  the exact gap of the scenario is reached on the line. The last to finish are the first to drop.
+  The speed only changes the clock.
+- A rider loses at most 30 seconds per kilometre watched. What is beyond already exists at the
+  start. This value is staging and comes from no data. The other option was to start everyone
+  together: a rider would then lose five minutes in one kilometre, which nobody who follows cycling
+  would believe. The cost is that the favourite starts behind in 70% of the scenarios at 1 km, 30%
+  at 5 km and 13% at 10 km, hence 5 km by default.
+- What a prototype showed, on the three races, 200 scenarios and three distances: the order and the
+  gaps are exact on the line in the 304,200 cases, each rider of the field chosen in turn. Over
+  1,800 finals of 601 moments, no rank, gap or position contradicts another and no gap shrinks. The
+  winner to be is in front at the start of 12 to 20% of the finals.
+- Not to be taken for the real race. The word simulation stays in the picture during the whole
+  final, and a line under it says what comes from the model and what is staged. The real finish
+  appears nowhere before the result, which sets it apart from the scenario under its own date and on
+  another background. The last gap of a scenario may be repeated by the rule of the scenarios: when
+  it is not zero it is never written, only the place is.
+- Seed. Each visit draws its own from 1 to 999,999 and keeps it; `?seed=` in the address replays a
+  game. The scenarios are played in order and every start moves on by one, even with another rider,
+  so that nobody replays a scenario whose winner they know.
+- Small chances. Under 0.01 the game says "less than 1 chance in 100" and shows no dot for a win.
+- The JavaScript is tested from pytest, which calls Node. Nothing is added to the dependencies. The
+  tests are skipped without Node, and fail without it on the continuous integration.
