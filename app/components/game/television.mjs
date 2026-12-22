@@ -10,7 +10,7 @@
 //   names    short name of each rider, by rider number; texts: one language of texts.mjs
 //   small    the view is one of the two small ones: only the rider chosen is named
 
-import { FIRST_LISTED, FONT, INK, MINE, between, pill, pillWidth } from "./board.mjs"
+import { FIRST_LISTED, FONT, INK, MINE, between, pillWidth, tag } from "./board.mjs"
 import { freeBox, lettering, nameBox, writtenOver } from "./board.mjs"
 import { ABREAST, COLOURS, ROLL_SECONDS, finalSeconds, noise } from "./motion.mjs"
 import { SCENERY, crestOf, house, treeInProfile } from "./scenery.mjs"
@@ -373,7 +373,7 @@ export function drawTelevision(context, width, height, moment) {
     const boxes = spots.map(([at, top]) => nameBox(context, name, size, at, top, width, height))
     const box = freeBox(boxes, taken)
     taken.push(box)
-    pill(context, box.left, box.top, name, size, jersey(rider), rider.mine ? INK : "#fff")
+    tag(context, box.left, box.top, name, size, rider)
   }
 
   return behind

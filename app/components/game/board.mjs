@@ -29,11 +29,23 @@ export function pillWidth(context, text, size) {
   return context.measureText(text).width + size
 }
 
-export function pill(context, x, y, text, size, fill, ink) {
+// the name of a rider: white on dark, edged in the colour of their jersey so that the colour tells
+// them apart without being what the text rests on; the rider chosen is dark on yellow
+export function tag(context, x, y, text, size, rider) {
+  if (rider.mine) return pill(context, x, y, text, size, MINE, INK)
+  return pill(context, x, y, text, size, INK, "#fff", COLOURS[rider.colour])
+}
+
+export function pill(context, x, y, text, size, fill, ink, edge = null) {
   const wide = pillWidth(context, text, size)
   roundBox(context, x, y, wide, size * 1.6, size * 0.5)
   context.fillStyle = fill
   context.fill()
+  if (edge) {
+    context.strokeStyle = edge
+    context.lineWidth = 2
+    context.stroke()
+  }
   context.fillStyle = ink
   context.textAlign = "left"
   context.textBaseline = "middle"

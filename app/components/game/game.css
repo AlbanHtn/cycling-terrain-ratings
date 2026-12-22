@@ -211,9 +211,20 @@ legend,
 }
 
 .rider:has(input:checked) {
-  border-color: var(--mine);
+  border-color: var(--st-text-color);
   background: var(--mine);
+  box-shadow: inset 0 0 0 1px var(--st-text-color);
   color: var(--on-mine);
+}
+
+/* the choice is also said by a mark, for those who do not see the colour */
+.rider:has(input:checked)::after {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.5rem;
+  content: "✓";
+  content: "✓" / "";
+  font-weight: 700;
 }
 
 .rider:has(input:checked) small {
@@ -396,8 +407,8 @@ input[type="radio"] {
 
 .kind0 { border-color: var(--st-text-color); background: var(--mine); }
 .kind1 { background: var(--podium); }
-.kind2 { background: var(--top10); }
-.kind3 { border-color: var(--quiet); opacity: 0.55; }
+.kind2 { border-color: var(--podium); background: var(--top10); }
+.kind3 { border-color: var(--quiet); }
 
 .legend {
   display: flex;

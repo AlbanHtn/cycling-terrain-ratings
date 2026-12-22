@@ -1,7 +1,7 @@
 // The final seen from a helicopter: the same moment as television.mjs, over a longer stretch of
 // road. Fields, trees, roofs and bends are staged, and nothing is left to chance.
 
-import { FIRST_LISTED, INK, MINE, between, pill } from "./board.mjs"
+import { FIRST_LISTED, INK, MINE, between, tag } from "./board.mjs"
 import { freeBox, lettering, nameBox, writtenOver } from "./board.mjs"
 import { ABREAST, COLOURS, ROLL_SECONDS, finalSeconds, noise } from "./motion.mjs"
 import { SCENERY } from "./scenery.mjs"
@@ -227,7 +227,7 @@ export function drawHelicopter(context, width, height, moment) {
     const boxes = tops.map((top) => nameBox(context, name, size, x, top, width, height))
     const box = freeBox(boxes, taken)
     taken.push(box)
-    pill(context, box.left, box.top, name, size, jersey(rider), rider.mine ? INK : "#fff")
+    tag(context, box.left, box.top, name, size, rider)
   }
   return behind
 }
