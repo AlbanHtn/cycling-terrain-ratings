@@ -8,20 +8,17 @@
 //   seconds  time watched, for the legs and the crowd
 //   names    short name of each rider, by rider number; texts: one language of texts.mjs
 
+import { FIRST_LISTED, FONT, INK, MINE, between, pill, pillWidth } from "./board.mjs"
 import { COLOURS, ROLL_SECONDS, finalSeconds, noise } from "./motion.mjs"
 
-const MINE = "#f2b705"
-const INK = "#14212b"
 // the riders are real people and the data say nothing of their looks: one tone for all of them
 const SKIN = "#d3a27c"
 const FACES = ["#e8bd9b", "#c68b62", "#8d5a3b"]
 const CASUAL = ["#8e9aaf", "#cdb4db", "#ffc8a2", "#bde0a8", "#f3d98b", "#7aa5c9", "#d98b8b"]
-const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
 // the scenery runs this share of the width per second of the final at normal speed
 const PACE = 0.1
 // turns of the cranks per second
 const CADENCE = 1.4
-const FIRST_LISTED = 5
 // bicycle lengths behind the first up to which the camera follows the rider chosen
 const REACH = 8
 
@@ -31,8 +28,6 @@ const RIDGES = [
   { speed: 0.12, base: 0.68, tall: 0.25, size: 10, colour: "#7f9fb0", seed: 4 },
   { speed: 0.3, base: 0.75, tall: 0.15, size: 14, colour: "#5c8467", seed: 8 },
 ]
-
-const between = (x, low, high) => Math.min(high, Math.max(low, x))
 
 function frameOf(width, height) {
   return {
@@ -46,12 +41,6 @@ function frameOf(width, height) {
 
 // height of the top edge of the road at a given x
 const ground = (frame, x) => frame.base - frame.slope * x
-
-function roundBox(context, x, y, width, height, radius) {
-  context.beginPath()
-  if (context.roundRect) context.roundRect(x, y, width, height, radius)
-  else context.rect(x, y, width, height)
-}
 
 function sky(context, { width, height }, scroll) {
   const gradient = context.createLinearGradient(0, 0, 0, height * 0.7)
@@ -293,66 +282,6 @@ function cyclist(context, size, jersey, turn) {
   context.fill()
 }
 
-function pillWidth(context, text, size) {
-  context.font = `700 ${size}px ${FONT}`
-  return context.measureText(text).width + size
-}
-
-function pill(context, x, y, text, size, fill, ink) {
-  const wide = pillWidth(context, text, size)
-  roundBox(context, x, y, wide, size * 1.6, size * 0.5)
-  context.fillStyle = fill
-  context.fill()
-  context.fillStyle = ink
-  context.textAlign = "left"
-  context.textBaseline = "middle"
-  context.fillText(text, x + size * 0.5, y + size * 0.82)
-}
-
-function gapOf(texts, rider) {
-  return texts.gap({ place: rider.rank, seconds: rider.told ? rider.seconds : null })
-}
-
-function leaderboard(context, rows, { names, texts }, size) {
-  const row = size * 1.5
-  const pad = size * 0.5
-  context.font = `600 ${size}px ${FONT}`
-  const widest = Math.max(
-    ...rows.map((rider) => {
-      const said = (text) => context.measureText(text).width
-      return said(names[rider.rider]) + said(gapOf(texts, rider))
-    }),
-  )
-  const wide = pad * 2 + size * 3.2 + widest + size * 0.8
-  // the rider chosen stands apart when out of the first ones
-  const apart = (rider) => (rider.rank > FIRST_LISTED ? pad : 0)
-  const high = pad * 2 + rows.length * row + apart(rows.at(-1))
-  roundBox(context, 8, 8, wide, high, size * 0.5)
-  context.fillStyle = "rgba(20, 33, 43, 0.8)"
-  context.fill()
-  rows.forEach((rider, index) => {
-    const y = 8 + pad + index * row + apart(rider)
-    if (rider.mine) {
-      roundBox(context, 8 + 2, y, wide - 4, row, size * 0.4)
-      context.fillStyle = MINE
-      context.fill()
-    }
-    context.fillStyle = rider.mine ? INK : "#fff"
-    context.textBaseline = "middle"
-    context.textAlign = "right"
-    context.fillText(String(rider.rank), 8 + pad + size * 1.2, y + row / 2)
-    context.textAlign = "left"
-    if (!rider.mine) {
-      context.fillStyle = COLOURS[rider.colour]
-      context.fillRect(8 + pad + size * 1.5, y + row / 2 - size * 0.35, size * 0.7, size * 0.7)
-      context.fillStyle = "#fff"
-    }
-    context.fillText(names[rider.rider], 8 + pad + size * 2.4, y + row / 2)
-    context.textAlign = "right"
-    context.fillText(gapOf(texts, rider), 8 + wide - pad, y + row / 2)
-  })
-}
-
 export function drawTelevision(context, width, height, moment) {
   const { state, u, km, roll, seconds, names, texts } = moment
   const frame = frameOf(width, height)
@@ -419,17 +348,6 @@ export function drawTelevision(context, width, height, moment) {
     pill(context, left, top, names[rider.rider], size, jersey(rider), rider.mine ? INK : "#fff")
   }
 
-  const rows = state.filter((rider) => rider.rank <= FIRST_LISTED)
-  leaderboard(context, rows.includes(mine) ? rows : [...rows, mine], moment, size)
-
-  const corner = (text, y, fill, ink) =>
-    pill(context, width - pillWidth(context, text, size) - 8, y, text, size, fill, ink)
-  corner(texts.tv.simulation, 8, "rgba(20, 33, 43, 0.85)", "#fff")
-  corner(texts.tv.remaining((1 - u) * km), 8 + size * 1.9, "rgba(255, 255, 255, 0.88)", INK)
-
-  // the rider chosen is behind the picture: their name, place and gap at its edge
-  if (placed.find(({ rider }) => rider.mine).x <= -0.3 * length) {
-    const text = texts.tv.offscreen(names[mine.rider], mine.rank, gapOf(texts, mine))
-    pill(context, 8, height - high - 8, text, size, MINE, INK)
-  }
+  // whether the rider chosen is behind the picture
+  return placed.find(({ rider }) => rider.mine).x <= -0.3 * length
 }

@@ -1,6 +1,7 @@
 // The screens of the game and what leads from one to the next. Everything happens here: the
 // server gives the race once and is never called back.
 
+import { drawBoard } from "./board.mjs"
 import { COLOURS, advance, film, startClock, stateAt } from "./motion.mjs"
 import { chances, comparison, dots, outcome } from "./story.mjs"
 import { drawTelevision } from "./television.mjs"
@@ -190,7 +191,9 @@ function paint(play) {
   const { u, roll, seconds } = play.clock
   const { km, names, texts } = play
   const state = stateAt(play.film, u)
-  drawTelevision(context, width, height, { state, u, km, roll, seconds, names, texts })
+  const moment = { state, u, km, roll, seconds, names, texts }
+  const behind = drawTelevision(context, width, height, moment)
+  drawBoard(context, width, height, moment, behind)
 }
 
 // the clock of the final: one frame after another until the line is crossed, then the result

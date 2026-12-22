@@ -112,6 +112,7 @@ function recorder() {
 async function drawn(game, n, chosen, km, u, roll, size = [343, 300]) {
   const { film, stateAt } = await beside("motion.mjs")
   const { TEXTS } = await beside("texts.mjs")
+  const { drawBoard } = await beside("board.mjs")
   const state = stateAt(film(game.scenarios[n], chosen, km, n, game.terrain), u)
   const moment = {
     state,
@@ -128,7 +129,8 @@ async function drawn(game, n, chosen, km, u, roll, size = [343, 300]) {
     throw new Error("the drawing asked for chance")
   }
   try {
-    module.drawTelevision(context, size[0], size[1], moment)
+    const behind = module.drawTelevision(context, size[0], size[1], moment)
+    drawBoard(context, size[0], size[1], moment, behind)
   } finally {
     Math.random = random
   }
