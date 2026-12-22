@@ -57,7 +57,8 @@ def test_the_gap_that_may_be_repeated_is_never_written(said):
 
         # the last classified shares the last gap, so it is the one that is not told
         assert picture["mine"]["told"] is False
-        assert not [text for text in picture["texts"] if text.startswith("◀") and "+" in text]
+        gap = scenario["gaps"][-1]
+        assert not [text for text in picture["texts"] if f"+{gap // 60}:{gap % 60:02d}" in text]
 
 
 def test_a_rider_out_of_the_frame_is_named_with_his_place_and_gap(said):

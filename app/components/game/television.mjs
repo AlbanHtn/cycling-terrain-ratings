@@ -12,7 +12,9 @@ import { COLOURS, ROLL_SECONDS, finalSeconds, noise } from "./motion.mjs"
 
 const MINE = "#f2b705"
 const INK = "#14212b"
-const SKINS = ["#e8bd9b", "#c68b62", "#8d5a3b"]
+// the riders are real people and the data say nothing of their looks: one tone for all of them
+const SKIN = "#d3a27c"
+const FACES = ["#e8bd9b", "#c68b62", "#8d5a3b"]
 const CASUAL = ["#8e9aaf", "#cdb4db", "#ffc8a2", "#bde0a8", "#f3d98b", "#7aa5c9", "#d98b8b"]
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
 // the scenery runs this share of the width per second of the final at normal speed
@@ -20,6 +22,8 @@ const PACE = 0.1
 // turns of the cranks per second
 const CADENCE = 1.4
 const FIRST_LISTED = 5
+// bicycle lengths behind the first up to which the camera follows the rider chosen
+const REACH = 8
 
 // from the farthest to the nearest; `speed` is the share of the road's scroll they follow
 const RIDGES = [
@@ -127,7 +131,7 @@ function crowd(context, frame, scroll, arch, seconds) {
     const foot = ground(frame, x) - 0.004 * frame.height
     context.fillStyle = CASUAL[Math.floor(noise(24, k) * CASUAL.length)]
     context.fillRect(x - tall * 0.2, foot - tall * 0.66, tall * 0.4, tall * 0.66)
-    context.fillStyle = SKINS[Math.floor(noise(26, k) * SKINS.length)]
+    context.fillStyle = FACES[Math.floor(noise(26, k) * FACES.length)]
     context.beginPath()
     context.arc(x, foot - tall * 0.8, tall * 0.15, 0, 2 * Math.PI)
     context.fill()
@@ -188,13 +192,14 @@ function road(context, frame, scroll, arch) {
   for (let x = -(scroll % 80); x < width; x += 80) {
     band(x, x + 38, thick * 0.47, thick * 0.53, "#e8ebe8")
   }
-  // the line: two rows of squares across the road
+  // the line: two columns of squares across the road
   const line = arch - scroll
   if (line > -20 && line < width + 20) {
     for (let row = 0; row < 6; row++) {
       for (let column = 0; column < 2; column++) {
         const colour = (row + column) % 2 ? "#14212b" : "#f4f4f4"
-        band(line - 7 + column * 7, line + column * 7, row * thick / 6, (row + 1) * thick / 6, colour)
+        const left = line - 7 + column * 7
+        band(left, left + 7, (row * thick) / 6, ((row + 1) * thick) / 6, colour)
       }
     }
   }
@@ -221,7 +226,7 @@ function gantry(context, frame, scroll, arch, texts) {
   context.fillText(texts.tv.arrival, x, top + high * 0.45)
 }
 
-// where the foot of the rider on the cranks is, and the knee that bends forward
+// where the knee is, bent forward, for a hip and a foot
 function knee(hip, foot, thigh, shin) {
   const dx = foot[0] - hip[0]
   const dy = foot[1] - hip[1]
@@ -235,7 +240,7 @@ function knee(hip, foot, thigh, shin) {
 }
 
 // a rider in profile, `size` being a bicycle length; the origin is where the tyres touch the road
-function cyclist(context, size, jersey, skin, turn) {
+function cyclist(context, size, jersey, turn) {
   const point = ([x, y]) => [x * size, y * size]
   const stroke = (points, width, colour) => {
     context.strokeStyle = colour
@@ -248,12 +253,15 @@ function cyclist(context, size, jersey, skin, turn) {
   }
   const hip = [-0.1, -0.53]
   const bracket = [0, -0.17]
-  const pedal = (angle) => [bracket[0] + 0.085 * Math.cos(angle), bracket[1] + 0.085 * Math.sin(angle)]
-  const leg = (angle, shorts, bare) => {
+  const pedal = (angle) => [
+    bracket[0] + 0.085 * Math.cos(angle),
+    bracket[1] + 0.085 * Math.sin(angle),
+  ]
+  const leg = (angle, shorts) => {
     const foot = pedal(angle)
     const bent = knee(hip, foot, 0.26, 0.27)
     stroke([hip, bent], 0.085, shorts)
-    stroke([bent, foot], 0.05, bare)
+    stroke([bent, foot], 0.05, SKIN)
     stroke([foot, [foot[0] + 0.05, foot[1]]], 0.045, INK)
   }
 
@@ -271,11 +279,11 @@ function cyclist(context, size, jersey, skin, turn) {
   stroke([head, [0.28, -0.19]], 0.022, "#2b2f33")
   stroke([[0.2, -0.42], [0.22, -0.5]], 0.02, "#2b2f33")
 
-  leg(turn + Math.PI, "#1b1f24", skin)
+  leg(turn + Math.PI, "#1b1f24")
   stroke([hip, [0.13, -0.68]], 0.13, jersey)
-  leg(turn, "#14181c", skin)
+  leg(turn, "#14181c")
   stroke([[0.13, -0.68], [0.22, -0.55], [0.26, -0.49]], 0.04, jersey)
-  context.fillStyle = skin
+  context.fillStyle = SKIN
   context.beginPath()
   context.arc(0.2 * size, -0.75 * size, 0.062 * size, 0, 2 * Math.PI)
   context.fill()
@@ -285,9 +293,13 @@ function cyclist(context, size, jersey, skin, turn) {
   context.fill()
 }
 
-function pill(context, x, y, text, size, fill, ink) {
+function pillWidth(context, text, size) {
   context.font = `700 ${size}px ${FONT}`
-  const wide = context.measureText(text).width + size
+  return context.measureText(text).width + size
+}
+
+function pill(context, x, y, text, size, fill, ink) {
+  const wide = pillWidth(context, text, size)
   roundBox(context, x, y, wide, size * 1.6, size * 0.5)
   context.fillStyle = fill
   context.fill()
@@ -295,7 +307,6 @@ function pill(context, x, y, text, size, fill, ink) {
   context.textAlign = "left"
   context.textBaseline = "middle"
   context.fillText(text, x + size * 0.5, y + size * 0.82)
-  return { wide, high: size * 1.6 }
 }
 
 function gapOf(texts, rider) {
@@ -313,13 +324,14 @@ function leaderboard(context, rows, { names, texts }, size) {
     }),
   )
   const wide = pad * 2 + size * 3.2 + widest + size * 0.8
-  const high = pad * 2 + rows.length * row + (rows.at(-1).mine && rows.at(-1).rank > FIRST_LISTED ? pad : 0)
+  // the rider chosen stands apart when out of the first ones
+  const apart = (rider) => (rider.rank > FIRST_LISTED ? pad : 0)
+  const high = pad * 2 + rows.length * row + apart(rows.at(-1))
   roundBox(context, 8, 8, wide, high, size * 0.5)
   context.fillStyle = "rgba(20, 33, 43, 0.8)"
   context.fill()
   rows.forEach((rider, index) => {
-    const apart = rider.mine && rider.rank > FIRST_LISTED ? pad : 0
-    const y = 8 + pad + index * row + apart
+    const y = 8 + pad + index * row + apart(rider)
     if (rider.mine) {
       roundBox(context, 8 + 2, y, wide - 4, row, size * 0.4)
       context.fillStyle = MINE
@@ -351,12 +363,13 @@ export function drawTelevision(context, width, height, moment) {
   const scroll = u * world
   const arch = 0.8 * width + world
 
-  // the camera pulls back to keep the five first and the rider chosen in view, as far as it can
+  // the camera shows the five first and pulls back for the rider chosen, until they are too far
   const fifth = state[Math.min(FIRST_LISTED - 1, state.length - 1)].offset
   const mine = state.find((rider) => rider.mine)
-  const near = Math.max(fifth, mine.offset) + 1
-  const length = between((0.55 * width) / between(near, 6, 18), width / 17, height * 0.4)
-  // the first rider holds his place in the picture, then sprints through the line
+  const followed = between((REACH + 3 - mine.offset) / 3, 0, 1)
+  const near = fifth + Math.max(0, Math.min(mine.offset, REACH) - fifth) * followed + 1
+  const length = between((0.55 * width) / Math.max(near, 6), width / 17, height * 0.4)
+  // the first rider keeps one place in the picture, then sprints through the line
   const start = 0.55 * width
   const finish = 0.8 * width + (fifth + 2) * length
   const first = PACE * width * ROLL_SECONDS
@@ -370,57 +383,53 @@ export function drawTelevision(context, width, height, moment) {
   road(context, frame, scroll, arch)
   gantry(context, frame, scroll, arch, texts)
 
+  // two lanes; the far one is drawn first, a little smaller
   const placed = state
-    .map((rider) => ({
-      rider,
-      x: leader - (rider.offset - state[0].offset) * length,
-      lane: rider.rider % 2,
-    }))
+    .map((rider) => {
+      const lane = rider.rider % 2
+      const x = leader - (rider.offset - state[0].offset) * length
+      return { rider, lane, x, foot: ground(frame, x) + frame.thick * (lane ? 0.38 : 0.78) }
+    })
     .sort((a, b) => b.lane - a.lane || a.x - b.x)
-  for (const { rider, x, lane } of placed) {
+  const jersey = (rider) => (rider.mine ? MINE : COLOURS[rider.colour])
+  for (const { rider, x, lane, foot } of placed) {
     if (x < -length || x > width + length) continue
-    const scale = lane ? 0.93 : 1
+    const pace = CADENCE * (0.92 + 0.16 * noise(31, rider.rider))
     context.save()
-    context.translate(x, ground(frame, x) + frame.thick * (lane ? 0.38 : 0.78))
+    context.translate(x, foot)
     context.rotate(-Math.atan(frame.slope))
-    const turn = 2 * Math.PI * (seconds * CADENCE * (0.92 + 0.16 * noise(31, rider.rider)) + noise(32, rider.rider))
-    const skin = SKINS[rider.rider % SKINS.length]
-    cyclist(context, length * scale, rider.mine ? MINE : COLOURS[rider.colour], skin, turn)
+    const turn = 2 * Math.PI * (seconds * pace + noise(32, rider.rider))
+    cyclist(context, length * (lane ? 0.93 : 1), jersey(rider), turn)
     context.restore()
   }
 
-  const lead = placed.find(({ rider }) => rider.rank === 1)
-  const own = placed.find(({ rider }) => rider.mine)
-  const named = [lead, own].filter((each, i, all) => each && all.indexOf(each) === i)
+  const high = size * 1.6
+  const inside = ({ x }) => x > -0.3 * length && x < width + 0.3 * length
+  const named = placed.filter(({ rider }) => rider.rank === 1 || rider.mine).filter(inside)
   const taken = []
-  for (const { rider, x, lane } of named) {
-    if (x < -0.3 * length) continue
-    context.font = `700 ${size}px ${FONT}`
-    const wide = context.measureText(names[rider.rider]).width + size
+  for (const { rider, x, foot } of named) {
+    const wide = pillWidth(context, names[rider.rider], size)
     const left = between(x - wide / 2, 4, width - wide - 4)
-    let top = ground(frame, x) + frame.thick * (lane ? 0.38 : 0.78) - 0.95 * length - size * 1.8
-    // a name that would sit on another goes above it
-    while (taken.some((box) => left < box.right && left + wide > box.left && top < box.bottom + 2 && top + size * 1.6 > box.top - 2)) {
-      top -= size * 1.8
+    let top = foot - 0.95 * length - size * 1.8
+    // a name that would sit on the other goes above it
+    if (taken.some((box) => Math.abs(box.left - left) < Math.max(box.wide, wide))) {
+      top = Math.min(top, taken[0].top - high - 3)
     }
-    taken.push({ left, right: left + wide, top, bottom: top + size * 1.6 })
-    pill(context, left, top, names[rider.rider], size, rider.mine ? MINE : COLOURS[rider.colour], rider.mine ? INK : "#fff")
+    taken.push({ left, wide, top })
+    pill(context, left, top, names[rider.rider], size, jersey(rider), rider.mine ? INK : "#fff")
   }
 
   const rows = state.filter((rider) => rider.rank <= FIRST_LISTED)
-  leaderboard(context, rows.some((rider) => rider.mine) ? rows : [...rows, mine], moment, size)
+  leaderboard(context, rows.includes(mine) ? rows : [...rows, mine], moment, size)
 
-  const label = texts.tv.simulation
-  context.font = `700 ${size}px ${FONT}`
-  const wide = context.measureText(label).width + size
-  pill(context, width - wide - 8, 8, label, size, "rgba(20, 33, 43, 0.85)", "#fff")
-  const remaining = texts.tv.remaining((1 - u) * km)
-  context.font = `700 ${size}px ${FONT}`
-  const said = context.measureText(remaining).width + size
-  pill(context, width - said - 8, 8 + size * 1.9, remaining, size, "rgba(255, 255, 255, 0.88)", INK)
+  const corner = (text, y, fill, ink) =>
+    pill(context, width - pillWidth(context, text, size) - 8, y, text, size, fill, ink)
+  corner(texts.tv.simulation, 8, "rgba(20, 33, 43, 0.85)", "#fff")
+  corner(texts.tv.remaining((1 - u) * km), 8 + size * 1.9, "rgba(255, 255, 255, 0.88)", INK)
 
-  if (own && own.x < -0.3 * length) {
+  // the rider chosen is behind the picture: their name, place and gap at its edge
+  if (placed.find(({ rider }) => rider.mine).x <= -0.3 * length) {
     const text = texts.tv.offscreen(names[mine.rider], mine.rank, gapOf(texts, mine))
-    pill(context, 8, height - size * 1.6 - 8, text, size, MINE, INK)
+    pill(context, 8, height - high - 8, text, size, MINE, INK)
   }
 }

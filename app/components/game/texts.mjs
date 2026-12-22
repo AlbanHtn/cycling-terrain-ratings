@@ -61,15 +61,14 @@ export const TEXTS = {
     tv: {
       simulation: "SIMULATION",
       arrival: "ARRIVÉE",
-      ordinal: (rank) => (rank === 1 ? "1er" : `${rank}e`),
       remaining: (km) => {
         if (km <= 0) return "Arrivée"
         if (km < 1) return `Il reste ${Math.ceil(km * 100) * 10} m`
-        const one = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-        return `Il reste ${one.format(km)} km`
+        const digits = { minimumFractionDigits: 1, maximumFractionDigits: 1 }
+        return `Il reste ${new Intl.NumberFormat("fr-FR", digits).format(km)} km`
       },
-      offscreen: (short, rank, gap) =>
-        `◀ ${short} ${rank === 1 ? "1er" : `${rank}e`}${gap ? `, ${gap}` : ""}`,
+      // the first rider is always in the picture, so the rank is never 1
+      offscreen: (short, rank, gap) => `◀ ${short} ${rank}e${gap ? `, ${gap}` : ""}`,
     },
 
     outcome: (short, place) =>
