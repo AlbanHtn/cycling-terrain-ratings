@@ -1,7 +1,7 @@
 // The road of the final and where everyone is on it. The road is drawn by hand, one per terrain:
 // it is not that of the stage. A gap in seconds is a distance at the speed staged for the terrain.
 
-import { INK, MINE, between, pill, pillWidth } from "./board.mjs"
+import { INK, MINE, SHORT, between, pill, pillWidth } from "./board.mjs"
 import { freeBox, lettering, nameBox, writtenOver } from "./board.mjs"
 import { COLOURS } from "./motion.mjs"
 import { SCENERY, crestOf } from "./scenery.mjs"
@@ -45,7 +45,7 @@ const DOT = "#8d979e"
 const AROUND = [
   [0, -1], [0, 1], [-1, 0], [1, 0], [-0.5, -1], [0.5, -1], [-0.5, 1], [0.5, 1], [-1, -1], [1, -1],
   [-1, 1], [1, 1], [0, -2], [0, 2], [-1, -2], [1, -2], [-1, 2], [1, 2], [-1.5, 0], [1.5, 0],
-  [-2, 1], [-2, -1], [-2, 2], [0, -3], [0, 3],
+  [-2, 1], [-2, -1], [-2, 2], [0, -3], [0, 3], [1, 0.5], [-1, 0.5], [0, 4],
 ]
 
 // where a rider is on the road drawn: 0 at its foot, 1 on the line; whoever is too far behind to
@@ -197,7 +197,8 @@ export function drawMap(context, width, height, moment) {
   context.stroke()
 
   const marks = []
-  for (let k = 1; k < MARKS && !small; k++) {
+  const marked = !small && height >= SHORT
+  for (let k = 1; k < MARKS && marked; k++) {
     const at = Math.round((BEFORE + (1 - BEFORE) * (k / MARKS)) * STEPS)
     const text = texts.tv.mark(km * (1 - k / MARKS))
     const box = besideRoad(context, points, at, text, size * 0.8, wide, width, height)
@@ -225,7 +226,7 @@ export function drawMap(context, width, height, moment) {
     return nameBox(context, name, size, x + across * aside, top, width, height)
   })
   const itself = { left: x - round, top: y - round, right: x + round, bottom: y + round }
-  // a short view may leave no place clear of the marks
+  // when no place is clear of the marks, one of them goes under the name
   const most = [...writtenOver(context, width, height, moment, false), flag, itself]
   const { left, top } = freeBox(boxes, [...most, ...marks], most)
   pill(context, left, top, name, size, MINE, INK)

@@ -3172,5 +3172,11 @@ These are too low and will be corrected:
   tree of a browser, not heard.
 - What the prototype does not prove: anything on a real phone or with a real screen reader; the font
   sent with the component, since the prototype asked Google for it; the links to the app online; and
-  the size of the names in the views, since the prototype only enlarged the ranking. The places
-  where names meet what is written over a view are counted again once the font is in.
+  the size of the names in the views, since the prototype only enlarged the ranking.
+- Counted again once the font and the short ranking were in, over 120 moments for television and the
+  helicopter and 240 for the map, on the three races, with letters half as wide as they are high. In
+  a browser the letters of the font measure 0.40 on average, and 0.50 for the widest name:
+  - from 328 by 236 up, no name is under what is written over a view, and none hides a mark of the
+    map. Two long names did, at the end of the road, until three places were added around the rider;
+  - on a short view, a name of television still goes under the ranking in 4 moments of 120 at worst,
+    at Toulouse on 288 by 164, and never on the helicopter or on the map.

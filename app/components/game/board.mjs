@@ -7,8 +7,11 @@ import { COLOURS } from "./motion.mjs"
 export const MINE = "#f2b705"
 export const INK = "#14212b"
 export const FONT = '"Barlow Condensed", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
-// riders of the ranking always written
+// a large view less high than this says less, to leave the race its place
+export const SHORT = 220
+// riders of the ranking always written, and those of a short view
 export const FIRST_LISTED = 5
+const FIRST_LISTED_SHORT = 3
 
 export const between = (x, low, high) => Math.min(high, Math.max(low, x))
 
@@ -49,14 +52,12 @@ function shortened(context, text, room) {
   return `${text.slice(0, kept).trimEnd()}…`
 }
 
-// the space left above a rider of the ranking who is not among the first ones
-const apart = (rider, size) => (rider.rank > FIRST_LISTED ? size * 0.5 : 0)
-
 // what the ranking says and the place it takes; a name too long for the picture is cut
-function ranking(context, width, { state, km, names, texts }) {
+function ranking(context, width, height, { state, km, names, texts }) {
   const size = lettering(width)
   const mine = state.find((rider) => rider.mine)
-  const first = state.filter((rider) => rider.rank <= FIRST_LISTED)
+  const listed = height < SHORT ? FIRST_LISTED_SHORT : FIRST_LISTED
+  const first = state.filter((rider) => rider.rank <= listed)
   const rows = first.includes(mine) ? first : [...first, mine]
   // the widest the corner gets during the final, so that a name is cut once and for all
   const corners = [texts.tv.simulation, texts.tv.remaining(km)]
@@ -68,10 +69,12 @@ function ranking(context, width, { state, km, names, texts }) {
   const around = pad * 2 + size * 3.2 + size * 0.8
   const lines = rows.map((rider) => {
     const gap = gapOf(texts, rider)
-    return { gap, name: shortened(context, names[rider.rider], room - around - said(gap)) }
+    const name = shortened(context, names[rider.rider], room - around - said(gap))
+    // a space sets apart a rider who is not among the first ones
+    return { gap, name, apart: rider.rank > listed ? size * 0.5 : 0 }
   })
   const wide = around + Math.max(...lines.map(({ name, gap }) => said(name) + said(gap)))
-  const high = pad * 2 + rows.length * size * 1.5 + apart(rows.at(-1), size)
+  const high = pad * 2 + rows.length * size * 1.5 + lines.at(-1).apart
   return { size, rows, lines, wide, high, widest }
 }
 
@@ -83,7 +86,7 @@ function leaderboard(context, { size, rows, lines, wide, high }) {
   context.fillStyle = "rgba(20, 33, 43, 0.8)"
   context.fill()
   rows.forEach((rider, index) => {
-    const y = 8 + pad + index * row + apart(rider, size)
+    const y = 8 + pad + index * row + lines[index].apart
     if (rider.mine) {
       roundBox(context, 8 + 2, y, wide - 4, row, size * 0.4)
       context.fillStyle = MINE
@@ -114,7 +117,7 @@ function pointed({ state, names, texts }) {
 // `moment` is that of television.mjs; `behind` says that the rider chosen is out of the picture
 export function drawBoard(context, width, height, moment, behind) {
   const { u, km, texts } = moment
-  const written = ranking(context, width, moment)
+  const written = ranking(context, width, height, moment)
   const { size } = written
   leaderboard(context, written)
 
@@ -129,7 +132,7 @@ export function drawBoard(context, width, height, moment, behind) {
 // the places of the picture that are written over: the title of a small view, or the board
 export function writtenOver(context, width, height, moment, behind) {
   if (moment.small) return [{ left: 0, top: 0, right: 92, bottom: 26 }]
-  const { size, wide, high, widest } = ranking(context, width, moment)
+  const { size, wide, high, widest } = ranking(context, width, height, moment)
   const boxes = [
     { left: 0, top: 0, right: 8 + wide, bottom: 8 + high },
     { left: width - widest - 8, top: 0, right: width, bottom: 8 + size * 3.5 },

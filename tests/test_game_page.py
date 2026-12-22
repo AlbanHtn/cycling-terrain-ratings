@@ -411,14 +411,14 @@ def test_the_sentence_under_the_final_says_what_is_simulated_and_what_is_staged(
         said = french("note", stage)
 
         assert said.startswith("Simulation, pas la vraie course.")
-        assert (
-            "Le décor, la carte, les mouvements et les écarts avant la ligne sont mis en scène."
-            in said
-        )
-        assert (
-            "Sur la carte, un écart devient une distance à une vitesse supposée ; "
-            "les coureurs trop en retard attendent au pied de la route."
-        ) in said
+        assert "L'ordre d'arrivée vient du modèle" in said
+        assert said.endswith("Tout le reste est mis en scène.")
+    for stage in english("stages").values():
+        said = english("note", stage)
+
+        assert said.startswith("A simulation, not the real race.")
+        assert "The finishing order comes from the model" in said
+        assert said.endswith("Everything else is staged.")
 
 
 def test_the_result_says_it_is_simulated():

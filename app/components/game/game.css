@@ -287,7 +287,7 @@ input[type="radio"] {
   grid-template-rows: minmax(0, 1fr);
   grid-template-columns: minmax(0, 1fr) 15rem;
   gap: 0.5rem;
-  height: clamp(13rem, 100svh - 21rem, 34rem);
+  height: clamp(13rem, 100svh - 20rem, 34rem);
 }
 
 .aside {
@@ -524,7 +524,7 @@ a {
   .views {
     grid-template-rows: minmax(0, 1fr) 5.75rem;
     grid-template-columns: minmax(0, 1fr);
-    height: clamp(15.5rem, min(100svh - 21rem, 100vw + 6.25rem), 34rem);
+    height: clamp(15.5rem, min(100svh - 19rem, 100vw + 6.25rem), 34rem);
   }
   .aside { grid-template-rows: 1fr; grid-template-columns: 1fr 1fr; }
 

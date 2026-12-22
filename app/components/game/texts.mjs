@@ -94,10 +94,7 @@ export const TEXTS = {
     skip: "Aller à l'arrivée",
     note: ({ lent }) =>
       "Simulation, pas la vraie course. L'ordre d'arrivée vient du modèle, " +
-      `les écarts sur la ligne ${lent}. ` +
-      "Le décor, la carte, les mouvements et les écarts avant la ligne sont mis en scène. " +
-      "Sur la carte, un écart devient une distance à une vitesse supposée\u00a0; " +
-      "les coureurs trop en retard attendent au pied de la route.",
+      `les écarts sur la ligne ${lent}. Tout le reste est mis en scène.`,
     // written in the picture of the final
     tv: {
       simulation: "SIMULATION",
@@ -221,10 +218,7 @@ export const TEXTS = {
     skip: "Go to the finish",
     note: ({ lent }) =>
       "A simulation, not the real race. The finishing order comes from the model, " +
-      `the gaps on the line ${lent}. ` +
-      "The scenery, the map, the movements and the gaps before the line are staged. " +
-      "On the map, a gap becomes a distance at an assumed speed; " +
-      "riders too far behind wait at the foot of the road.",
+      `the gaps on the line ${lent}. Everything else is staged.`,
     tv: {
       simulation: "SIMULATION",
       arrival: "FINISH",
