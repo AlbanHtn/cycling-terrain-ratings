@@ -2969,3 +2969,56 @@ unchanged, and so are the chances, the orders, the podiums and the top 10.
 | 1 | 80% | 70% | 51% | 32% |
 | 5 | 47% | 33% | 18% | 3% |
 | 10 | 26% | 16% | 13% | 0% |
+
+## 2026-12-22: Three races, three terrains, three views
+
+The game only knew the stage to the Tourmalet, seen from the side of the road. It now offers the
+three races of the showcase: the Tourmalet, where the favourite of the model won, Toulouse, where the
+second one did, and Saint-Etienne, where the model gave the winner less than 1 chance in 100. Each
+race has the scenery of its terrain, and the final can be watched as on television, from a
+helicopter or on a map.
+
+- The most a rider loses per kilometre watched depends on the terrain: 30 seconds in the mountains,
+  as before, 15 on hilly roads and 12 on the flat. One rule gives the three: a rider dropped takes at
+  most a sixth more time than the first over the final. It rests on assumed speeds of the first, 20,
+  40 and 50 km/h. They are orders of magnitude: the data hold finishes and no speed, so nothing here
+  comes from them. This is staging, and the line under the final says so.
+- The other option was 30 seconds everywhere: simpler, and with more suspense at Saint-Etienne. On
+  the flat a rider dropped would then ride at 35 km/h behind a bunch at 50. The price of the choice
+  is paid at Saint-Etienne: at 5 km the favourite starts behind in 30% of the scenarios and not 17%.
+  Measured on ten seeds, 2,000 scenarios per race. "At worst" is where the loss is the fastest, about
+  2.3 times its average:
+
+| Terrain, loss per km | Speed of a rider dropped, average then at worst | Favourite starts behind at 1, 5 and 10 km | Winner starts alone |
+|---|---|---|---|
+| Mountain, 30 s | 17 then 14 km/h | 80, 47, 26% | 32, 3, 0% |
+| Hilly, 30 s | 30 then 23 km/h | 49, 17, 7% | 16, 1, 0% |
+| Hilly, 15 s, kept | 34 then 29 km/h | 59, 30, 17% | 29, 4, 1% |
+| Flat, 30 s | 35 then 25 km/h | 1, 0, 0% | 0% |
+| Flat, 12 s, kept | 43 then 36 km/h | 4, 1, 0% | 0% |
+
+- The rest of the pack is drawn in grey. At Toulouse 86% of the scenarios end with at least eight
+  riders in the time of the winner; with nine riders in the picture, a bunch sprint looked like a
+  breakaway. The place and the gap of a rider in grey on the line are those of the scenario. Where
+  they are before the line is staged, like the rest. They are never named: only the first eight and
+  the rider chosen are.
+- Riders of the pack ride several abreast, 0.3 of a bicycle length apart. The rider chosen follows
+  the same rule when they finish beyond the eighth place, so that they cross the line among the
+  riders in grey at their exact place.
+- The scenery and the map are invented. They follow the terrain of the stage and not its road, and
+  the line under the final says that they are staged.
+- The three races are sent together: 0.8 MB of JSON and 0.4 s of computing on a desktop, against
+  0.35 MB for one. Sending each when it is asked for would save 0.45 MB, but the component would have
+  to call the server back, which it never does.
+- The result says what the model gave the real winner before the start. Without it nothing showed
+  that the model was wrong at Saint-Etienne, and the race was picked for that. The sentence is left
+  out when the forecast did not know the winner.
+- The place names and the dates are written by hand and were read again on the Wikipedia page of the
+  edition: 13 July for Saint-Etienne, a hilly stage, 17 July for Toulouse, a flat one, and 20 July
+  for the Tourmalet, a mountain one.
+- What a prototype showed. Over 1,800 finals, 200 scenarios at three distances on the three races,
+  the pack reaches the exact gaps on the line, no rider in grey passes another, and the rider chosen
+  finishes among them at their place. In a desktop browser slowed four times, two pictures were 8 ms
+  apart with the three views, whatever the race.
+- What it does not prove: that three views stay smooth on a phone, or are large enough there. That
+  waits for a trial.
