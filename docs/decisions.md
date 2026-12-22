@@ -3007,9 +3007,10 @@ helicopter or on a map.
   riders in grey at their exact place.
 - The scenery and the map are invented. They follow the terrain of the stage and not its road, and
   the line under the final says that they are staged.
-- The three races are sent together: 0.8 MB of JSON and 0.4 s of computing on a desktop, against
-  0.35 MB for one. Sending each when it is asked for would save 0.45 MB, but the component would have
-  to call the server back, which it never does.
+- The three races are sent together: 1.0 MB of JSON and 0.4 s of computing on a desktop, against
+  0.35 MB for one. Sending each when it is asked for would save 0.65 MB, but the component would have
+  to call the server back, which it never does. So the browser holds the real finishes from the
+  start: nothing shows them before the result, but its developer tools do.
 - The result says what the model gave the real winner before the start. Without it nothing showed
   that the model was wrong at Saint-Etienne, and the race was picked for that. The sentence is left
   out when the forecast did not know the winner.
@@ -3022,14 +3023,24 @@ helicopter or on a map.
   apart with the three views, whatever the race.
 - What it does not prove: that three views stay smooth on a phone, or are large enough there. That
   waits for a trial.
-- How the views share one final. Each frame computes one moment, and the three views draw it: they
-  cannot disagree on a place or a gap. The large view is drawn at every frame, each small one at one
-  frame in three. Swapping two views moves neither the page nor the clock, and the choice is kept from
-  one scenario to the next. The ranking and the word simulation are written over the large view,
-  whichever it is; a small one only names the rider chosen.
+- How the views share one final. Each frame computes one moment, and the three views draw it. The
+  large view is drawn at every frame, each small one at one frame in three. Swapping two
+  views moves neither the page nor the clock, and the choice is kept from one scenario to the next.
+  The ranking and the word simulation are written over the large view, whichever it is; a small one
+  only names the rider chosen.
+- Before the line, the place written for a rider chosen who finishes beyond the eighth can contradict
+  the gaps of the pack: they lose time before the count of the riders who pass them catches up.
+  Over three seeds, with riders who finish between the 9th place and the 68th, this happens in 8 to
+  13% of the finals at 5 km and 16 to 28% at 10 km, for 5.4 seconds at most at normal speed, and
+  never at 1 km. On the line the place is exact. It is kept: the
+  riders in grey are not named, and a place read from their gaps would have to be tested again.
+- Distances are not on one scale. Television and the helicopter tighten a gap, on the line too: one
+  minute is about 15 bicycle lengths there, and 330 metres on the map in the mountains. The gap
+  written is the one to read.
 - A gap on the map is a distance at the assumed speed of the terrain: 5.5, 11 and 14 m/s. Everyone is
-  on it. A rider too far behind for the road drawn waits at its foot, so the map does not say how far
-  behind they are; the ranking does, when the gap is told.
+  on it, and a rider too far behind for the road drawn waits at its foot. That is not rare. When the
+  first reaches the line at 5 km, 59% of the riders are still there on the Tourmalet, about 50% at
+  Saint-Etienne and 11% at Toulouse; at 1 km, 89, 78 and 35%. The line under the final says so.
 - What drawing them and trying them changed:
   - With the bars of a phone browser showing, the large view is 228 pixels high, and the ranking
     covered names and riders. A name now takes the first place around its rider that nothing covers,
@@ -3039,10 +3050,16 @@ helicopter or on a map.
     view leaves no other place: 3 moments out of 240 on the flat, with the wide letters of the tests.
   - Turning the phone stretched the views under the buttons. The prototype had the same defect.
   - In a desktop browser slowed four times, at twice the resolution, the median time between two
-    pictures was 8.3 ms and the 95th percentile 8.4 ms, on the three races and both sizes.
+    pictures was 8.3 ms and the 95th percentile 8.4 ms, on the three races and both sizes. The
+    computer was plugged in. On battery, before the two new views existed and at the plain
+    resolution, it was 17 ms on the Tourmalet and 25 at Toulouse, for a limit set at 20. The three
+    views were not measured on battery.
   - The three races were then tried on one phone, by the author, over the home network: nothing had to
     be changed. That is one trial, with one overall answer and without measurements. Kept after it:
     the three views together, 12 and 15 seconds per kilometre, and the pack in grey.
+- What an independent review changed. The line under the final did not say what the map does with a
+  gap, nor that the stage lending the gaps came earlier. This entry gave a wrong size for the data,
+  left out the measure on battery and said that the views could not contradict each other.
 
 ## 2026-12-22: Polars is loaded by a thread that never ends
 
