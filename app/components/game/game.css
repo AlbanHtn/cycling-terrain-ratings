@@ -96,6 +96,11 @@ label:has(input:focus-visible) {
   filter: brightness(1.08);
 }
 
+.language {
+  float: right;
+  margin: 0.25rem 0 0.25rem 0.75rem;
+}
+
 /* home */
 .cards {
   display: grid;

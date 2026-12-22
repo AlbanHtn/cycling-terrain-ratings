@@ -19,6 +19,8 @@ const SVG = "http://www.w3.org/2000/svg"
 const plays = new WeakMap()
 // scenarios already started, by race and seed: coming back from another page does not replay one
 const started = new Map()
+// the language being read, kept for the same reason; the page asks for one at the first opening only
+let language = null
 
 function element(tag, attributes = {}, ...children) {
   const node = tag === "svg" || tag === "path"
@@ -396,11 +398,10 @@ function result(play) {
 
 const SCREENS = { home, choice, final, result }
 
-function start({ games, language }) {
-  const texts = TEXTS[language]
+function start({ games }) {
   const play = {
     games,
-    texts,
+    texts: TEXTS[language],
     // the race picked, its texts, the names of its riders and the rider chosen among them
     game: null,
     stage: null,
@@ -421,13 +422,27 @@ function start({ games, language }) {
   }
 
   play.draw = () => {
+    const { texts } = play
+    const other = play.root.querySelector(".language")
     play.root.lang = texts.language
+    other.textContent = texts.other.name
+    other.lang = texts.other.language
+    // a phone has no height to spare during the final
+    other.hidden = play.screen === "final"
     for (const section of play.root.querySelectorAll("[data-screen]")) {
       const shown = section.dataset.screen === play.screen
       section.hidden = !shown
       section.replaceChildren(...(shown ? SCREENS[play.screen](play) : []))
     }
     if (play.screen === "final") run(play)
+  }
+
+  // the screen is drawn again where it is: neither the page nor the focus moves
+  play.speak = (asked) => {
+    language = asked
+    play.texts = TEXTS[language]
+    if (play.game) play.stage = play.texts.stages[play.game.finish_id]
+    play.draw()
   }
 
   play.show = (screen) => {
@@ -442,7 +457,7 @@ function start({ games, language }) {
     // a rider is a place in the list of one race: another race starts from its first favourite
     if (game !== play.game) play.chosen = 0
     play.game = game
-    play.stage = texts.stages[game.finish_id]
+    play.stage = play.texts.stages[game.finish_id]
     play.names = game.riders.map((rider) => rider.short)
     play.show("choice")
   }
@@ -466,9 +481,11 @@ function start({ games, language }) {
 export default function ({ data, parentElement }) {
   const root = parentElement.querySelector(".game")
   // the page may run again with another seed: the game being played keeps the data it began with
+  language ??= data.language
   const play = plays.get(parentElement) ?? start(data)
   plays.set(parentElement, play)
   if (play.root === root) return
   play.root = root
+  root.querySelector(".language").onclick = () => play.speak(play.texts.other.language)
   play.draw()
 }
