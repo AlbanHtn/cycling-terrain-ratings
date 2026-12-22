@@ -10,6 +10,8 @@ from cycling_ratings.course import load
 from cycling_ratings.game import SHOWCASE, game
 
 DATA = Path(__file__).resolve().parents[1] / "app/data"
+# most seconds lost per kilometre watched
+MOST = {"mountain": 30, "hilly": 15, "flat": 12}
 
 
 @pytest.fixture(scope="module", params=SHOWCASE)
@@ -32,7 +34,7 @@ def films(said, km, salt=0):
     return answer(
         "motion.mjs",
         [
-            ["film", scenario, n % size, km, n + salt]
+            ["film", scenario, n % size, km, n + salt, said["terrain"]]
             for n, scenario in enumerate(said["scenarios"])
         ],
     )
@@ -76,11 +78,15 @@ def test_no_rider_jumps(said, km):
     assert max(one("farthest", said, km, 600, 8)) < 0.4
 
 
-def test_a_rider_loses_at_most_30_seconds_per_kilometre_watched(said, km):
+def test_a_rider_loses_no_more_than_the_terrain_allows(said, km):
     for film, start in zip(one("ends", said, km), starts(films(said, km)), strict=True):
         ends = {rider: seconds for crossed in film for rider, _, seconds in crossed}
         for rider in start:
-            assert ends[rider["rider"]] - rider["seconds"] <= 30 * km + 1
+            assert ends[rider["rider"]] - rider["seconds"] <= MOST[said["terrain"]] * km + 1
+
+
+def test_the_pack_follows_the_scenario_at_every_moment(said, km):
+    assert one("pack", said, km, 60) == []
 
 
 def test_the_last_to_finish_are_the_first_to_drop(said, km):
@@ -109,7 +115,7 @@ def test_the_colours_tell_the_riders_apart(said, km):
 
 
 def test_the_start_does_not_give_the_winner_away(said, km):
-    # a winner more than 30 s per kilometre ahead starts alone; the others lead as often as chance
+    # a winner farther ahead than a rider can lose starts alone; the others lead as often as chance
     # has it among the riders still together
     final = films(said, km)
     leading = [start[0]["place"] == 1 for start in starts(final)]

@@ -17,7 +17,9 @@ export const COLOURS = [
 const SLIDE = 0.12
 // most seconds a rider loses per kilometre watched, on average over the final; what is beyond is
 // lost before the start
-const LOSS_PER_KM = 30
+const LOSS_PER_KM = { mountain: 30, hilly: 15, flat: 12 }
+// bicycle lengths between two riders of the pack, who ride several abreast
+const ABREAST = 0.3
 // bicycle lengths behind the first for a gap, tighter as it grows
 const lengths = (seconds) => 3.6 * Math.log1p(seconds)
 
@@ -35,6 +37,19 @@ const MAX_STEP = 0.1
 
 const clamp = (x) => Math.min(1, Math.max(0, x))
 const ease = (x) => x * x * (3 - 2 * x)
+// share of the slide to the back already done
+const slideAt = (drop, u) => ease(clamp((u - drop + SLIDE) / SLIDE))
+// seconds behind the first: `lost` goes by from the drop to the line
+const secondsAt = ({ before, lost, drop }, u) =>
+  before + lost * ease(clamp((u - drop) / (1 - drop)))
+
+// The gap on the line, split between what is lost before the start and during the final, and the
+// share of the final at which it opens: the later the finish, the earlier the drop.
+function lossOf(gap, index, most) {
+  const before = Math.max(0, gap - most)
+  const early = 0.55 * (Math.log1p(gap) / Math.log1p(most)) + 0.012 * Math.min(index, SHOWN)
+  return { before, lost: gap - before, drop: before ? 0 : 0.96 - early }
+}
 
 export function noise(salt, turn) {
   let h = Math.imul(salt ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(turn + 1, 0xc2b2ae35)
@@ -60,11 +75,11 @@ export function advance(clock, dt, km, speed) {
   return { ...clock, seconds, roll, done: roll === 1 }
 }
 
-export function film(scenario, chosen, km, salt) {
+export function film(scenario, chosen, km, salt, terrain) {
   const own = scenario.order.indexOf(chosen)
   const shown = scenario.order.slice(0, SHOWN).map((_, index) => index)
   if (own >= SHOWN) shown.push(own)
-  const most = LOSS_PER_KM * km
+  const most = LOSS_PER_KM[terrain] * km
   const last = scenario.gaps.at(-1)
   const others = shown.map((index) => scenario.order[index]).filter((rider) => rider !== chosen)
   const colours = Array.from({ length: SHOWN }, (_, colour) => colour)
@@ -72,9 +87,6 @@ export function film(scenario, chosen, km, salt) {
   return shown.map((index) => {
     const rider = scenario.order[index]
     const gap = scenario.gaps[index]
-    const before = Math.max(0, gap - most)
-    const lost = gap - before
-    const early = 0.55 * (Math.log1p(lost) / Math.log1p(most)) + 0.012 * Math.min(index, SHOWN)
     return {
       rider,
       place: index + 1,
@@ -82,16 +94,14 @@ export function film(scenario, chosen, km, salt) {
       colour: rider === chosen ? null : rider < SHOWN ? rider : free.shift(),
       // the last gap may be repeated by the rule of the scenarios: it is not told
       told: gap === 0 || gap < last,
-      before,
-      lost,
-      drop: before ? 0 : 0.96 - early,
+      ...lossOf(gap, index, most),
       start: noise(salt, index),
     }
   })
 }
 
 export function stateAt(riders, u) {
-  const slid = riders.map(({ drop }) => ease(clamp((u - drop + SLIDE) / SLIDE)))
+  const slid = riders.map(({ drop }) => slideAt(drop, u))
   return riders
     .map((rider, i) => {
       // riders shown that are ahead: a pair takes its final order while its later rider slides
@@ -105,8 +115,8 @@ export function stateAt(riders, u) {
       // then the riders not shown who finish before the one chosen
       const passing = rider.before ? 1 : ease(clamp((u - rider.drop) / SLIDE))
       const passed = Math.max(0, rider.place - 1 - SHOWN) * passing
-      const seconds = rider.before + rider.lost * ease(clamp((u - rider.drop) / (1 - rider.drop)))
-      return { rider, passed, seconds, offset: ahead + passed + lengths(seconds) }
+      const seconds = secondsAt(rider, u)
+      return { rider, passed, seconds, offset: ahead + passed * ABREAST + lengths(seconds) }
     })
     .sort((a, b) => a.offset - b.offset)
     .map(({ rider, passed, seconds, offset }, index) => ({
@@ -115,4 +125,21 @@ export function stateAt(riders, u) {
       seconds: Math.floor(seconds + 1e-9),
       offset,
     }))
+}
+
+// The riders of the scenario who are not shown by name, in the order of the finish: their place in
+// it, counted from 0, and where they are at a moment of the final.
+export function packAt(scenario, chosen, km, terrain, u) {
+  const most = LOSS_PER_KM[terrain] * km
+  const own = scenario.order.indexOf(chosen)
+  // a rider chosen from the pack rides ahead of it at first: it closes up as they drop back into it
+  const room = own < SHOWN ? 0 : 1 - slideAt(lossOf(scenario.gaps[own], own, most).drop, u)
+  const pack = []
+  for (let index = SHOWN; index < scenario.order.length; index++) {
+    if (index === own) continue
+    const seconds = secondsAt(lossOf(scenario.gaps[index], index, most), u)
+    const offset = SHOWN + room + (index - SHOWN) * ABREAST + lengths(seconds)
+    pack.push({ index, seconds, offset })
+  }
+  return pack
 }

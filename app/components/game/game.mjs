@@ -363,7 +363,7 @@ function start(game) {
     play.skip = skip
     play.clock = startClock()
     const salt = game.seed * 1000 + play.scenario
-    play.film = film(game.scenarios[play.scenario], play.chosen, play.km, salt)
+    play.film = film(game.scenarios[play.scenario], play.chosen, play.km, salt, game.terrain)
     play.show(skip ? "result" : "final")
   }
   return play

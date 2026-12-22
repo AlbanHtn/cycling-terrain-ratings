@@ -13,14 +13,16 @@ function ends(game, km) {
   return game.scenarios.map((scenario, salt) =>
     game.riders.map((_, chosen) =>
       module
-        .stateAt(module.film(scenario, chosen, km, salt), 1)
+        .stateAt(module.film(scenario, chosen, km, salt, game.terrain), 1)
         .map(({ rider, rank, seconds }) => [rider, rank, seconds]),
     ),
   )
 }
 
 const films = (game, km) =>
-  game.scenarios.map((scenario, n) => module.film(scenario, n % game.riders.length, km, n))
+  game.scenarios.map((scenario, n) =>
+    module.film(scenario, n % game.riders.length, km, n, game.terrain),
+  )
 
 // the states of each scenario from the start to the line, another rider chosen each time
 function along(game, km, steps) {
@@ -47,6 +49,36 @@ function farthest(game, km, steps, places) {
     }
     return most
   })
+}
+
+// what is wrong with the riders in grey, from the start to the line: [fault, scenario, step]
+function pack(game, km, steps) {
+  const faults = []
+  films(game, km).forEach((riders, n) => {
+    const scenario = game.scenarios[n]
+    const chosen = n % game.riders.length
+    const before = {}
+    for (let step = 0; step <= steps; step++) {
+      const wrong = (fault) => faults.push([fault, n, step])
+      const state = module.stateAt(riders, step / steps)
+      const grey = module.packAt(scenario, chosen, km, game.terrain, step / steps)
+      const named = new Set(state.map(({ place }) => place - 1))
+      if (grey.length !== scenario.order.length - named.size) wrong("missing")
+      const eighth = Math.max(...state.filter(({ place }) => place <= 8).map((r) => r.offset))
+      if (!(grey[0].offset > eighth)) wrong("ahead")
+      grey.forEach(({ index, seconds, offset }, i) => {
+        if (named.has(index)) wrong("twice")
+        if (i && !(offset > grey[i - 1].offset)) wrong("order")
+        if (seconds < before[index]) wrong("shrinks")
+        before[index] = seconds
+        if (step === steps && Math.abs(seconds - scenario.gaps[index]) > 1e-9) wrong("line")
+      })
+      const mine = state.find((rider) => rider.mine)
+      const passed = grey.filter(({ offset }) => offset < mine.offset).length
+      if (step === steps && mine.place > 8 && 8 + passed !== mine.place - 1) wrong("rank")
+    }
+  })
+  return faults
 }
 
 // seconds from the start of the final to the end of the line, the clock ticking by `step`
@@ -80,7 +112,7 @@ function recorder() {
 async function drawn(game, n, chosen, km, u, roll, size = [343, 300]) {
   const { film, stateAt } = await beside("motion.mjs")
   const { TEXTS } = await beside("texts.mjs")
-  const state = stateAt(film(game.scenarios[n], chosen, km, n), u)
+  const state = stateAt(film(game.scenarios[n], chosen, km, n, game.terrain), u)
   const moment = {
     state,
     u,
@@ -119,7 +151,7 @@ async function sweep(game, km, steps) {
   return pictures
 }
 
-const own = { ends, along, farthest, elapsed, drawn, sweep }
+const own = { ends, along, farthest, pack, elapsed, drawn, sweep }
 
 const answers = await Promise.all(
   JSON.parse(readFileSync(0, "utf-8")).map(([name, ...given]) => {
