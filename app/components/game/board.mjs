@@ -46,7 +46,7 @@ function shortened(context, text, room) {
   return `${text.slice(0, kept).trimEnd()}…`
 }
 
-// riders of the ranking who come after the first ones
+// the space left above a rider of the ranking who is not among the first ones
 const apart = (rider, size) => (rider.rank > FIRST_LISTED ? size * 0.5 : 0)
 
 // what the ranking says and the place it takes; a name too long for the picture is cut

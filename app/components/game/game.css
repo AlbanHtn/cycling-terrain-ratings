@@ -272,6 +272,8 @@ input[type="radio"] {
 
 .views {
   display: grid;
+  /* a canvas has a shape of its own, which must not stretch the row */
+  grid-template-rows: minmax(0, 1fr);
   grid-template-columns: minmax(0, 1fr) 15rem;
   gap: 0.5rem;
   height: clamp(13rem, 100svh - 21rem, 34rem);

@@ -107,7 +107,7 @@ function town(context, frame, scroll, arch) {
 function crowd(context, frame, scroll, arch, seconds) {
   const pitch = 7
   const reach = 2.2 * frame.width
-  const size = between(frame.height * 0.075, 16, 34)
+  const size = between(frame.height * 0.075, Math.min(16, frame.height * 0.1), 34)
   for (const k of along(frame, scroll, pitch)) {
     const world = k * pitch + 3 * noise(21, k)
     const toGo = arch - world
