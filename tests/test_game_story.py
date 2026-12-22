@@ -120,6 +120,7 @@ def test_a_gap_of_the_scenario_that_may_be_repeated_is_not_given(said):
 
 def test_the_outcome_is_the_one_of_the_scenario(said):
     calls = [["outcome", said, scenario, 3] for scenario in said["scenarios"]]
+    chances = [rider["p_win"] for rider in said["riders"]]
 
     for scenario, told in zip(said["scenarios"], answer("story.mjs", calls), strict=True):
         winner = said["riders"][scenario["order"][0]]
@@ -127,6 +128,7 @@ def test_the_outcome_is_the_one_of_the_scenario(said):
             "place": scenario["order"].index(3) + 1,
             "winner": winner["short"],
             "surprise": winner["p_win"] < 0.01,
+            "often": round(100 * sum(p for p in chances if p < 0.01)),
         }
 
 

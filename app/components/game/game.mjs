@@ -289,11 +289,11 @@ function result(play) {
   const { game, texts, stage, chosen, scenario, launch, show } = play
   const drawn = game.scenarios[scenario]
   const rider = game.riders[chosen]
-  const { place, winner, surprise } = outcome(game, drawn, chosen)
+  const { place, winner, surprise, often } = outcome(game, drawn, chosen)
   const compared = comparison(game, drawn, chosen)
   return [
     title(texts.outcome(rider.short, place)),
-    ...(surprise ? [element("p", { class: "surprise" }, texts.surprise(winner))] : []),
+    ...(surprise ? [element("p", { class: "surprise" }, texts.surprise(winner, often))] : []),
     element("p", { class: "lead" }, texts.wouldWin(rider.short, chances(rider.p_win))),
     ...hundred(texts, dots(rider, game.draws)),
     element(
@@ -302,6 +302,7 @@ function result(play) {
       finish(texts, "simulated", texts.scenario, compared.scenario),
       finish(texts, "real", texts.real(stage), compared.real),
     ),
+    element("p", { class: "note" }, texts.provenance(stage)),
     element("p", { class: "replay" }, texts.replay(game.seed, scenario + 1)),
     element(
       "div",

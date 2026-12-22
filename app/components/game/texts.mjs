@@ -26,7 +26,7 @@ export const TEXTS = {
 
     title: "Choisis ton coureur. Vis le final.",
     promise: (draws) =>
-      `Chaque départ lance un scénario différent, tiré de ${draws} courses simulées ` +
+      `Chaque départ lance un scénario tiré de ${draws} courses simulées ` +
       "à partir de vrais résultats.",
     card: ({ race, terrain }, riders) => `${race}. ${terrain}, ${riders} coureurs`,
 
@@ -73,10 +73,11 @@ export const TEXTS = {
 
     outcome: (short, place) =>
       place === 1 ? `${short} gagne\u00a0!` : `${short} finit ${place}e`,
-    surprise: (short) =>
-      `Surprise\u00a0: le modèle donnait à ${short} moins de 1 chance sur 100.`,
+    surprise: (short, often) =>
+      `Surprise\u00a0: le modèle donnait à ${short} moins de 1 chance sur 100. ` +
+      `Pris ensemble, les coureurs dans ce cas gagnent environ ${often}\u00a0fois sur 100.`,
     wouldWin: (short, count) =>
-      `Si on courait 100 fois, ${short} gagnerait ` +
+      `Selon le modèle, si on courait 100 fois, ${short} gagnerait ` +
       (count === 0 ? "moins d'une fois" : `environ ${count}\u00a0fois`),
     share: (kind, count) => `${kind}\u00a0: ${count === 0 ? "moins de 1" : count}`,
     shares: ["Victoire", "2e ou 3e", "4e à 10e", "Au-delà"],
@@ -88,6 +89,9 @@ export const TEXTS = {
       if (place === 1 || seconds === null) return ""
       return seconds === 0 ? "même temps" : clock(seconds)
     },
+    provenance: ({ lent }) =>
+      "Ton scénario est une simulation\u00a0: l'ordre d'arrivée vient du modèle, " +
+      `les écarts ${lent}.`,
     replay: (seed, scenario) => `Partie ${seed}, scénario ${scenario}`,
     again: "Relancer un autre scénario",
     change: "Changer de coureur",

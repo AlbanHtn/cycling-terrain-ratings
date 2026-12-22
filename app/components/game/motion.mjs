@@ -15,7 +15,8 @@ export const COLOURS = [
 ]
 // share of the final a rider takes to slide to the back before a gap opens
 const SLIDE = 0.12
-// most seconds a rider loses per kilometre watched; what is beyond is lost before the start
+// most seconds a rider loses per kilometre watched, on average over the final; what is beyond is
+// lost before the start
 const LOSS_PER_KM = 30
 // bicycle lengths behind the first for a gap, tighter as it grows
 const lengths = (seconds) => 3.6 * Math.log1p(seconds)

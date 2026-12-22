@@ -1,5 +1,5 @@
 // What the result says of a scenario, of the rider chosen and of the real finish. The figures are
-// those of Python: a chance is only rounded to a number out of 100.
+// those of Python: chances are only added up and rounded to a number out of 100.
 
 // places listed on each side of the comparison
 const LISTED = 5
@@ -46,9 +46,12 @@ export function comparison(game, scenario, chosen) {
 
 export function outcome(game, scenario, chosen) {
   const winner = game.riders[scenario.order[0]]
+  const rare = game.riders.filter((rider) => rider.p_win < RARE)
   return {
     place: scenario.order.indexOf(chosen) + 1,
     winner: winner.short,
     surprise: winner.p_win < RARE,
+    // out of 100 races, those won by any of the riders given so little
+    often: Math.round(100 * rare.reduce((sum, rider) => sum + rider.p_win, 0)),
   }
 }

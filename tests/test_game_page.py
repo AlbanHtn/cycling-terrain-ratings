@@ -113,9 +113,22 @@ def test_the_credits_are_in_the_game():
         ("chance", [7], "7 chances sur 100"),
         ("outcome", ["Pinot", 1], "Pinot gagne !"),
         ("outcome", ["Pinot", 12], "Pinot finit 12e"),
-        ("wouldWin", ["Pinot", 7], "Si on courait 100 fois, Pinot gagnerait environ 7 fois"),
-        ("wouldWin", ["Bak", 0], "Si on courait 100 fois, Bak gagnerait moins d'une fois"),
-        ("surprise", ["Bak"], "Surprise : le modèle donnait à Bak moins de 1 chance sur 100."),
+        (
+            "wouldWin",
+            ["Pinot", 7],
+            "Selon le modèle, si on courait 100 fois, Pinot gagnerait environ 7 fois",
+        ),
+        (
+            "wouldWin",
+            ["Bak", 0],
+            "Selon le modèle, si on courait 100 fois, Bak gagnerait moins d'une fois",
+        ),
+        (
+            "surprise",
+            ["Bak", 24],
+            "Surprise : le modèle donnait à Bak moins de 1 chance sur 100. "
+            "Pris ensemble, les coureurs dans ce cas gagnent environ 24 fois sur 100.",
+        ),
         ("gap", [{"place": 1, "seconds": 0}], ""),
         ("gap", [{"place": 2, "seconds": 0}], "même temps"),
         ("gap", [{"place": 9, "seconds": 65}], "+1:05"),
@@ -143,6 +156,21 @@ def test_the_sentence_under_the_final_says_where_the_gaps_on_the_line_come_from(
     assert said.startswith("Simulation, pas la vraie course.")
     assert "les écarts sur la ligne d'une autre étape de montagne d'un grand tour" in said
     assert "mis en scène" in said
+
+
+def test_the_result_says_it_is_simulated_and_where_its_gaps_come_from():
+    said = french("provenance", french("stages")[TOURMALET])
+    screens = (GAME / "game.mjs").read_text(encoding="utf-8")
+    result = screens[screens.index("function result(") : screens.index("const SCREENS")]
+
+    assert said.startswith("Ton scénario est une simulation")
+    assert "l'ordre d'arrivée vient du modèle" in said
+    assert "les écarts d'une autre étape de montagne d'un grand tour" in said
+    assert "texts.provenance(stage)" in result
+
+
+def test_the_game_does_not_promise_that_no_scenario_comes_back():
+    assert "différent" not in french("promise", "10 000")
 
 
 def test_the_game_never_speaks_of_betting():
