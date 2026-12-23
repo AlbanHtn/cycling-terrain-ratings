@@ -1,0 +1,502 @@
+edition_id,stage,day,start,start_fr,finish,finish_fr,page,revision
+2013-giro-d-italia,1,2013-05-04,Naples,Naples,Naples,Naples,2013 Giro d'Italia,1377874383
+2013-giro-d-italia,2,2013-05-05,Ischia,Ischia,Forio,Forio,2013 Giro d'Italia,1377874383
+2013-giro-d-italia,3,2013-05-06,Sorrento,Sorrento,Marina di Ascea,Marina di Ascea,2013 Giro d'Italia,1377874383
+2013-giro-d-italia,4,2013-05-07,Policastro Bussentino,Policastro Bussentino,Serra San Bruno,Serra San Bruno,2013 Giro d'Italia,1377874383
+2013-giro-d-italia,5,2013-05-08,Cosenza,Cosenza,Matera,Matera,2013 Giro d'Italia,1377874383
+2013-giro-d-italia,6,2013-05-09,Mola di Bari,Mola di Bari,Margherita di Savoia,Margherita di Savoia,2013 Giro d'Italia,1377874383
+2013-giro-d-italia,7,2013-05-10,San Salvo,San Salvo,Pescara,Pescara,2013 Giro d'Italia,1377874383
+2013-giro-d-italia,8,2013-05-11,Gabicce Mare,Gabicce Mare,Saltara,Saltara,2013 Giro d'Italia,1377874383
+2013-giro-d-italia,9,2013-05-12,Sansepolcro,Sansepolcro,Florence,Florence,2013 Giro d'Italia,1377874383
+2013-giro-d-italia,10,2013-05-14,Cordenons,Cordenons,Altopiano del Montasio,Altopiano del Montasio,2013 Giro d'Italia,1377874383
+2013-giro-d-italia,11,2013-05-15,Cave del Predil,Cave del Predil,Erto e Casso,Erto e Casso,2013 Giro d'Italia,1377874383
+2013-giro-d-italia,12,2013-05-16,Longarone,Longarone,Treviso,Trévise,2013 Giro d'Italia,1377874383
+2013-giro-d-italia,13,2013-05-17,Busseto,Busseto,Cherasco,Cherasco,2013 Giro d'Italia,1377874383
+2013-giro-d-italia,14,2013-05-18,Cervere,Cervere,Bardonecchia,Bardonecchia,2013 Giro d'Italia,1377874383
+2013-giro-d-italia,15,2013-05-19,Cesana Torinese,Cesana Torinese,Col du Galibier,Col du Galibier,2013 Giro d'Italia,1377874383
+2013-giro-d-italia,16,2013-05-21,Valloire,Valloire,Ivrea,Ivrea,2013 Giro d'Italia,1377874383
+2013-giro-d-italia,17,2013-05-22,Caravaggio,Caravaggio,Vicenza,Vicence,2013 Giro d'Italia,1377874383
+2013-giro-d-italia,18,2013-05-23,Mori,Mori,Pölsa,Pölsa,2013 Giro d'Italia,1377874383
+2013-giro-d-italia,19,2013-05-24,Ponte di Legno,Ponte di Legno,Martell,Martell,2013 Giro d'Italia,1377874383
+2013-giro-d-italia,20,2013-05-25,Schlanders,Schlanders,Tre Cime di Lavaredo,Tre Cime di Lavaredo,2013 Giro d'Italia,1377874383
+2013-giro-d-italia,21,2013-05-26,Riese Pio X,Riese Pio X,Brescia,Brescia,2013 Giro d'Italia,1377874383
+2013-tour-de-france,1,2013-06-29,Porto-Vecchio,Porto-Vecchio,Bastia,Bastia,2013 Tour de France,1381908602
+2013-tour-de-france,2,2013-06-30,Bastia,Bastia,Ajaccio,Ajaccio,2013 Tour de France,1381908602
+2013-tour-de-france,3,2013-07-01,Ajaccio,Ajaccio,Calvi,Calvi,2013 Tour de France,1381908602
+2013-tour-de-france,4,2013-07-02,Nice,Nice,Nice,Nice,2013 Tour de France,1381908602
+2013-tour-de-france,5,2013-07-03,Cagnes-sur-Mer,Cagnes-sur-Mer,Marseille,Marseille,2013 Tour de France,1381908602
+2013-tour-de-france,6,2013-07-04,Aix-en-Provence,Aix-en-Provence,Montpellier,Montpellier,2013 Tour de France,1381908602
+2013-tour-de-france,7,2013-07-05,Montpellier,Montpellier,Albi,Albi,2013 Tour de France,1381908602
+2013-tour-de-france,8,2013-07-06,Castres,Castres,Ax 3 Domaines,Ax 3 Domaines,2013 Tour de France,1381908602
+2013-tour-de-france,9,2013-07-07,Saint-Girons,Saint-Girons,Bagnères-de-Bigorre,Bagnères-de-Bigorre,2013 Tour de France,1381908602
+2013-tour-de-france,10,2013-07-09,Saint-Gildas-des-Bois,Saint-Gildas-des-Bois,Saint-Malo,Saint-Malo,2013 Tour de France,1381908602
+2013-tour-de-france,11,2013-07-10,Avranches,Avranches,Mont Saint-Michel,Mont Saint-Michel,2013 Tour de France,1381908602
+2013-tour-de-france,12,2013-07-11,Fougères,Fougères,Tours,Tours,2013 Tour de France,1381908602
+2013-tour-de-france,13,2013-07-12,Tours,Tours,Saint-Amand-Montrond,Saint-Amand-Montrond,2013 Tour de France,1381908602
+2013-tour-de-france,14,2013-07-13,Saint-Pourçain-sur-Sioule,Saint-Pourçain-sur-Sioule,Lyon,Lyon,2013 Tour de France,1381908602
+2013-tour-de-france,15,2013-07-14,Givors,Givors,Mont Ventoux,Mont Ventoux,2013 Tour de France,1381908602
+2013-tour-de-france,16,2013-07-16,Vaison-la-Romaine,Vaison-la-Romaine,Gap,Gap,2013 Tour de France,1381908602
+2013-tour-de-france,17,2013-07-17,Embrun,Embrun,Chorges,Chorges,2013 Tour de France,1381908602
+2013-tour-de-france,18,2013-07-18,Gap,Gap,Alpe d'Huez,Alpe d'Huez,2013 Tour de France,1381908602
+2013-tour-de-france,19,2013-07-19,Le Bourg-d'Oisans,Le Bourg-d'Oisans,Le Grand-Bornand,Le Grand-Bornand,2013 Tour de France,1381908602
+2013-tour-de-france,20,2013-07-20,Annecy,Annecy,Semnoz,Semnoz,2013 Tour de France,1381908602
+2013-tour-de-france,21,2013-07-21,Versailles,Versailles,Paris,Paris,2013 Tour de France,1381908602
+2013-vuelta-a-espana,1,2013-08-24,Vilanova de Arousa,Vilanova de Arousa,Sanxenxo,Sanxenxo,2013 Vuelta a España,1378705740
+2013-vuelta-a-espana,2,2013-08-25,Pontevedra,Pontevedra,Monte da Groba,Monte da Groba,2013 Vuelta a España,1378705740
+2013-vuelta-a-espana,3,2013-08-26,Vigo,Vigo,Mirador de Lobeira,Mirador de Lobeira,2013 Vuelta a España,1378705740
+2013-vuelta-a-espana,4,2013-08-27,Lalín,Lalín,Finisterra,Finisterra,2013 Vuelta a España,1378705740
+2013-vuelta-a-espana,5,2013-08-28,Sober,Sober,Lago de Sanabria,Lago de Sanabria,2013 Vuelta a España,1378705740
+2013-vuelta-a-espana,6,2013-08-29,Guijuelo,Guijuelo,Caceres,Caceres,2013 Vuelta a España,1378705740
+2013-vuelta-a-espana,7,2013-08-30,Almendralejo,Almendralejo,Mairena del Aljarafe,Mairena del Aljarafe,2013 Vuelta a España,1378705740
+2013-vuelta-a-espana,8,2013-08-31,Jerez de la Frontera,Jerez de la Frontera,Alto de Peñas Blancas,Alto de Peñas Blancas,2013 Vuelta a España,1378705740
+2013-vuelta-a-espana,9,2013-09-01,Antequera,Antequera,Valdepeñas de Jaén,Valdepeñas de Jaén,2013 Vuelta a España,1378705740
+2013-vuelta-a-espana,10,2013-09-02,Torredelcampo,Torredelcampo,Alto de Haza Llanas,Alto de Haza Llanas,2013 Vuelta a España,1378705740
+2013-vuelta-a-espana,11,2013-09-04,Tarazona,Tarazona,Tarazona,Tarazona,2013 Vuelta a España,1378705740
+2013-vuelta-a-espana,12,2013-09-05,Maella,Maella,Tarragona,Tarragone,2013 Vuelta a España,1378705740
+2013-vuelta-a-espana,13,2013-09-06,Valls,Valls,Castelldefels,Castelldefels,2013 Vuelta a España,1378705740
+2013-vuelta-a-espana,14,2013-09-07,Bagà,Bagà,Coll de la Gallina,Coll de la Gallina,2013 Vuelta a España,1378705740
+2013-vuelta-a-espana,15,2013-09-08,Andorra,Andorra,Peyragudes,Peyragudes,2013 Vuelta a España,1378705740
+2013-vuelta-a-espana,16,2013-09-09,Graus,Graus,Formigal,Formigal,2013 Vuelta a España,1378705740
+2013-vuelta-a-espana,17,2013-09-11,Calahorra,Calahorra,Burgos,Burgos,2013 Vuelta a España,1378705740
+2013-vuelta-a-espana,18,2013-09-12,Burgos,Burgos,Peña Cabarga,Peña Cabarga,2013 Vuelta a España,1378705740
+2013-vuelta-a-espana,19,2013-09-13,San Vicente de la Barquera,San Vicente de la Barquera,Alto del Naranco,Alto del Naranco,2013 Vuelta a España,1378705740
+2013-vuelta-a-espana,20,2013-09-14,Avilés,Avilés,Alto de L'Angliru,Alto de L'Angliru,2013 Vuelta a España,1378705740
+2013-vuelta-a-espana,21,2013-09-15,Leganés,Leganés,Madrid,Madrid,2013 Vuelta a España,1378705740
+2014-giro-d-italia,1,2014-05-09,Belfast,Belfast,Belfast,Belfast,2014 Giro d'Italia,1371837397
+2014-giro-d-italia,2,2014-05-10,Belfast,Belfast,Belfast,Belfast,2014 Giro d'Italia,1371837397
+2014-giro-d-italia,3,2014-05-11,Armagh,Armagh,Dublin,Dublin,2014 Giro d'Italia,1371837397
+2014-giro-d-italia,4,2014-05-13,Giovinazzo,Giovinazzo,Bari,Bari,2014 Giro d'Italia,1371837397
+2014-giro-d-italia,5,2014-05-14,Taranto,Tarente,Viggiano,Viggiano,2014 Giro d'Italia,1371837397
+2014-giro-d-italia,6,2014-05-15,Sassano,Sassano,Montecassino,Montecassino,2014 Giro d'Italia,1371837397
+2014-giro-d-italia,7,2014-05-16,Frosinone,Frosinone,Foligno,Foligno,2014 Giro d'Italia,1371837397
+2014-giro-d-italia,8,2014-05-17,Foligno,Foligno,Montecopiolo,Montecopiolo,2014 Giro d'Italia,1371837397
+2014-giro-d-italia,9,2014-05-18,Lugo,Lugo,Sestola,Sestola,2014 Giro d'Italia,1371837397
+2014-giro-d-italia,10,2014-05-20,Modena,Modène,Salsomaggiore Terme,Salsomaggiore Terme,2014 Giro d'Italia,1371837397
+2014-giro-d-italia,11,2014-05-21,Collecchio,Collecchio,Savona,Savone,2014 Giro d'Italia,1371837397
+2014-giro-d-italia,12,2014-05-22,Barbaresco,Barbaresco,Barolo,Barolo,2014 Giro d'Italia,1371837397
+2014-giro-d-italia,13,2014-05-23,Fossano,Fossano,Rivarolo Canavese,Rivarolo Canavese,2014 Giro d'Italia,1371837397
+2014-giro-d-italia,14,2014-05-24,Agliè,Agliè,Oropa,Oropa,2014 Giro d'Italia,1371837397
+2014-giro-d-italia,15,2014-05-25,Valdengo,Valdengo,Montecampione,Montecampione,2014 Giro d'Italia,1371837397
+2014-giro-d-italia,16,2014-05-27,Ponte di Legno,Ponte di Legno,Val Martello,Val Martello,2014 Giro d'Italia,1371837397
+2014-giro-d-italia,17,2014-05-28,Sarnonico,Sarnonico,Vittorio Veneto,Vittorio Veneto,2014 Giro d'Italia,1371837397
+2014-giro-d-italia,18,2014-05-29,Belluno,Belluno,Rifugio Panarotta,Rifugio Panarotta,2014 Giro d'Italia,1371837397
+2014-giro-d-italia,19,2014-05-30,Bassano del Grappa,Bassano del Grappa,Cima Grappa,Cima Grappa,2014 Giro d'Italia,1371837397
+2014-giro-d-italia,20,2014-05-31,Maniago,Maniago,Monte Zoncolan,Monte Zoncolan,2014 Giro d'Italia,1371837397
+2014-giro-d-italia,21,2014-06-01,Gemona del Friuli,Gemona del Friuli,Trieste,Trieste,2014 Giro d'Italia,1371837397
+2014-tour-de-france,1,2014-07-05,Leeds,Leeds,Harrogate,Harrogate,2014 Tour de France,1312620706
+2014-tour-de-france,2,2014-07-06,York,York,Sheffield,Sheffield,2014 Tour de France,1312620706
+2014-tour-de-france,3,2014-07-07,Cambridge,Cambridge,London,Londres,2014 Tour de France,1312620706
+2014-tour-de-france,4,2014-07-08,Le Touquet-Paris-Plage,Le Touquet-Paris-Plage,Lille,Lille,2014 Tour de France,1312620706
+2014-tour-de-france,5,2014-07-09,Ypres,Ypres,Arenberg Porte du Hainaut,Arenberg Porte du Hainaut,2014 Tour de France,1312620706
+2014-tour-de-france,6,2014-07-10,Arras,Arras,Reims,Reims,2014 Tour de France,1312620706
+2014-tour-de-france,7,2014-07-11,Épernay,Épernay,Nancy,Nancy,2014 Tour de France,1312620706
+2014-tour-de-france,8,2014-07-12,Tomblaine,Tomblaine,Gérardmer,Gérardmer,2014 Tour de France,1312620706
+2014-tour-de-france,9,2014-07-13,Gérardmer,Gérardmer,Mulhouse,Mulhouse,2014 Tour de France,1312620706
+2014-tour-de-france,10,2014-07-14,Mulhouse,Mulhouse,La Planche des Belles Filles,La Planche des Belles Filles,2014 Tour de France,1312620706
+2014-tour-de-france,11,2014-07-16,Besançon,Besançon,Oyonnax,Oyonnax,2014 Tour de France,1312620706
+2014-tour-de-france,12,2014-07-17,Bourg-en-Bresse,Bourg-en-Bresse,Saint-Étienne,Saint-Étienne,2014 Tour de France,1312620706
+2014-tour-de-france,13,2014-07-18,Saint-Étienne,Saint-Étienne,Chamrousse,Chamrousse,2014 Tour de France,1312620706
+2014-tour-de-france,14,2014-07-19,Grenoble,Grenoble,Risoul,Risoul,2014 Tour de France,1312620706
+2014-tour-de-france,15,2014-07-20,Tallard,Tallard,Nîmes,Nîmes,2014 Tour de France,1312620706
+2014-tour-de-france,16,2014-07-22,Carcassonne,Carcassonne,Bagnères-de-Luchon,Bagnères-de-Luchon,2014 Tour de France,1312620706
+2014-tour-de-france,17,2014-07-23,Saint-Gaudens,Saint-Gaudens,Pla d'Adet,Pla d'Adet,2014 Tour de France,1312620706
+2014-tour-de-france,18,2014-07-24,Pau,Pau,Hautacam,Hautacam,2014 Tour de France,1312620706
+2014-tour-de-france,19,2014-07-25,Maubourguet Pays du Val d’Adour,Maubourguet Pays du Val d’Adour,Bergerac,Bergerac,2014 Tour de France,1312620706
+2014-tour-de-france,20,2014-07-26,Bergerac,Bergerac,Périgueux,Périgueux,2014 Tour de France,1312620706
+2014-tour-de-france,21,2014-07-27,Évry,Évry,Paris,Paris,2014 Tour de France,1312620706
+2014-vuelta-a-espana,1,2014-08-23,Jerez de la Frontera,Jerez de la Frontera,Jerez de la Frontera,Jerez de la Frontera,2014 Vuelta a España,1334257226
+2014-vuelta-a-espana,2,2014-08-24,Algeciras,Algeciras,San Fernando,San Fernando,2014 Vuelta a España,1334257226
+2014-vuelta-a-espana,3,2014-08-25,Cádiz,Cadix,Arcos de la Frontera,Arcos de la Frontera,2014 Vuelta a España,1334257226
+2014-vuelta-a-espana,4,2014-08-26,Mairena del Alcor,Mairena del Alcor,Córdoba,Cordoue,2014 Vuelta a España,1334257226
+2014-vuelta-a-espana,5,2014-08-27,Priego de Córdoba,Priego de Córdoba,Ronda,Ronda,2014 Vuelta a España,1334257226
+2014-vuelta-a-espana,6,2014-08-28,Benalmádena,Benalmádena,Cumbres Verdes,Cumbres Verdes,2014 Vuelta a España,1334257226
+2014-vuelta-a-espana,7,2014-08-29,Alhendín,Alhendín,Alcaudete,Alcaudete,2014 Vuelta a España,1334257226
+2014-vuelta-a-espana,8,2014-08-30,Baeza,Baeza,Albacete,Albacete,2014 Vuelta a España,1334257226
+2014-vuelta-a-espana,9,2014-08-31,Carboneras de Guadazaón,Carboneras de Guadazaón,Aramón Valdelinares,Aramón Valdelinares,2014 Vuelta a España,1334257226
+2014-vuelta-a-espana,10,2014-09-02,Monasterio de Santa María de Veruela,Monasterio de Santa María de Veruela,Borja,Borja,2014 Vuelta a España,1334257226
+2014-vuelta-a-espana,11,2014-09-03,Pamplona,Pampelune,Santuario de San Miguel de Aralar,Santuario de San Miguel de Aralar,2014 Vuelta a España,1334257226
+2014-vuelta-a-espana,12,2014-09-04,Logroño,Logroño,Logroño,Logroño,2014 Vuelta a España,1334257226
+2014-vuelta-a-espana,13,2014-09-05,Belorado,Belorado,Obregón,Obregón,2014 Vuelta a España,1334257226
+2014-vuelta-a-espana,14,2014-09-06,Santander,Santander,La Camperona,La Camperona,2014 Vuelta a España,1334257226
+2014-vuelta-a-espana,15,2014-09-07,Oviedo,Oviedo,Lagos de Covadonga,Lagos de Covadonga,2014 Vuelta a España,1334257226
+2014-vuelta-a-espana,16,2014-09-08,San Martín del Rey Aurelio,San Martín del Rey Aurelio,La Farrapona,La Farrapona,2014 Vuelta a España,1334257226
+2014-vuelta-a-espana,17,2014-09-10,Ortigueira,Ortigueira,A Coruña,La Corogne,2014 Vuelta a España,1334257226
+2014-vuelta-a-espana,18,2014-09-11,A Estrada,A Estrada,Mont Castrove,Mont Castrove,2014 Vuelta a España,1334257226
+2014-vuelta-a-espana,19,2014-09-12,Salvaterra de Miño,Salvaterra de Miño,Cangas do Morrazo,Cangas do Morrazo,2014 Vuelta a España,1334257226
+2014-vuelta-a-espana,20,2014-09-13,Santo Estevo de Ribas de Sil,Santo Estevo de Ribas de Sil,Puerto de Ancares,Puerto de Ancares,2014 Vuelta a España,1334257226
+2014-vuelta-a-espana,21,2014-09-14,Santiago de Compostela,Saint-Jacques-de-Compostelle,Santiago de Compostela,Saint-Jacques-de-Compostelle,2014 Vuelta a España,1334257226
+2015-giro-d-italia,1,2015-05-09,San Lorenzo al Mare,San Lorenzo al Mare,Sanremo,Sanremo,2015 Giro d'Italia,1372585088
+2015-giro-d-italia,2,2015-05-10,Albenga,Albenga,Genoa,Gênes,2015 Giro d'Italia,1372585088
+2015-giro-d-italia,3,2015-05-11,Rapallo,Rapallo,Sestri Levante,Sestri Levante,2015 Giro d'Italia,1372585088
+2015-giro-d-italia,4,2015-05-12,Chiavari,Chiavari,La Spezia,La Spezia,2015 Giro d'Italia,1372585088
+2015-giro-d-italia,5,2015-05-13,La Spezia,La Spezia,Abetone,Abetone,2015 Giro d'Italia,1372585088
+2015-giro-d-italia,6,2015-05-14,Montecatini Terme,Montecatini Terme,Castiglione della Pescaia,Castiglione della Pescaia,2015 Giro d'Italia,1372585088
+2015-giro-d-italia,7,2015-05-15,Grosseto,Grosseto,Fiuggi,Fiuggi,2015 Giro d'Italia,1372585088
+2015-giro-d-italia,8,2015-05-16,Fiuggi,Fiuggi,Campitello Matese,Campitello Matese,2015 Giro d'Italia,1372585088
+2015-giro-d-italia,9,2015-05-17,Benevento,Benevento,San Giorgio del Sannio,San Giorgio del Sannio,2015 Giro d'Italia,1372585088
+2015-giro-d-italia,10,2015-05-19,Civitanova Marche,Civitanova Marche,Forlì,Forlì,2015 Giro d'Italia,1372585088
+2015-giro-d-italia,11,2015-05-20,Forlì,Forlì,Imola,Imola,2015 Giro d'Italia,1372585088
+2015-giro-d-italia,12,2015-05-21,Imola,Imola,Vicenza,Vicence,2015 Giro d'Italia,1372585088
+2015-giro-d-italia,13,2015-05-22,Montecchio Maggiore,Montecchio Maggiore,Jesolo,Jesolo,2015 Giro d'Italia,1372585088
+2015-giro-d-italia,14,2015-05-23,Treviso,Trévise,Valdobbiadene,Valdobbiadene,2015 Giro d'Italia,1372585088
+2015-giro-d-italia,15,2015-05-24,Marostica,Marostica,Madonna di Campiglio,Madonna di Campiglio,2015 Giro d'Italia,1372585088
+2015-giro-d-italia,16,2015-05-26,Pinzolo,Pinzolo,Aprica,Aprica,2015 Giro d'Italia,1372585088
+2015-giro-d-italia,17,2015-05-27,Tirano,Tirano,Lugano,Lugano,2015 Giro d'Italia,1372585088
+2015-giro-d-italia,18,2015-05-28,Melide,Melide,Verbania,Verbania,2015 Giro d'Italia,1372585088
+2015-giro-d-italia,19,2015-05-29,Gravellona Toce,Gravellona Toce,Cervinia,Cervinia,2015 Giro d'Italia,1372585088
+2015-giro-d-italia,20,2015-05-30,Saint-Vincent,Saint-Vincent,Sestriere,Sestriere,2015 Giro d'Italia,1372585088
+2015-giro-d-italia,21,2015-05-31,Turin,Turin,Milan,Milan,2015 Giro d'Italia,1372585088
+2015-tour-de-france,1,2015-07-04,Utrecht,Utrecht,Utrecht,Utrecht,2015 Tour de France,1364977318
+2015-tour-de-france,2,2015-07-05,Utrecht,Utrecht,Zeeland,Zeeland,2015 Tour de France,1364977318
+2015-tour-de-france,3,2015-07-06,Antwerp,Anvers,Huy,Huy,2015 Tour de France,1364977318
+2015-tour-de-france,4,2015-07-07,Seraing,Seraing,Cambrai,Cambrai,2015 Tour de France,1364977318
+2015-tour-de-france,5,2015-07-08,Arras,Arras,Amiens,Amiens,2015 Tour de France,1364977318
+2015-tour-de-france,6,2015-07-09,Abbeville,Abbeville,Le Havre,Le Havre,2015 Tour de France,1364977318
+2015-tour-de-france,7,2015-07-10,Livarot,Livarot,Fougères,Fougères,2015 Tour de France,1364977318
+2015-tour-de-france,8,2015-07-11,Rennes,Rennes,Mûr-de-Bretagne,Mûr-de-Bretagne,2015 Tour de France,1364977318
+2015-tour-de-france,9,2015-07-12,Vannes,Vannes,Plumelec,Plumelec,2015 Tour de France,1364977318
+2015-tour-de-france,10,2015-07-14,Tarbes,Tarbes,La Pierre Saint-Martin,La Pierre Saint-Martin,2015 Tour de France,1364977318
+2015-tour-de-france,11,2015-07-15,Pau,Pau,Cauterets,Cauterets,2015 Tour de France,1364977318
+2015-tour-de-france,12,2015-07-16,Lannemezan,Lannemezan,Plateau de Beille,Plateau de Beille,2015 Tour de France,1364977318
+2015-tour-de-france,13,2015-07-17,Muret,Muret,Rodez,Rodez,2015 Tour de France,1364977318
+2015-tour-de-france,14,2015-07-18,Rodez,Rodez,Mende,Mende,2015 Tour de France,1364977318
+2015-tour-de-france,15,2015-07-19,Mende,Mende,Valence,Valence,2015 Tour de France,1364977318
+2015-tour-de-france,16,2015-07-20,Bourg-de-Péage,Bourg-de-Péage,Gap,Gap,2015 Tour de France,1364977318
+2015-tour-de-france,17,2015-07-22,Digne-les-Bains,Digne-les-Bains,Pra-Loup,Pra-Loup,2015 Tour de France,1364977318
+2015-tour-de-france,18,2015-07-23,Gap,Gap,Saint-Jean-de-Maurienne,Saint-Jean-de-Maurienne,2015 Tour de France,1364977318
+2015-tour-de-france,19,2015-07-24,Saint-Jean-de-Maurienne,Saint-Jean-de-Maurienne,La Toussuire,La Toussuire,2015 Tour de France,1364977318
+2015-tour-de-france,20,2015-07-25,Modane,Modane,Alpe d'Huez,Alpe d'Huez,2015 Tour de France,1364977318
+2015-tour-de-france,21,2015-07-26,Sèvres,Sèvres,Paris,Paris,2015 Tour de France,1364977318
+2015-vuelta-a-espana,1,2015-08-22,Puerto Banús,Puerto Banús,Marbella,Marbella,2015 Vuelta a España,1364512190
+2015-vuelta-a-espana,2,2015-08-23,Alhaurín de la Torre,Alhaurín de la Torre,Caminito del Rey,Caminito del Rey,2015 Vuelta a España,1364512190
+2015-vuelta-a-espana,3,2015-08-24,Mijas,Mijas,Málaga,Malaga,2015 Vuelta a España,1364512190
+2015-vuelta-a-espana,4,2015-08-25,Estepona,Estepona,Vejer de la Frontera,Vejer de la Frontera,2015 Vuelta a España,1364512190
+2015-vuelta-a-espana,5,2015-08-26,Rota,Rota,Alcalá de Guadaíra,Alcalá de Guadaíra,2015 Vuelta a España,1364512190
+2015-vuelta-a-espana,6,2015-08-27,Córdoba,Cordoue,Sierra de Cazorla,Sierra de Cazorla,2015 Vuelta a España,1364512190
+2015-vuelta-a-espana,7,2015-08-28,Jódar,Jódar,La Alpujarra,La Alpujarra,2015 Vuelta a España,1364512190
+2015-vuelta-a-espana,8,2015-08-29,Puebla de Don Fadrique,Puebla de Don Fadrique,Murcia,Murcie,2015 Vuelta a España,1364512190
+2015-vuelta-a-espana,9,2015-08-30,Torrevieja,Torrevieja,Cumbre del Sol,Cumbre del Sol,2015 Vuelta a España,1364512190
+2015-vuelta-a-espana,10,2015-08-31,Valencia,Valencia,Castellón de la Plana,Castellón de la Plana,2015 Vuelta a España,1364512190
+2015-vuelta-a-espana,11,2015-09-02,Andorra la Vella,Andorra la Vella,Cortals d'Encamp,Cortals d'Encamp,2015 Vuelta a España,1364512190
+2015-vuelta-a-espana,12,2015-09-03,Escaldes-Engordany,Escaldes-Engordany,Lleida,Lleida,2015 Vuelta a España,1364512190
+2015-vuelta-a-espana,13,2015-09-04,Calatayud,Calatayud,Tarazona,Tarazona,2015 Vuelta a España,1364512190
+2015-vuelta-a-espana,14,2015-09-05,Vitoria-Gasteiz,Vitoria-Gasteiz,Alto Campoo,Alto Campoo,2015 Vuelta a España,1364512190
+2015-vuelta-a-espana,15,2015-09-06,Comillas,Comillas,Sotres,Sotres,2015 Vuelta a España,1364512190
+2015-vuelta-a-espana,16,2015-09-07,Luarca,Luarca,Ermita del Alba,Ermita del Alba,2015 Vuelta a España,1364512190
+2015-vuelta-a-espana,17,2015-09-09,Burgos,Burgos,Burgos,Burgos,2015 Vuelta a España,1364512190
+2015-vuelta-a-espana,18,2015-09-10,Roa de Duero,Roa de Duero,Riaza,Riaza,2015 Vuelta a España,1364512190
+2015-vuelta-a-espana,19,2015-09-11,Medina del Campo,Medina del Campo,Ávila,Ávila,2015 Vuelta a España,1364512190
+2015-vuelta-a-espana,20,2015-09-12,San Lorenzo de El Escorial,San Lorenzo de El Escorial,Cercedilla,Cercedilla,2015 Vuelta a España,1364512190
+2015-vuelta-a-espana,21,2015-09-13,Alcalá de Henares,Alcalá de Henares,Madrid,Madrid,2015 Vuelta a España,1364512190
+2016-giro-d-italia,1,2016-05-06,Apeldoorn,Apeldoorn,Apeldoorn,Apeldoorn,2016 Giro d'Italia,1359067533
+2016-giro-d-italia,2,2016-05-07,Arnhem,Arnhem,Nijmegen,Nimègue,2016 Giro d'Italia,1359067533
+2016-giro-d-italia,3,2016-05-08,Nijmegen,Nimègue,Arnhem,Arnhem,2016 Giro d'Italia,1359067533
+2016-giro-d-italia,4,2016-05-10,Catanzaro,Catanzaro,Praia a Mare,Praia a Mare,2016 Giro d'Italia,1359067533
+2016-giro-d-italia,5,2016-05-11,Praia a Mare,Praia a Mare,Benevento,Benevento,2016 Giro d'Italia,1359067533
+2016-giro-d-italia,6,2016-05-12,Ponte,Ponte,Roccaraso,Roccaraso,2016 Giro d'Italia,1359067533
+2016-giro-d-italia,7,2016-05-13,Sulmona,Sulmona,Foligno,Foligno,2016 Giro d'Italia,1359067533
+2016-giro-d-italia,8,2016-05-14,Foligno,Foligno,Arezzo,Arezzo,2016 Giro d'Italia,1359067533
+2016-giro-d-italia,9,2016-05-15,Radda in Chianti,Radda in Chianti,Greve in Chianti,Greve in Chianti,2016 Giro d'Italia,1359067533
+2016-giro-d-italia,10,2016-05-17,Campi Bisenzio,Campi Bisenzio,Sestola,Sestola,2016 Giro d'Italia,1359067533
+2016-giro-d-italia,11,2016-05-18,Modena,Modène,Asolo,Asolo,2016 Giro d'Italia,1359067533
+2016-giro-d-italia,12,2016-05-19,Noale,Noale,Bibione,Bibione,2016 Giro d'Italia,1359067533
+2016-giro-d-italia,13,2016-05-20,Palmanova,Palmanova,Cividale del Friuli,Cividale del Friuli,2016 Giro d'Italia,1359067533
+2016-giro-d-italia,14,2016-05-21,Alpago,Alpago,Corvara,Corvara,2016 Giro d'Italia,1359067533
+2016-giro-d-italia,15,2016-05-22,Castelrotto,Castelrotto,Alpe di Siusi,Alpe di Siusi,2016 Giro d'Italia,1359067533
+2016-giro-d-italia,16,2016-05-24,Bressanone,Bressanone,Andalo,Andalo,2016 Giro d'Italia,1359067533
+2016-giro-d-italia,17,2016-05-25,Molveno,Molveno,Cassano d'Adda,Cassano d'Adda,2016 Giro d'Italia,1359067533
+2016-giro-d-italia,18,2016-05-26,Muggiò,Muggiò,Pinerolo,Pinerolo,2016 Giro d'Italia,1359067533
+2016-giro-d-italia,19,2016-05-27,Pinerolo,Pinerolo,Risoul,Risoul,2016 Giro d'Italia,1359067533
+2016-giro-d-italia,20,2016-05-28,Guillestre,Guillestre,Sant'Anna di Vinadio,Sant'Anna di Vinadio,2016 Giro d'Italia,1359067533
+2016-giro-d-italia,21,2016-05-29,Cuneo,Cuneo,Turin,Turin,2016 Giro d'Italia,1359067533
+2016-tour-de-france,1,2016-07-02,Mont Saint-Michel,Mont Saint-Michel,Utah Beach,Utah Beach,2016 Tour de France,1330644520
+2016-tour-de-france,2,2016-07-03,Saint-Lô,Saint-Lô,Cherbourg-en-Cotentin,Cherbourg-en-Cotentin,2016 Tour de France,1330644520
+2016-tour-de-france,3,2016-07-04,Granville,Granville,Angers,Angers,2016 Tour de France,1330644520
+2016-tour-de-france,4,2016-07-05,Saumur,Saumur,Limoges,Limoges,2016 Tour de France,1330644520
+2016-tour-de-france,5,2016-07-06,Limoges,Limoges,Le Lioran,Le Lioran,2016 Tour de France,1330644520
+2016-tour-de-france,6,2016-07-07,Arpajon-sur-Cère,Arpajon-sur-Cère,Montauban,Montauban,2016 Tour de France,1330644520
+2016-tour-de-france,7,2016-07-08,L'Isle-Jourdain,L'Isle-Jourdain,Lac de Payolle,Lac de Payolle,2016 Tour de France,1330644520
+2016-tour-de-france,8,2016-07-09,Pau,Pau,Bagnères-de-Luchon,Bagnères-de-Luchon,2016 Tour de France,1330644520
+2016-tour-de-france,9,2016-07-10,Vielha Val d'Aran,Vielha Val d'Aran,Andorra-Arcalis,Andorra-Arcalis,2016 Tour de France,1330644520
+2016-tour-de-france,10,2016-07-12,Escaldes-Engordany,Escaldes-Engordany,Revel,Revel,2016 Tour de France,1330644520
+2016-tour-de-france,11,2016-07-13,Carcassonne,Carcassonne,Montpellier,Montpellier,2016 Tour de France,1330644520
+2016-tour-de-france,12,2016-07-14,Montpellier,Montpellier,Chalet Reynard,Chalet Reynard,2016 Tour de France,1330644520
+2016-tour-de-france,13,2016-07-15,Bourg-Saint-Andéol,Bourg-Saint-Andéol,La Caverne du Pont-d'Arc,La Caverne du Pont-d'Arc,2016 Tour de France,1330644520
+2016-tour-de-france,14,2016-07-16,Montélimar,Montélimar,Villars-les-Dombes,Villars-les-Dombes,2016 Tour de France,1330644520
+2016-tour-de-france,15,2016-07-17,Bourg-en-Bresse,Bourg-en-Bresse,Culoz,Culoz,2016 Tour de France,1330644520
+2016-tour-de-france,16,2016-07-18,Moirans-en-Montagne,Moirans-en-Montagne,Bern,Berne,2016 Tour de France,1330644520
+2016-tour-de-france,17,2016-07-20,Bern,Berne,Finhaut–Émosson,Finhaut–Émosson,2016 Tour de France,1330644520
+2016-tour-de-france,18,2016-07-21,Sallanches,Sallanches,Megève,Megève,2016 Tour de France,1330644520
+2016-tour-de-france,19,2016-07-22,Albertville,Albertville,Saint Gervais-les-Bains,Saint Gervais-les-Bains,2016 Tour de France,1330644520
+2016-tour-de-france,20,2016-07-23,Megève,Megève,Morzine,Morzine,2016 Tour de France,1330644520
+2016-tour-de-france,21,2016-07-24,Chantilly,Chantilly,Paris,Paris,2016 Tour de France,1330644520
+2016-vuelta-a-espana,1,2016-08-20,Laias,Laias,Parque Náutico Castrelo de Miño,Parque Náutico Castrelo de Miño,2016 Vuelta a España,1308013087
+2016-vuelta-a-espana,2,2016-08-21,Ourense,Ourense,Baiona,Baiona,2016 Vuelta a España,1308013087
+2016-vuelta-a-espana,3,2016-08-22,Marín,Marín,Mirador de Ézaro,Mirador de Ézaro,2016 Vuelta a España,1308013087
+2016-vuelta-a-espana,4,2016-08-23,Betanzos,Betanzos,San Andrés de Teixido,San Andrés de Teixido,2016 Vuelta a España,1308013087
+2016-vuelta-a-espana,5,2016-08-24,Viveiro,Viveiro,Lugo,Lugo,2016 Vuelta a España,1308013087
+2016-vuelta-a-espana,6,2016-08-25,Monforte de Lemos,Monforte de Lemos,Ribeira Sacra,Ribeira Sacra,2016 Vuelta a España,1308013087
+2016-vuelta-a-espana,7,2016-08-26,Maceda,Maceda,Puebla de Sanabria,Puebla de Sanabria,2016 Vuelta a España,1308013087
+2016-vuelta-a-espana,8,2016-08-27,Villalpando,Villalpando,La Camperona,La Camperona,2016 Vuelta a España,1308013087
+2016-vuelta-a-espana,9,2016-08-28,Cistierna,Cistierna,Alto del Naranco,Alto del Naranco,2016 Vuelta a España,1308013087
+2016-vuelta-a-espana,10,2016-08-29,Lugones,Lugones,Lagos de Covadonga,Lagos de Covadonga,2016 Vuelta a España,1308013087
+2016-vuelta-a-espana,11,2016-08-31,Colunga,Colunga,Peña Cabarga,Peña Cabarga,2016 Vuelta a España,1308013087
+2016-vuelta-a-espana,12,2016-09-01,Los Corrales de Buelna,Los Corrales de Buelna,Bilbao,Bilbao,2016 Vuelta a España,1308013087
+2016-vuelta-a-espana,13,2016-09-02,Bilbao,Bilbao,Urdax-Dantxarinea,Urdax-Dantxarinea,2016 Vuelta a España,1308013087
+2016-vuelta-a-espana,14,2016-09-03,Urdax-Dantxarinea,Urdax-Dantxarinea,Col d'Aubisque,Col d'Aubisque,2016 Vuelta a España,1308013087
+2016-vuelta-a-espana,15,2016-09-04,Sabiñánigo,Sabiñánigo,Formigal,Formigal,2016 Vuelta a España,1308013087
+2016-vuelta-a-espana,16,2016-09-05,Alcañiz,Alcañiz,Peñíscola,Peñíscola,2016 Vuelta a España,1308013087
+2016-vuelta-a-espana,17,2016-09-07,Castellón de la Plana,Castellón de la Plana,Camins del Penyagolosa,Camins del Penyagolosa,2016 Vuelta a España,1308013087
+2016-vuelta-a-espana,18,2016-09-08,Requena,Requena,Gandia,Gandia,2016 Vuelta a España,1308013087
+2016-vuelta-a-espana,19,2016-09-09,Xàbia,Xàbia,Calp,Calp,2016 Vuelta a España,1308013087
+2016-vuelta-a-espana,20,2016-09-10,Benidorm,Benidorm,Alto de Aitana,Alto de Aitana,2016 Vuelta a España,1308013087
+2016-vuelta-a-espana,21,2016-09-11,Las Rozas,Las Rozas,Madrid,Madrid,2016 Vuelta a España,1308013087
+2017-giro-d-italia,1,2017-05-05,Alghero,Alghero,Olbia,Olbia,2017 Giro d'Italia,1377731679
+2017-giro-d-italia,2,2017-05-06,Olbia,Olbia,Tortolì,Tortolì,2017 Giro d'Italia,1377731679
+2017-giro-d-italia,3,2017-05-07,Tortolì,Tortolì,Cagliari,Cagliari,2017 Giro d'Italia,1377731679
+2017-giro-d-italia,4,2017-05-09,Cefalù,Cefalù,Etna,Etna,2017 Giro d'Italia,1377731679
+2017-giro-d-italia,5,2017-05-10,Pedara,Pedara,Messina,Messine,2017 Giro d'Italia,1377731679
+2017-giro-d-italia,6,2017-05-11,Reggio Calabria,Reggio Calabria,Terme Luigiane,Terme Luigiane,2017 Giro d'Italia,1377731679
+2017-giro-d-italia,7,2017-05-12,Castrovillari,Castrovillari,Alberobello,Alberobello,2017 Giro d'Italia,1377731679
+2017-giro-d-italia,8,2017-05-13,Molfetta,Molfetta,Peschici,Peschici,2017 Giro d'Italia,1377731679
+2017-giro-d-italia,9,2017-05-14,Montenero di Bisaccia,Montenero di Bisaccia,Blockhaus,Blockhaus,2017 Giro d'Italia,1377731679
+2017-giro-d-italia,10,2017-05-16,Foligno,Foligno,Montefalco,Montefalco,2017 Giro d'Italia,1377731679
+2017-giro-d-italia,11,2017-05-17,Florence,Florence,Bagno di Romagna,Bagno di Romagna,2017 Giro d'Italia,1377731679
+2017-giro-d-italia,12,2017-05-18,Forlì,Forlì,Reggio Emilia,Reggio Emilia,2017 Giro d'Italia,1377731679
+2017-giro-d-italia,13,2017-05-19,Reggio Emilia,Reggio Emilia,Tortona,Tortona,2017 Giro d'Italia,1377731679
+2017-giro-d-italia,14,2017-05-20,Castellania,Castellania,Santuario di Oropa,Santuario di Oropa,2017 Giro d'Italia,1377731679
+2017-giro-d-italia,15,2017-05-21,Valdengo,Valdengo,Bergamo,Bergame,2017 Giro d'Italia,1377731679
+2017-giro-d-italia,16,2017-05-23,Rovetta,Rovetta,Bormio,Bormio,2017 Giro d'Italia,1377731679
+2017-giro-d-italia,17,2017-05-24,Tirano,Tirano,Canazei,Canazei,2017 Giro d'Italia,1377731679
+2017-giro-d-italia,18,2017-05-25,Moena,Moena,Ortisei,Ortisei,2017 Giro d'Italia,1377731679
+2017-giro-d-italia,19,2017-05-26,San Candido,San Candido,Piancavallo,Piancavallo,2017 Giro d'Italia,1377731679
+2017-giro-d-italia,20,2017-05-27,Pordenone,Pordenone,Asiago,Asiago,2017 Giro d'Italia,1377731679
+2017-giro-d-italia,21,2017-05-28,Monza,Monza,Milan,Milan,2017 Giro d'Italia,1377731679
+2017-la-vuelta-ciclista-a-espana,1,2017-08-19,Nîmes,Nîmes,Nîmes,Nîmes,2017 Vuelta a España,1366943054
+2017-la-vuelta-ciclista-a-espana,2,2017-08-20,Nîmes,Nîmes,Gruissan,Gruissan,2017 Vuelta a España,1366943054
+2017-la-vuelta-ciclista-a-espana,3,2017-08-21,Prades,Prades,Andorra la Vella,Andorra la Vella,2017 Vuelta a España,1366943054
+2017-la-vuelta-ciclista-a-espana,4,2017-08-22,Escaldes-Engordany,Escaldes-Engordany,Tarragona,Tarragone,2017 Vuelta a España,1366943054
+2017-la-vuelta-ciclista-a-espana,5,2017-08-23,Benicàssim,Benicàssim,Alcossebre,Alcossebre,2017 Vuelta a España,1366943054
+2017-la-vuelta-ciclista-a-espana,6,2017-08-24,Villarreal,Villarreal,Sagunto,Sagunto,2017 Vuelta a España,1366943054
+2017-la-vuelta-ciclista-a-espana,7,2017-08-25,Llíria,Llíria,Cuenca,Cuenca,2017 Vuelta a España,1366943054
+2017-la-vuelta-ciclista-a-espana,8,2017-08-26,Hellín,Hellín,Xorret de Catí,Xorret de Catí,2017 Vuelta a España,1366943054
+2017-la-vuelta-ciclista-a-espana,9,2017-08-27,Orihuela,Orihuela,Benitachell,Benitachell,2017 Vuelta a España,1366943054
+2017-la-vuelta-ciclista-a-espana,10,2017-08-29,Caravaca de la Cruz,Caravaca de la Cruz,Alhama de Murcia,Alhama de Murcia,2017 Vuelta a España,1366943054
+2017-la-vuelta-ciclista-a-espana,11,2017-08-30,Lorca,Lorca,Calar Alto,Calar Alto,2017 Vuelta a España,1366943054
+2017-la-vuelta-ciclista-a-espana,12,2017-08-31,Motril,Motril,Antequera,Antequera,2017 Vuelta a España,1366943054
+2017-la-vuelta-ciclista-a-espana,13,2017-09-01,Coín,Coín,Tomares,Tomares,2017 Vuelta a España,1366943054
+2017-la-vuelta-ciclista-a-espana,14,2017-09-02,Écija,Écija,Sierra de La Pandera,Sierra de La Pandera,2017 Vuelta a España,1366943054
+2017-la-vuelta-ciclista-a-espana,15,2017-09-03,Alcalá la Real,Alcalá la Real,Sierra Nevada,Sierra Nevada,2017 Vuelta a España,1366943054
+2017-la-vuelta-ciclista-a-espana,16,2017-09-05,Circuito de Navarra,Circuito de Navarra,Logroño,Logroño,2017 Vuelta a España,1366943054
+2017-la-vuelta-ciclista-a-espana,17,2017-09-06,Villadiego,Villadiego,Alto de Los Machucos,Alto de Los Machucos,2017 Vuelta a España,1366943054
+2017-la-vuelta-ciclista-a-espana,18,2017-09-07,Suances,Suances,Santo Toribio de Liébana,Santo Toribio de Liébana,2017 Vuelta a España,1366943054
+2017-la-vuelta-ciclista-a-espana,19,2017-09-08,Caso,Caso,Gijón,Gijón,2017 Vuelta a España,1366943054
+2017-la-vuelta-ciclista-a-espana,20,2017-09-09,Corvera de Asturias,Corvera de Asturias,Alto de l'Angliru,Alto de l'Angliru,2017 Vuelta a España,1366943054
+2017-la-vuelta-ciclista-a-espana,21,2017-09-10,Arroyomolinos,Arroyomolinos,Madrid,Madrid,2017 Vuelta a España,1366943054
+2017-tour-de-france,1,2017-07-01,Düsseldorf,Düsseldorf,Düsseldorf,Düsseldorf,2017 Tour de France,1388468381
+2017-tour-de-france,2,2017-07-02,Düsseldorf,Düsseldorf,Liège,Liège,2017 Tour de France,1388468381
+2017-tour-de-france,3,2017-07-03,Verviers,Verviers,Longwy,Longwy,2017 Tour de France,1388468381
+2017-tour-de-france,4,2017-07-04,Mondorf-les-Bains,Mondorf-les-Bains,Vittel,Vittel,2017 Tour de France,1388468381
+2017-tour-de-france,5,2017-07-05,Vittel,Vittel,La Planche des Belles Filles,La Planche des Belles Filles,2017 Tour de France,1388468381
+2017-tour-de-france,6,2017-07-06,Vesoul,Vesoul,Troyes,Troyes,2017 Tour de France,1388468381
+2017-tour-de-france,7,2017-07-07,Troyes,Troyes,Nuits-Saint-Georges,Nuits-Saint-Georges,2017 Tour de France,1388468381
+2017-tour-de-france,8,2017-07-08,Dole,Dole,Station des Rousses,Station des Rousses,2017 Tour de France,1388468381
+2017-tour-de-france,9,2017-07-09,Nantua,Nantua,Chambéry,Chambéry,2017 Tour de France,1388468381
+2017-tour-de-france,10,2017-07-11,Périgueux,Périgueux,Bergerac,Bergerac,2017 Tour de France,1388468381
+2017-tour-de-france,11,2017-07-12,Eymet,Eymet,Pau,Pau,2017 Tour de France,1388468381
+2017-tour-de-france,12,2017-07-13,Pau,Pau,Peyragudes,Peyragudes,2017 Tour de France,1388468381
+2017-tour-de-france,13,2017-07-14,Saint-Girons,Saint-Girons,Foix,Foix,2017 Tour de France,1388468381
+2017-tour-de-france,14,2017-07-15,Blagnac,Blagnac,Rodez,Rodez,2017 Tour de France,1388468381
+2017-tour-de-france,15,2017-07-16,Laissac-Sévérac-l'Église,Laissac-Sévérac-l'Église,Le Puy-en-Velay,Le Puy-en-Velay,2017 Tour de France,1388468381
+2017-tour-de-france,16,2017-07-18,Le Puy-en-Velay,Le Puy-en-Velay,Romans-sur-Isère,Romans-sur-Isère,2017 Tour de France,1388468381
+2017-tour-de-france,17,2017-07-19,La Mure,La Mure,Serre Chevalier,Serre Chevalier,2017 Tour de France,1388468381
+2017-tour-de-france,18,2017-07-20,Briançon,Briançon,Col d'Izoard,Col d'Izoard,2017 Tour de France,1388468381
+2017-tour-de-france,19,2017-07-21,Embrun,Embrun,Salon-de-Provence,Salon-de-Provence,2017 Tour de France,1388468381
+2017-tour-de-france,20,2017-07-22,Marseille,Marseille,Marseille,Marseille,2017 Tour de France,1388468381
+2017-tour-de-france,21,2017-07-23,Montgeron,Montgeron,Paris,Paris,2017 Tour de France,1388468381
+2018-giro-d-italia,1,2018-05-04,Jerusalem,Jérusalem,Jerusalem,Jérusalem,2018 Giro d'Italia,1374191200
+2018-giro-d-italia,2,2018-05-05,Haifa,Haifa,Tel Aviv,Tel Aviv,2018 Giro d'Italia,1374191200
+2018-giro-d-italia,3,2018-05-06,Beersheba,Beersheba,Eilat,Eilat,2018 Giro d'Italia,1374191200
+2018-giro-d-italia,4,2018-05-08,Catania,Catane,Caltagirone,Caltagirone,2018 Giro d'Italia,1374191200
+2018-giro-d-italia,5,2018-05-09,Agrigento,Agrigento,Santa Ninfa,Santa Ninfa,2018 Giro d'Italia,1374191200
+2018-giro-d-italia,6,2018-05-10,Caltanissetta,Caltanissetta,Etna,Etna,2018 Giro d'Italia,1374191200
+2018-giro-d-italia,7,2018-05-11,Pizzo,Pizzo,Praia a Mare,Praia a Mare,2018 Giro d'Italia,1374191200
+2018-giro-d-italia,8,2018-05-12,Praia a Mare,Praia a Mare,Montevergine,Montevergine,2018 Giro d'Italia,1374191200
+2018-giro-d-italia,9,2018-05-13,Pesco Sannita,Pesco Sannita,Gran Sasso,Gran Sasso,2018 Giro d'Italia,1374191200
+2018-giro-d-italia,10,2018-05-15,Penne,Penne,Gualdo Tadino,Gualdo Tadino,2018 Giro d'Italia,1374191200
+2018-giro-d-italia,11,2018-05-16,Assisi,Assise,Osimo,Osimo,2018 Giro d'Italia,1374191200
+2018-giro-d-italia,12,2018-05-17,Osimo,Osimo,Imola,Imola,2018 Giro d'Italia,1374191200
+2018-giro-d-italia,13,2018-05-18,Ferrara,Ferrare,Nervesa della Battaglia,Nervesa della Battaglia,2018 Giro d'Italia,1374191200
+2018-giro-d-italia,14,2018-05-19,San Vito al Tagliamento,San Vito al Tagliamento,Monte Zoncolan,Monte Zoncolan,2018 Giro d'Italia,1374191200
+2018-giro-d-italia,15,2018-05-20,Tolmezzo,Tolmezzo,Sappada,Sappada,2018 Giro d'Italia,1374191200
+2018-giro-d-italia,16,2018-05-22,Trento,Trente,Rovereto,Rovereto,2018 Giro d'Italia,1374191200
+2018-giro-d-italia,17,2018-05-23,Riva del Garda,Riva del Garda,Iseo,Iseo,2018 Giro d'Italia,1374191200
+2018-giro-d-italia,18,2018-05-24,Abbiategrasso,Abbiategrasso,Prato Nevoso,Prato Nevoso,2018 Giro d'Italia,1374191200
+2018-giro-d-italia,19,2018-05-25,Venaria Reale,Venaria Reale,Bardonecchia,Bardonecchia,2018 Giro d'Italia,1374191200
+2018-giro-d-italia,20,2018-05-26,Susa,Susa,Cervinia,Cervinia,2018 Giro d'Italia,1374191200
+2018-giro-d-italia,21,2018-05-27,Rome,Rome,Rome,Rome,2018 Giro d'Italia,1374191200
+2018-la-vuelta-ciclista-a-espana,1,2018-08-25,Málaga,Malaga,Málaga,Malaga,2018 Vuelta a España,1383809689
+2018-la-vuelta-ciclista-a-espana,2,2018-08-26,Marbella,Marbella,Caminito del Rey,Caminito del Rey,2018 Vuelta a España,1383809689
+2018-la-vuelta-ciclista-a-espana,3,2018-08-27,Mijas,Mijas,Alhaurín de la Torre,Alhaurín de la Torre,2018 Vuelta a España,1383809689
+2018-la-vuelta-ciclista-a-espana,4,2018-08-28,Vélez-Málaga,Vélez-Málaga,Alfacar,Alfacar,2018 Vuelta a España,1383809689
+2018-la-vuelta-ciclista-a-espana,5,2018-08-29,Granada,Grenade,Roquetas de Mar,Roquetas de Mar,2018 Vuelta a España,1383809689
+2018-la-vuelta-ciclista-a-espana,6,2018-08-30,Huércal-Overa,Huércal-Overa,San Javier,San Javier,2018 Vuelta a España,1383809689
+2018-la-vuelta-ciclista-a-espana,7,2018-08-31,Puerto Lumbreras,Puerto Lumbreras,Pozo Alcón,Pozo Alcón,2018 Vuelta a España,1383809689
+2018-la-vuelta-ciclista-a-espana,8,2018-09-01,Linares,Linares,Almadén,Almadén,2018 Vuelta a España,1383809689
+2018-la-vuelta-ciclista-a-espana,9,2018-09-02,Talavera de la Reina,Talavera de la Reina,La Covatilla,La Covatilla,2018 Vuelta a España,1383809689
+2018-la-vuelta-ciclista-a-espana,10,2018-09-04,Salamanca,Salamanque,Fermoselle,Fermoselle,2018 Vuelta a España,1383809689
+2018-la-vuelta-ciclista-a-espana,11,2018-09-05,Mombuey,Mombuey,Ribeira Sacra,Ribeira Sacra,2018 Vuelta a España,1383809689
+2018-la-vuelta-ciclista-a-espana,12,2018-09-06,Mondoñedo,Mondoñedo,Punta de Estaca de Bares,Punta de Estaca de Bares,2018 Vuelta a España,1383809689
+2018-la-vuelta-ciclista-a-espana,13,2018-09-07,Candás,Candás,La Camperona,La Camperona,2018 Vuelta a España,1383809689
+2018-la-vuelta-ciclista-a-espana,14,2018-09-08,Cistierna,Cistierna,Les Praeres de Nava,Les Praeres de Nava,2018 Vuelta a España,1383809689
+2018-la-vuelta-ciclista-a-espana,15,2018-09-09,Ribera de Arriba,Ribera de Arriba,Lagos de Covadonga,Lagos de Covadonga,2018 Vuelta a España,1383809689
+2018-la-vuelta-ciclista-a-espana,16,2018-09-11,Santillana del Mar,Santillana del Mar,Torrelavega,Torrelavega,2018 Vuelta a España,1383809689
+2018-la-vuelta-ciclista-a-espana,17,2018-09-12,Getxo,Getxo,Oiz,Oiz,2018 Vuelta a España,1383809689
+2018-la-vuelta-ciclista-a-espana,18,2018-09-13,Ejea de los Caballeros,Ejea de los Caballeros,Lleida,Lleida,2018 Vuelta a España,1383809689
+2018-la-vuelta-ciclista-a-espana,19,2018-09-14,Lleida,Lleida,Naturlandia,Naturlandia,2018 Vuelta a España,1383809689
+2018-la-vuelta-ciclista-a-espana,20,2018-09-15,Escaldes-Engordany,Escaldes-Engordany,Coll de la Gallina,Coll de la Gallina,2018 Vuelta a España,1383809689
+2018-la-vuelta-ciclista-a-espana,21,2018-09-16,Alcorcón,Alcorcón,Madrid,Madrid,2018 Vuelta a España,1383809689
+2018-tour-de-france,1,2018-07-07,Noirmoutier-en-l'Île,Noirmoutier-en-l'Île,Fontenay-le-Comte,Fontenay-le-Comte,2018 Tour de France,1386500620
+2018-tour-de-france,2,2018-07-08,Mouilleron-Saint-Germain,Mouilleron-Saint-Germain,La Roche-sur-Yon,La Roche-sur-Yon,2018 Tour de France,1386500620
+2018-tour-de-france,3,2018-07-09,Cholet,Cholet,Cholet,Cholet,2018 Tour de France,1386500620
+2018-tour-de-france,4,2018-07-10,La Baule,La Baule,Sarzeau,Sarzeau,2018 Tour de France,1386500620
+2018-tour-de-france,5,2018-07-11,Lorient,Lorient,Quimper,Quimper,2018 Tour de France,1386500620
+2018-tour-de-france,6,2018-07-12,Brest,Brest,Mûr-de-Bretagne,Mûr-de-Bretagne,2018 Tour de France,1386500620
+2018-tour-de-france,7,2018-07-13,Fougères,Fougères,Chartres,Chartres,2018 Tour de France,1386500620
+2018-tour-de-france,8,2018-07-14,Dreux,Dreux,Amiens,Amiens,2018 Tour de France,1386500620
+2018-tour-de-france,9,2018-07-15,Arras,Arras,Roubaix,Roubaix,2018 Tour de France,1386500620
+2018-tour-de-france,10,2018-07-17,Annecy,Annecy,Le Grand-Bornand,Le Grand-Bornand,2018 Tour de France,1386500620
+2018-tour-de-france,11,2018-07-18,Albertville,Albertville,La Rosière,La Rosière,2018 Tour de France,1386500620
+2018-tour-de-france,12,2018-07-19,Bourg-Saint-Maurice,Bourg-Saint-Maurice,Alpe d'Huez,Alpe d'Huez,2018 Tour de France,1386500620
+2018-tour-de-france,13,2018-07-20,Le Bourg-d'Oisans,Le Bourg-d'Oisans,Valence,Valence,2018 Tour de France,1386500620
+2018-tour-de-france,14,2018-07-21,Saint-Paul-Trois-Châteaux,Saint-Paul-Trois-Châteaux,Mende,Mende,2018 Tour de France,1386500620
+2018-tour-de-france,15,2018-07-22,Millau,Millau,Carcassonne,Carcassonne,2018 Tour de France,1386500620
+2018-tour-de-france,16,2018-07-24,Carcassonne,Carcassonne,Bagnères-de-Luchon,Bagnères-de-Luchon,2018 Tour de France,1386500620
+2018-tour-de-france,17,2018-07-25,Bagnères-de-Luchon,Bagnères-de-Luchon,Col de Portet,Col de Portet,2018 Tour de France,1386500620
+2018-tour-de-france,18,2018-07-26,Trie-sur-Baïse,Trie-sur-Baïse,Pau,Pau,2018 Tour de France,1386500620
+2018-tour-de-france,19,2018-07-27,Lourdes,Lourdes,Laruns,Laruns,2018 Tour de France,1386500620
+2018-tour-de-france,20,2018-07-28,Saint-Pée-sur-Nivelle,Saint-Pée-sur-Nivelle,Espelette,Espelette,2018 Tour de France,1386500620
+2018-tour-de-france,21,2018-07-29,Houilles,Houilles,Paris,Paris,2018 Tour de France,1386500620
+2019-giro-d-italia,1,2019-05-11,Bologna,Bologne,Bologna,Bologne,2019 Giro d'Italia,1383809931
+2019-giro-d-italia,2,2019-05-12,Bologna,Bologne,Fucecchio,Fucecchio,2019 Giro d'Italia,1383809931
+2019-giro-d-italia,3,2019-05-13,Vinci,Vinci,Orbetello,Orbetello,2019 Giro d'Italia,1383809931
+2019-giro-d-italia,4,2019-05-14,Orbetello,Orbetello,Frascati,Frascati,2019 Giro d'Italia,1383809931
+2019-giro-d-italia,5,2019-05-15,Frascati,Frascati,Terracina,Terracina,2019 Giro d'Italia,1383809931
+2019-giro-d-italia,6,2019-05-16,Cassino,Cassino,San Giovanni Rotondo,San Giovanni Rotondo,2019 Giro d'Italia,1383809931
+2019-giro-d-italia,7,2019-05-17,Vasto,Vasto,L'Aquila,L'Aquila,2019 Giro d'Italia,1383809931
+2019-giro-d-italia,8,2019-05-18,Tortoreto Lido,Tortoreto Lido,Pesaro,Pesaro,2019 Giro d'Italia,1383809931
+2019-giro-d-italia,9,2019-05-19,Riccione,Riccione,City of San Marino,Saint-Marin,2019 Giro d'Italia,1383809931
+2019-giro-d-italia,10,2019-05-21,Ravenna,Ravenne,Modena,Modène,2019 Giro d'Italia,1383809931
+2019-giro-d-italia,11,2019-05-22,Carpi,Carpi,Novi Ligure,Novi Ligure,2019 Giro d'Italia,1383809931
+2019-giro-d-italia,12,2019-05-23,Cuneo,Cuneo,Pinerolo,Pinerolo,2019 Giro d'Italia,1383809931
+2019-giro-d-italia,13,2019-05-24,Pinerolo,Pinerolo,Ceresole Reale,Ceresole Reale,2019 Giro d'Italia,1383809931
+2019-giro-d-italia,14,2019-05-25,Saint-Vincent,Saint-Vincent,Courmayeur,Courmayeur,2019 Giro d'Italia,1383809931
+2019-giro-d-italia,15,2019-05-26,Ivrea,Ivrea,Como,Como,2019 Giro d'Italia,1383809931
+2019-giro-d-italia,16,2019-05-28,Lovere,Lovere,Ponte di Legno,Ponte di Legno,2019 Giro d'Italia,1383809931
+2019-giro-d-italia,17,2019-05-29,Commezzadura,Commezzadura,Anterselva,Anterselva,2019 Giro d'Italia,1383809931
+2019-giro-d-italia,18,2019-05-30,Valdaora,Valdaora,Santa Maria di Sala,Santa Maria di Sala,2019 Giro d'Italia,1383809931
+2019-giro-d-italia,19,2019-05-31,Treviso,Trévise,San Martino di Castrozza,San Martino di Castrozza,2019 Giro d'Italia,1383809931
+2019-giro-d-italia,20,2019-06-01,Feltre,Feltre,Croce d'Aune-Monte Avena,Croce d'Aune-Monte Avena,2019 Giro d'Italia,1383809931
+2019-giro-d-italia,21,2019-06-02,Verona,Vérone,Verona,Vérone,2019 Giro d'Italia,1383809931
+2019-la-vuelta-ciclista-a-espana,1,2019-08-24,Salinas de Torrevieja,Salinas de Torrevieja,Torrevieja,Torrevieja,2019 Vuelta a España,1334273636
+2019-la-vuelta-ciclista-a-espana,2,2019-08-25,Benidorm,Benidorm,Calpe,Calpe,2019 Vuelta a España,1334273636
+2019-la-vuelta-ciclista-a-espana,3,2019-08-26,Ibi,Ibi,Alicante,Alicante,2019 Vuelta a España,1334273636
+2019-la-vuelta-ciclista-a-espana,4,2019-08-27,Cullera,Cullera,El Puig,El Puig,2019 Vuelta a España,1334273636
+2019-la-vuelta-ciclista-a-espana,5,2019-08-28,L'Eliana,L'Eliana,Observatorio Astrofísico de Javalambre,Observatorio Astrofísico de Javalambre,2019 Vuelta a España,1334273636
+2019-la-vuelta-ciclista-a-espana,6,2019-08-29,Mora de Rubielos,Mora de Rubielos,Ares del Maestrat,Ares del Maestrat,2019 Vuelta a España,1334273636
+2019-la-vuelta-ciclista-a-espana,7,2019-08-30,Onda,Onda,Mas de la Costa,Mas de la Costa,2019 Vuelta a España,1334273636
+2019-la-vuelta-ciclista-a-espana,8,2019-08-31,Valls,Valls,Igualada,Igualada,2019 Vuelta a España,1334273636
+2019-la-vuelta-ciclista-a-espana,9,2019-09-01,Andorra la Vella,Andorra la Vella,Cortals d'Encamp,Cortals d'Encamp,2019 Vuelta a España,1334273636
+2019-la-vuelta-ciclista-a-espana,10,2019-09-03,Jurançon,Jurançon,Pau,Pau,2019 Vuelta a España,1334273636
+2019-la-vuelta-ciclista-a-espana,11,2019-09-04,Saint-Palais,Saint-Palais,Urdax,Urdax,2019 Vuelta a España,1334273636
+2019-la-vuelta-ciclista-a-espana,12,2019-09-05,Circuito de Navarra,Circuito de Navarra,Bilbao,Bilbao,2019 Vuelta a España,1334273636
+2019-la-vuelta-ciclista-a-espana,13,2019-09-06,Bilbao,Bilbao,Los Machucos,Los Machucos,2019 Vuelta a España,1334273636
+2019-la-vuelta-ciclista-a-espana,14,2019-09-07,San Vicente de la Barquera,San Vicente de la Barquera,Oviedo,Oviedo,2019 Vuelta a España,1334273636
+2019-la-vuelta-ciclista-a-espana,15,2019-09-08,Tineo,Tineo,Santuario del Acebo,Santuario del Acebo,2019 Vuelta a España,1334273636
+2019-la-vuelta-ciclista-a-espana,16,2019-09-09,Pravia,Pravia,La Cubilla,La Cubilla,2019 Vuelta a España,1334273636
+2019-la-vuelta-ciclista-a-espana,17,2019-09-11,Aranda de Duero,Aranda de Duero,Guadalajara,Guadalajara,2019 Vuelta a España,1334273636
+2019-la-vuelta-ciclista-a-espana,18,2019-09-12,Colmenar Viejo,Colmenar Viejo,Becerril de la Sierra,Becerril de la Sierra,2019 Vuelta a España,1334273636
+2019-la-vuelta-ciclista-a-espana,19,2019-09-13,Ávila,Ávila,Toledo,Tolède,2019 Vuelta a España,1334273636
+2019-la-vuelta-ciclista-a-espana,20,2019-09-14,Arenas de San Pedro,Arenas de San Pedro,Plataforma de Gredos,Plataforma de Gredos,2019 Vuelta a España,1334273636
+2019-la-vuelta-ciclista-a-espana,21,2019-09-15,Fuenlabrada,Fuenlabrada,Madrid,Madrid,2019 Vuelta a España,1334273636
+2019-tour-de-france,1,2019-07-06,Brussels,Bruxelles,Brussels,Bruxelles,2019 Tour de France,1383810098
+2019-tour-de-france,2,2019-07-07,Brussels-Royal Palace,Bruxelles-Palais royal,Brussels-Atomium,Bruxelles-Atomium,2019 Tour de France,1383810098
+2019-tour-de-france,3,2019-07-08,Binche,Binche,Épernay,Épernay,2019 Tour de France,1383810098
+2019-tour-de-france,4,2019-07-09,Reims,Reims,Nancy,Nancy,2019 Tour de France,1383810098
+2019-tour-de-france,5,2019-07-10,Saint-Dié-des-Vosges,Saint-Dié-des-Vosges,Colmar,Colmar,2019 Tour de France,1383810098
+2019-tour-de-france,6,2019-07-11,Mulhouse,Mulhouse,La Planche des Belles Filles,La Planche des Belles Filles,2019 Tour de France,1383810098
+2019-tour-de-france,7,2019-07-12,Belfort,Belfort,Chalon-sur-Saône,Chalon-sur-Saône,2019 Tour de France,1383810098
+2019-tour-de-france,8,2019-07-13,Mâcon,Mâcon,Saint-Étienne,Saint-Étienne,2019 Tour de France,1383810098
+2019-tour-de-france,9,2019-07-14,Saint-Étienne,Saint-Étienne,Brioude,Brioude,2019 Tour de France,1383810098
+2019-tour-de-france,10,2019-07-15,Saint-Flour,Saint-Flour,Albi,Albi,2019 Tour de France,1383810098
+2019-tour-de-france,11,2019-07-17,Albi,Albi,Toulouse,Toulouse,2019 Tour de France,1383810098
+2019-tour-de-france,12,2019-07-18,Toulouse,Toulouse,Bagnères-de-Bigorre,Bagnères-de-Bigorre,2019 Tour de France,1383810098
+2019-tour-de-france,13,2019-07-19,Pau,Pau,Pau,Pau,2019 Tour de France,1383810098
+2019-tour-de-france,14,2019-07-20,Tarbes,Tarbes,Col du Tourmalet,Col du Tourmalet,2019 Tour de France,1383810098
+2019-tour-de-france,15,2019-07-21,Limoux,Limoux,Prat d'Albis,Prat d'Albis,2019 Tour de France,1383810098
+2019-tour-de-france,16,2019-07-23,Nîmes,Nîmes,Nîmes,Nîmes,2019 Tour de France,1383810098
+2019-tour-de-france,17,2019-07-24,Pont du Gard,Pont du Gard,Gap,Gap,2019 Tour de France,1383810098
+2019-tour-de-france,18,2019-07-25,Embrun,Embrun,Valloire,Valloire,2019 Tour de France,1383810098
+2019-tour-de-france,19,2019-07-26,Saint-Jean-de-Maurienne,Saint-Jean-de-Maurienne,Col de l'Iseran,Col de l'Iseran,2019 Tour de France,1383810098
+2019-tour-de-france,20,2019-07-27,Albertville,Albertville,Val Thorens,Val Thorens,2019 Tour de France,1383810098
+2019-tour-de-france,21,2019-07-28,Rambouillet,Rambouillet,Paris,Paris,2019 Tour de France,1383810098
+2020-giro-d-italia,1,2020-10-03,Monreale,Monreale,Palermo,Palerme,2020 Giro d'Italia,1383810299
+2020-giro-d-italia,2,2020-10-04,Alcamo,Alcamo,Agrigento,Agrigento,2020 Giro d'Italia,1383810299
+2020-giro-d-italia,3,2020-10-05,Enna,Enna,Etna,Etna,2020 Giro d'Italia,1383810299
+2020-giro-d-italia,4,2020-10-06,Catania,Catane,Villafranca Tirrena,Villafranca Tirrena,2020 Giro d'Italia,1383810299
+2020-giro-d-italia,5,2020-10-07,Mileto,Mileto,Camigliatello Silano,Camigliatello Silano,2020 Giro d'Italia,1383810299
+2020-giro-d-italia,6,2020-10-08,Castrovillari,Castrovillari,Matera,Matera,2020 Giro d'Italia,1383810299
+2020-giro-d-italia,7,2020-10-09,Matera,Matera,Brindisi,Brindisi,2020 Giro d'Italia,1383810299
+2020-giro-d-italia,8,2020-10-10,Giovinazzo,Giovinazzo,Vieste,Vieste,2020 Giro d'Italia,1383810299
+2020-giro-d-italia,9,2020-10-11,San Salvo,San Salvo,Roccaraso,Roccaraso,2020 Giro d'Italia,1383810299
+2020-giro-d-italia,10,2020-10-13,Lanciano,Lanciano,Tortoreto,Tortoreto,2020 Giro d'Italia,1383810299
+2020-giro-d-italia,11,2020-10-14,Porto Sant'Elpidio,Porto Sant'Elpidio,Rimini,Rimini,2020 Giro d'Italia,1383810299
+2020-giro-d-italia,12,2020-10-15,Cesenatico,Cesenatico,Cesenatico,Cesenatico,2020 Giro d'Italia,1383810299
+2020-giro-d-italia,13,2020-10-16,Cervia,Cervia,Monselice,Monselice,2020 Giro d'Italia,1383810299
+2020-giro-d-italia,14,2020-10-17,Conegliano,Conegliano,Valdobbiadene,Valdobbiadene,2020 Giro d'Italia,1383810299
+2020-giro-d-italia,15,2020-10-18,Base Aerea Rivolto,Base Aerea Rivolto,Piancavallo,Piancavallo,2020 Giro d'Italia,1383810299
+2020-giro-d-italia,16,2020-10-20,Udine,Udine,San Daniele del Friuli,San Daniele del Friuli,2020 Giro d'Italia,1383810299
+2020-giro-d-italia,17,2020-10-21,Bassano del Grappa,Bassano del Grappa,Madonna di Campiglio,Madonna di Campiglio,2020 Giro d'Italia,1383810299
+2020-giro-d-italia,18,2020-10-22,Pinzolo,Pinzolo,Laghi di Cancano,Laghi di Cancano,2020 Giro d'Italia,1383810299
+2020-giro-d-italia,19,2020-10-23,Abbiategrasso,Abbiategrasso,Asti,Asti,2020 Giro d'Italia,1383810299
+2020-giro-d-italia,20,2020-10-24,Alba,Alba,Sestriere,Sestriere,2020 Giro d'Italia,1383810299
+2020-giro-d-italia,21,2020-10-25,Cernusco sul Naviglio,Cernusco sul Naviglio,Milan,Milan,2020 Giro d'Italia,1383810299
+2020-la-vuelta-ciclista-a-espana,1,2020-10-20,Irun,Irun,Arrate,Arrate,2020 Vuelta a España,1334257698
+2020-la-vuelta-ciclista-a-espana,2,2020-10-21,Pamplona,Pampelune,Lekunberri,Lekunberri,2020 Vuelta a España,1334257698
+2020-la-vuelta-ciclista-a-espana,3,2020-10-22,Lodosa,Lodosa,Laguna Negra de Urbión,Laguna Negra de Urbión,2020 Vuelta a España,1334257698
+2020-la-vuelta-ciclista-a-espana,4,2020-10-23,Garray,Garray,Ejea de los Caballeros,Ejea de los Caballeros,2020 Vuelta a España,1334257698
+2020-la-vuelta-ciclista-a-espana,5,2020-10-24,Huesca,Huesca,Sabiñánigo,Sabiñánigo,2020 Vuelta a España,1334257698
+2020-la-vuelta-ciclista-a-espana,6,2020-10-25,Biescas,Biescas,Formigal,Formigal,2020 Vuelta a España,1334257698
+2020-la-vuelta-ciclista-a-espana,7,2020-10-27,Vitoria-Gasteiz,Vitoria-Gasteiz,Villanueva de Valdegovia,Villanueva de Valdegovia,2020 Vuelta a España,1334257698
+2020-la-vuelta-ciclista-a-espana,8,2020-10-28,Logroño,Logroño,Alto de Moncalvillo,Alto de Moncalvillo,2020 Vuelta a España,1334257698
+2020-la-vuelta-ciclista-a-espana,9,2020-10-29,Castrillo del Val,Castrillo del Val,Aguilar de Campoo,Aguilar de Campoo,2020 Vuelta a España,1334257698
+2020-la-vuelta-ciclista-a-espana,10,2020-10-30,Castro Urdiales,Castro Urdiales,Suances,Suances,2020 Vuelta a España,1334257698
+2020-la-vuelta-ciclista-a-espana,11,2020-10-31,Villaviciosa,Villaviciosa,Alto de la Farrapona,Alto de la Farrapona,2020 Vuelta a España,1334257698
+2020-la-vuelta-ciclista-a-espana,12,2020-11-01,La Pola Llaviana,La Pola Llaviana,Alto de L'Angliru,Alto de L'Angliru,2020 Vuelta a España,1334257698
+2020-la-vuelta-ciclista-a-espana,13,2020-11-03,Muros,Muros,Mirador de Ézaro,Mirador de Ézaro,2020 Vuelta a España,1334257698
+2020-la-vuelta-ciclista-a-espana,14,2020-11-04,Lugo,Lugo,Ourense,Ourense,2020 Vuelta a España,1334257698
+2020-la-vuelta-ciclista-a-espana,15,2020-11-05,Mos,Mos,Puebla de Sanabria,Puebla de Sanabria,2020 Vuelta a España,1334257698
+2020-la-vuelta-ciclista-a-espana,16,2020-11-06,Salamanca,Salamanque,Ciudad Rodrigo,Ciudad Rodrigo,2020 Vuelta a España,1334257698
+2020-la-vuelta-ciclista-a-espana,17,2020-11-07,Sequeros,Sequeros,Alto de la Covatilla,Alto de la Covatilla,2020 Vuelta a España,1334257698
+2020-la-vuelta-ciclista-a-espana,18,2020-11-08,Hipódromo de la Zarzuela,Hipódromo de la Zarzuela,Madrid,Madrid,2020 Vuelta a España,1334257698
+2020-tour-de-france,1,2020-08-29,Nice,Nice,Nice,Nice,2020 Tour de France,1387980158
+2020-tour-de-france,2,2020-08-30,Nice,Nice,Nice,Nice,2020 Tour de France,1387980158
+2020-tour-de-france,3,2020-08-31,Nice,Nice,Sisteron,Sisteron,2020 Tour de France,1387980158
+2020-tour-de-france,4,2020-09-01,Sisteron,Sisteron,Orcières-Merlette,Orcières-Merlette,2020 Tour de France,1387980158
+2020-tour-de-france,5,2020-09-02,Gap,Gap,Privas,Privas,2020 Tour de France,1387980158
+2020-tour-de-france,6,2020-09-03,Le Teil,Le Teil,Mont Aigoual,Mont Aigoual,2020 Tour de France,1387980158
+2020-tour-de-france,7,2020-09-04,Millau,Millau,Lavaur,Lavaur,2020 Tour de France,1387980158
+2020-tour-de-france,8,2020-09-05,Cazères,Cazères,Loudenvielle,Loudenvielle,2020 Tour de France,1387980158
+2020-tour-de-france,9,2020-09-06,Pau,Pau,Laruns,Laruns,2020 Tour de France,1387980158
+2020-tour-de-france,10,2020-09-08,Île d'Oléron,Île d'Oléron,Île de Ré,Île de Ré,2020 Tour de France,1387980158
+2020-tour-de-france,11,2020-09-09,Châtelaillon-Plage,Châtelaillon-Plage,Poitiers,Poitiers,2020 Tour de France,1387980158
+2020-tour-de-france,12,2020-09-10,Chauvigny,Chauvigny,Sarran,Sarran,2020 Tour de France,1387980158
+2020-tour-de-france,13,2020-09-11,Châtel-Guyon,Châtel-Guyon,Puy Mary,Puy Mary,2020 Tour de France,1387980158
+2020-tour-de-france,14,2020-09-12,Clermont-Ferrand,Clermont-Ferrand,Lyon,Lyon,2020 Tour de France,1387980158
+2020-tour-de-france,15,2020-09-13,Lyon,Lyon,Grand Colombier,Grand Colombier,2020 Tour de France,1387980158
+2020-tour-de-france,16,2020-09-15,La Tour-du-Pin,La Tour-du-Pin,Villard-de-Lans,Villard-de-Lans,2020 Tour de France,1387980158
+2020-tour-de-france,17,2020-09-16,Grenoble,Grenoble,Col de la Loze,Col de la Loze,2020 Tour de France,1387980158
+2020-tour-de-france,18,2020-09-17,Méribel,Méribel,La Roche-sur-Foron,La Roche-sur-Foron,2020 Tour de France,1387980158
+2020-tour-de-france,19,2020-09-18,Bourg-en-Bresse,Bourg-en-Bresse,Champagnole,Champagnole,2020 Tour de France,1387980158
+2020-tour-de-france,20,2020-09-19,Lure,Lure,La Planche des Belles Filles,La Planche des Belles Filles,2020 Tour de France,1387980158
+2020-tour-de-france,21,2020-09-20,Mantes-la-Jolie,Mantes-la-Jolie,Paris,Paris,2020 Tour de France,1387980158

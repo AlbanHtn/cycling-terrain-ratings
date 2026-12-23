@@ -24,6 +24,7 @@ staging:
 
 marts:
 	uv run python -m cycling_ratings.marts
+	uv run python -m cycling_ratings.places
 
 ratings:
 	uv run python -m cycling_ratings.tuning
