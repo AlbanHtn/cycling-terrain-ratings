@@ -3296,8 +3296,8 @@ A stage is offered when:
 - its real first ten places are all in the file, with a gap that can be read for each;
 - the forecast gave a chance to the rider who won it.
 
-The result of a stage is read only to tell whether it is complete: the order of the first ten
-changes nothing to the list.
+The result of a stage is read only to tell whether it is complete and whether its winner had a
+forecast. The order of the first ten counts for nothing else.
 
 Counted on the published tables:
 
@@ -3323,9 +3323,8 @@ The list sent to the page holds no winner and no place.
 
 Two things are said on screen:
 
-- the settings of the model were chosen on 2012 to 2018, and 2019 judged it and chose it: on the
-  273 stages offered of 2013 to 2018, its chances may look better than they are. A forecast still
-  reads the past only;
+- the settings of the model were chosen on 2012 to 2018, and 2019 chose it: on the 273 stages
+  offered of 2013 to 2018, it may look better than it is. A forecast still reads the past only;
 - 49 of the stages offered have, in their real first ten, a row that was missing from the file and
   was put back.
 
@@ -3360,10 +3359,10 @@ Every stage brings in places and riders the three stages of the game did not sho
   unannounced: a line under the question gives the race, the terrain and the size of the field.
 - The ribbon of the stages repeats what the lines say, so a screen reader skips it. Its colours reach
   3 to 1 against both backgrounds, which the light green of the landscapes does not.
-- Grey stages are 135 of the 501: 62 with an incomplete finish, 55 first stages or time trials and 18
-  absent from the file, 13 of them team time trials. Two of the 18 had no finish to give: stage 19 of
-  the 2013 Giro and stage 19 of the 2019 Tour. None is left out for lack of stages that can lend their
-  gaps, so the sentence on screen does not name that reason.
+- Grey stages are 135 of the 501: 62 with an incomplete finish or a winner without a forecast, 55
+  first stages or time trials and 18 absent from the file, 13 of them team time trials. Two of the 18
+  had no finish to give: stage 19 of the 2013 Giro and stage 19 of the 2019 Tour. None is left out for
+  lack of stages that can lend their gaps, so the sentence on screen does not name that reason.
 
 What the checks found, in Edge on this computer, running on its battery:
 
@@ -3384,3 +3383,40 @@ What the checks found, in Edge on this computer, running on its battery:
 - The final is drawn as fast as before: a median of 25 ms between two pictures, processor slowed
   down 4 times, for this version and for the one with three races. On mains power the older one took
   8 ms; the new one was not measured there.
+
+## 2026-12-23: What a review of the stage list changed
+
+A second reading of the rules and of the sentences on screen, after the checks above. It found no
+forecast and no lent gap that reads a stage of the same day or later, and nothing changes in the
+model or in the list. Sentences changed, here and in the game.
+
+- The rule on the winner. The first entry said that the order of the first ten changed nothing to the
+  list. It does through the winner: 5 of the stages offered have, in their first ten, a rider without
+  a forecast, and would be left out if that rider had won. A test now holds this case.
+- The choice of the stages is not neutral, and works against the model. Of the stages of 2013 to 2019
+  whose winner had a forecast, 320 are offered and 52 are not:
+
+| | Stages | Mean chance of the winner | Log loss |
+|---|---|---|---|
+| Offered | 320 | 4.6% | 4.07 |
+| Left out | 52 | 8.4% | 3.23 |
+
+  Flat stages go most often: 45 of 141 over 2013 to 2020, against 10 of 150 hilly and 7 of 137
+  mountain ones. An average over the stages of the game would therefore say less for the model than
+  it deserves. The game gives none, and its explanation now says that its stages do not judge it.
+- 2019. The explanation named the seasons of the settings only, though 47 stages of 2019 are offered,
+  the three of the home screen among them. It now says that 2019 chose the model. The line under the
+  result stays for 2013 to 2018. The rule for lending gaps was itself chosen on stages of 2014 to
+  2018, 238 of which are offered.
+- The places put back. The number counts the first ten, while the table shows five and the rider
+  picked: on 20 of the 49 stages one of these places is below the fifth, and on 10 all of them are.
+  The sentence now says "among the first ten", and that place and gap repeat an earlier stage of the
+  race.
+- "Its chances may look better than they are" could be read as the chance of one rider. The sentence
+  now speaks of the model. "Knowing nothing of the finish", before the choice of the rider, was too
+  much for the seasons that served to choose the settings: the chances are now said to come from the
+  results known before the start.
+- Grey stages. 3 of the 62 have a complete finish, but their winner is missing from the results of
+  the stage before and has no forecast: stage 13 of the 2014 Tour, stage 17 of the 2019 Tour and
+  stage 17 of the 2020 Vuelta. 9 second stages are grey because the file lacks the first. The
+  sentence said "first stage or finish incomplete"; it now says "start of a race or incomplete data".

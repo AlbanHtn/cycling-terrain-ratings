@@ -1,7 +1,7 @@
 """The stages the game can offer, and what its page is sent: their list, then one race.
 
 The rules are in docs/decisions.md, "Every stage of the grand tours". They choose what is shown; a
-result is read only to tell whether it is whole.
+result is read only to tell whether it is whole and its winner had a forecast.
 """
 
 from bisect import bisect_left

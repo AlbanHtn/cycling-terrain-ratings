@@ -123,7 +123,7 @@ def test_a_doubtful_gap_behind_the_first_ten_keeps_the_stage():
     assert playable(*tables(at_place(40, gap_status="unreadable"))) == ["played"]
 
 
-def test_the_order_of_the_first_ten_changes_nothing():
+def test_the_order_of_the_first_ten_changes_nothing_when_all_have_a_forecast():
     rows = finish("played")
     reversed_ten = rows.with_columns(
         rider_id=pl.when(pl.col("place") <= 10)
@@ -133,6 +133,15 @@ def test_the_order_of_the_first_ten_changes_nothing():
 
     assert reversed_ten["rider_id"].to_list() != rows["rider_id"].to_list()
     assert playable(*tables(reversed_ten)) == playable(*tables(rows))
+
+
+def test_a_rider_without_a_forecast_keeps_the_stage_unless_they_won_it():
+    fourth = at_place(4, p_win=None)
+    places = {1: 4, 4: 1}
+    winner = fourth.with_columns(pl.col("place").replace(places)).sort("place")
+
+    assert playable(*tables(fourth)) == ["played"]
+    assert playable(*tables(winner)) == []
 
 
 def test_the_list_gives_no_result_away(published, places):
