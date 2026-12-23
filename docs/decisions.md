@@ -3328,3 +3328,18 @@ Two things are said on screen:
   reads the past only;
 - 49 of the stages offered have, in their real first ten, a row that was missing from the file and
   was put back.
+
+## 2026-12-23: The names of places and riders
+
+Every stage brings in places and riders the three stages of the game did not show.
+
+- Places are read on the cached page of each edition, by a module of their own: the reader of the
+  stage tables is one of the frozen files. A name is shown up to its first parenthesis, comma or
+  slash; `src/cycling_ratings/place_names.csv` holds the ones corrected by hand, and the French names
+  of some cities. Other foreign names stay as English Wikipedia writes them.
+- A rider is called by the surname in use, from a list written by hand: many Spanish and Latin
+  American riders have two surnames in the file and are known by the first, which no rule tells from
+  a surname such as "De Gendt". Where two riders of a stage share a name, the initial is added, then
+  as many letters of the first name as tell them apart.
+- "Boasson-Hagen", in the three stages already offered, is now written "Boasson Hagen". Nothing else
+  changes in them: at the same seed their scenarios are identical.
