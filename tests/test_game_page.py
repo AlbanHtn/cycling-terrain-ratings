@@ -153,7 +153,7 @@ TERRAINS = {"mountain": "Montagne", "hilly": "Vallonné", "flat": "Plat"}
             "Qui gagne au Tourmalet ?",
             "20 juillet 2019",
             "Montagne",
-            "d'une étape de montagne d'un grand tour précédent",
+            "sur une étape de montagne d'un grand tour précédent",
         ),
         (
             "2019-tour-de-france-10",
@@ -161,7 +161,7 @@ TERRAINS = {"mountain": "Montagne", "hilly": "Vallonné", "flat": "Plat"}
             "Qui gagne à Toulouse ?",
             "17 juillet 2019",
             "Plat",
-            "d'une étape de plat d'un grand tour précédent",
+            "sur une étape de plat d'un grand tour précédent",
         ),
         (
             "2019-tour-de-france-07",
@@ -169,7 +169,7 @@ TERRAINS = {"mountain": "Montagne", "hilly": "Vallonné", "flat": "Plat"}
             "Qui gagne à Saint-Étienne ?",
             "13 juillet 2019",
             "Vallonné",
-            "d'une étape vallonnée d'un grand tour précédent",
+            "sur une étape vallonnée d'un grand tour précédent",
         ),
     ],
 )
@@ -188,8 +188,8 @@ def test_the_texts_name_the_stages_of_the_tables(
     assert month == "juillet"
     assert finish["start_date"] <= date(int(year), 7, int(day)) <= finish["end_date"]
     # where the gaps come from is said under the final and in the result
-    assert f"les écarts sur la ligne {lent}" in french("note", stage)
-    assert f"les écarts {lent}" in french("provenance", stage)
+    assert f"Les écarts viennent d'autres coureurs, {lent}." in french("note", stage)
+    assert f"les écarts viennent d'autres coureurs, {lent}." in french("provenance", stage)
 
 
 @pytest.mark.parametrize(
@@ -200,21 +200,21 @@ def test_the_texts_name_the_stages_of_the_tables(
             "Who wins at the Tourmalet?",
             "20 July 2019",
             "mountain",
-            "from a mountain stage of an earlier grand tour",
+            "on a mountain stage of an earlier grand tour",
         ),
         (
             "2019-tour-de-france-10",
             "Who wins in Toulouse?",
             "17 July 2019",
             "flat",
-            "from a flat stage of an earlier grand tour",
+            "on a flat stage of an earlier grand tour",
         ),
         (
             "2019-tour-de-france-07",
             "Who wins in Saint-Étienne?",
             "13 July 2019",
             "hilly",
-            "from a hilly stage of an earlier grand tour",
+            "on a hilly stage of an earlier grand tour",
         ),
     ],
 )
@@ -232,8 +232,8 @@ def test_the_english_texts_name_the_stages_of_the_tables(
     assert stage["day"] == said_day
     assert month == "July"
     assert finish["start_date"] <= date(int(year), 7, int(day)) <= finish["end_date"]
-    assert f"the gaps on the line {lent}" in english("note", stage)
-    assert f"the gaps {lent}" in english("provenance", stage)
+    assert f"The gaps come from other riders, {lent}." in english("note", stage)
+    assert f"the gaps come from other riders, {lent}." in english("provenance", stage)
 
 
 @pytest.mark.parametrize("language", ["fr", "en"])
@@ -269,8 +269,8 @@ def test_the_credits_are_in_the_game(language, independent):
         ("chance", [0], "moins de 1 chance sur 100"),
         ("chance", [1], "1 chance sur 100"),
         ("chance", [7], "7 chances sur 100"),
-        ("outcome", ["Pinot", 1], "Pinot gagne !"),
-        ("outcome", ["Pinot", 12], "Pinot finit 12e"),
+        ("outcome", ["Pinot", 1], "Dans ce scénario, Pinot gagne !"),
+        ("outcome", ["Pinot", 12], "Dans ce scénario, Pinot finit 12e"),
         (
             "wouldWin",
             ["Pinot", 7],
@@ -333,7 +333,7 @@ def test_the_texts_say_a_figure_as_it_is(name, given, expected):
         ("chance", [0], "less than 1 chance in 100"),
         ("chance", [1], "1 chance in 100"),
         ("chance", [7], "7 chances in 100"),
-        ("outcome", ["Pinot", 1], "Pinot wins!"),
+        ("outcome", ["Pinot", 1], "In this scenario, Pinot wins!"),
         (
             "wouldWin",
             ["Pinot", 7],
@@ -377,7 +377,7 @@ def test_the_texts_say_a_figure_as_it_is(name, given, expected):
         ("tv.remaining", [0.804], "810 m to go"),
         ("tv.remaining", [0], "Finish"),
         ("enlarge", ["Helicopter"], "Enlarge: Helicopter"),
-        ("view", ["Map"], "Map of the simulated final"),
+        ("view", ["Map"], "Map of the simulated finale"),
         ("tv.mark", [2.0000000000000004], "2 km"),
         ("tv.mark", [0.6000000000000001], "600 m"),
         ("tv.offscreen", ["Pinot", 23, "+1:20"], "◀ Pinot 23rd, +1:20"),
@@ -405,7 +405,7 @@ def test_the_english_texts_say_a_figure_as_it_is(name, given, expected):
     ],
 )
 def test_a_place_in_english(place, said):
-    assert english("outcome", "Pinot", place) == f"Pinot finishes {said}"
+    assert english("outcome", "Pinot", place) == f"In this scenario, Pinot finishes {said}"
 
 
 def test_the_sentence_under_the_final_says_what_is_simulated_and_what_is_staged():
@@ -413,13 +413,13 @@ def test_the_sentence_under_the_final_says_what_is_simulated_and_what_is_staged(
         said = french("note", stage)
 
         assert said.startswith("Simulation, pas la vraie course.")
-        assert "L'ordre d'arrivée vient du modèle" in said
+        assert "L'ordre est tiré au sort selon les chances du modèle." in said
         assert said.endswith("Tout le reste est mis en scène.")
     for stage in english("stages").values():
         said = english("note", stage)
 
         assert said.startswith("A simulation, not the real race.")
-        assert "The finishing order comes from the model" in said
+        assert "The order is drawn at random from the model's chances." in said
         assert said.endswith("Everything else is staged.")
 
 
@@ -429,7 +429,7 @@ def test_the_result_says_it_is_simulated():
     result = screens[screens.index("function result(") : screens.index("const SCREENS")]
 
     assert said.startswith("Ton scénario est une simulation")
-    assert "l'ordre d'arrivée vient du modèle" in said
+    assert "l'ordre est tiré au sort selon les chances du modèle" in said
     assert "texts.provenance(stage)" in result
     assert "texts.given(" in result
 

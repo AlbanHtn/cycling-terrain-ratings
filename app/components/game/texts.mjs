@@ -51,7 +51,7 @@ export const TEXTS = {
         terrain: "Montagne",
         day: "20 juillet 2019",
         // where the gaps on the line of a scenario come from
-        lent: "d'une étape de montagne d'un grand tour précédent",
+        lent: "sur une étape de montagne d'un grand tour précédent",
       },
       "2019-tour-de-france-10": {
         name: "Toulouse",
@@ -59,7 +59,7 @@ export const TEXTS = {
         race: "Tour de France 2019, étape 11",
         terrain: "Plat",
         day: "17 juillet 2019",
-        lent: "d'une étape de plat d'un grand tour précédent",
+        lent: "sur une étape de plat d'un grand tour précédent",
       },
       "2019-tour-de-france-07": {
         name: "Saint-Étienne",
@@ -67,7 +67,7 @@ export const TEXTS = {
         race: "Tour de France 2019, étape 8",
         terrain: "Vallonné",
         day: "13 juillet 2019",
-        lent: "d'une étape vallonnée d'un grand tour précédent",
+        lent: "sur une étape vallonnée d'un grand tour précédent",
       },
     },
     number: (value) => new Intl.NumberFormat("fr-FR").format(value),
@@ -101,8 +101,8 @@ export const TEXTS = {
     resume: "Reprendre",
     skip: "Aller à l'arrivée",
     note: ({ lent }) =>
-      "Simulation, pas la vraie course. L'ordre d'arrivée vient du modèle, " +
-      `les écarts sur la ligne ${lent}. Tout le reste est mis en scène.`,
+      "Simulation, pas la vraie course. L'ordre est tiré au sort selon les chances du modèle. " +
+      `Les écarts viennent d'autres coureurs, ${lent}. Tout le reste est mis en scène.`,
     // what a screen reader is told during the final; `left` is said by `tv.mark`
     heard: (left, short, rank, gap) =>
       `Il reste ${left}. ${short} ${rank === 1 ? "1er" : `${rank}e`}${gap ? `, ${gap}` : ""}.`,
@@ -124,7 +124,7 @@ export const TEXTS = {
     },
 
     outcome: (short, place) =>
-      place === 1 ? `${short} gagne\u00a0!` : `${short} finit ${place}e`,
+      `Dans ce scénario, ${short} ` + (place === 1 ? "gagne\u00a0!" : `finit ${place}e`),
     surprise: (short, often) =>
       `Surprise\u00a0: le modèle donnait à ${short} moins de 1 chance sur 100. ` +
       "Mais, selon lui, tous les coureurs à moins de 1 chance sur 100 réunis gagneraient " +
@@ -143,8 +143,8 @@ export const TEXTS = {
     given: (short, count) =>
       `Avant le départ, le modèle donnait à ${short} ${outOf100(count)}.`,
     provenance: ({ lent }) =>
-      "Ton scénario est une simulation\u00a0: l'ordre d'arrivée vient du modèle, " +
-      `les écarts ${lent}.`,
+      "Ton scénario est une simulation\u00a0: l'ordre est tiré au sort selon les chances du " +
+      `modèle, les écarts viennent d'autres coureurs, ${lent}.`,
     replay: (name, seed, scenario) => `${name}, partie ${seed}, scénario ${scenario}`,
     again: "Relancer un autre scénario",
     change: "Changer de coureur",
@@ -162,8 +162,8 @@ export const TEXTS = {
       ],
       [
         "D'où viennent les chances\u00a0?",
-        "Des résultats des courses professionnelles masculines depuis 2010. Chaque coureur a une note, " +
-          "corrigée selon le terrain\u00a0: plat, vallonné ou montagne. Elle monte quand il finit " +
+        "Des résultats des courses masculines des deux premières divisions depuis 2010. Chaque " +
+          "coureur a une note, corrigée selon le terrain\u00a0: plat, vallonné ou montagne. Elle monte quand il finit " +
           "devant de bons coureurs. Avant le départ, le modèle compare les notes de tous les partants. " +
           "Il ne connaît ni la forme du jour, ni la météo, ni les tactiques d'équipe.",
       ],
@@ -176,9 +176,9 @@ export const TEXTS = {
       ],
       [
         "Où se trompe-t-il\u00a0?",
-        "Sur les étapes vallonnées, il ne fait pas mieux que le classement aux points. Et il est trop " +
-          "sûr des grands favoris\u00a0: ceux à qui il donnait au moins 70 chances sur 100 de finir dans " +
-          "les dix premiers (81 en moyenne) y arrivent 74 fois sur 100.",
+        "Sur les étapes vallonnées, il ne fait pas mieux que le classement aux points. Et quand il " +
+          "annonçait plus de 70\u00a0% de chances de finir dans les dix premiers, 81\u00a0% en moyenne, " +
+          "c'est arrivé dans 74\u00a0% des 144 cas.",
       ],
       [
         "Qu'est-ce qui est inventé dans le final\u00a0?",
@@ -224,7 +224,7 @@ export const TEXTS = {
         race: "2019 Tour de France, stage 14",
         terrain: "Mountain",
         day: "20 July 2019",
-        lent: "from a mountain stage of an earlier grand tour",
+        lent: "on a mountain stage of an earlier grand tour",
       },
       "2019-tour-de-france-10": {
         name: "Toulouse",
@@ -232,7 +232,7 @@ export const TEXTS = {
         race: "2019 Tour de France, stage 11",
         terrain: "Flat",
         day: "17 July 2019",
-        lent: "from a flat stage of an earlier grand tour",
+        lent: "on a flat stage of an earlier grand tour",
       },
       "2019-tour-de-france-07": {
         name: "Saint-Étienne",
@@ -240,12 +240,12 @@ export const TEXTS = {
         race: "2019 Tour de France, stage 8",
         terrain: "Hilly",
         day: "13 July 2019",
-        lent: "from a hilly stage of an earlier grand tour",
+        lent: "on a hilly stage of an earlier grand tour",
       },
     },
     number: (value) => new Intl.NumberFormat("en-GB").format(value),
 
-    title: "Pick your rider. Live the final.",
+    title: "Pick your rider. Live the finale.",
     promise: (draws) =>
       `Each start plays a scenario taken from ${draws} races simulated from real results.`,
     card: ({ race, terrain }, riders) => `${race}. ${terrain}, ${riders} riders`,
@@ -260,20 +260,20 @@ export const TEXTS = {
     kilometres: (km) => `${km} km`,
     speed: "Speed",
     speeds: { normal: "Normal", fast: "Fast", ultra: "Ultra" },
-    launch: "Start the final",
+    launch: "Start the finale",
     seeFinish: "See the finish",
 
     watching: (short, km) =>
       `${short}, ${km === 1 ? "the last kilometre" : `the last ${km} kilometres`}`,
     views: { television: "Live TV", helicopter: "Helicopter", map: "Map" },
-    view: (name) => `${name} of the simulated final`,
+    view: (name) => `${name} of the simulated finale`,
     enlarge: (name) => `Enlarge: ${name}`,
     pause: "Pause",
     resume: "Resume",
     skip: "Go to the finish",
     note: ({ lent }) =>
-      "A simulation, not the real race. The finishing order comes from the model, " +
-      `the gaps on the line ${lent}. Everything else is staged.`,
+      "A simulation, not the real race. The order is drawn at random from the model's chances. " +
+      `The gaps come from other riders, ${lent}. Everything else is staged.`,
     heard: (left, short, rank, gap) =>
       `${left} to go. ${short} ${ordinal(rank)}${gap ? `, ${gap}` : ""}.`,
     yours: "your rider",
@@ -292,7 +292,7 @@ export const TEXTS = {
     },
 
     outcome: (short, place) =>
-      place === 1 ? `${short} wins!` : `${short} finishes ${ordinal(place)}`,
+      `In this scenario, ${short} ` + (place === 1 ? "wins!" : `finishes ${ordinal(place)}`),
     surprise: (short, often) =>
       `Surprise: the model gave ${short} less than 1 chance in 100. ` +
       "But by its own count, all the riders given less than 1 in 100, taken together, would win " +
@@ -309,8 +309,8 @@ export const TEXTS = {
     tableGap: (row) => gapSaid(row, clock(0), "not classified"),
     given: (short, count) => `Before the start, the model gave ${short} ${in100(count)}.`,
     provenance: ({ lent }) =>
-      "Your scenario is a simulation: the finishing order comes from the model, " +
-      `the gaps ${lent}.`,
+      "Your scenario is a simulation: the order is drawn at random from the model's chances, " +
+      `the gaps come from other riders, ${lent}.`,
     replay: (name, seed, scenario) => `${name}, game ${seed}, scenario ${scenario}`,
     again: "Play another scenario",
     change: "Change rider",
@@ -327,8 +327,8 @@ export const TEXTS = {
       ],
       [
         "Where do the chances come from?",
-        "From the results of men's professional races since 2010. Each rider has a rating, " +
-          "adjusted to the terrain: flat, hilly or mountain. It rises when they finish ahead of " +
+        "From the results of men's races in the top two divisions since 2010. Each rider has a " +
+          "rating, adjusted to the terrain: flat, hilly or mountain. It rises when they finish ahead of " +
           "good riders. Before the start, the model compares the ratings of everyone in the race. " +
           "It knows nothing of their form on the day, the weather or team tactics.",
       ],
@@ -341,12 +341,12 @@ export const TEXTS = {
       ],
       [
         "Where does it go wrong?",
-        "On hilly stages it does no better than the points ranking. And it is too sure of the big " +
-          "favourites: those it gave at least 70 chances in 100 of finishing in the first ten (81 on " +
-          "average) do so 74 times in 100.",
+        "On hilly stages it does no better than the points ranking. And when it announced more than " +
+          "a 70% chance of finishing in the first ten, 81% on average, it happened in 74% of the 144 " +
+          "cases.",
       ],
       [
-        "What is made up in the final?",
+        "What is made up in the finale?",
         "The finishing order is drawn at random from the model's chances; the gaps on the line come " +
           "from another stage. The scenery, the map and the movements are made up: the data hold " +
           "finishes only. On the map, a gap becomes a distance at an assumed speed, and riders too " +

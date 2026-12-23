@@ -176,18 +176,20 @@ def test_the_figures_of_the_game_are_those_of_the_report(language, comma):
         100 * exp(-float(later_stages()[model]["Log loss of the winner"]))
         for model in ("plackett_luce", "reference", "floor")
     ]
-    _, said, seen = favourites("reports/eval_2021.md")[GROUP]
+    cases, said, seen = favourites("reports/eval_2021.md")[GROUP]
 
     assert f"{scored()[GROUP]} " in told
     for chance in chances:
         assert f"{chance:.1f}".replace(".", comma) in told
     assert f"{100 * said:.0f}" in told
     assert f"{100 * seen:.0f}" in told
+    assert f" {cases} " in told
 
 
 def test_the_game_says_the_hilly_stages_are_where_the_model_does_no_better():
     classes = {gap.name: gap for gap in class_gaps(text("reports/eval_2021.md"), GROUP)}
     about = answer("texts.mjs", [["TEXTS.en.about"]])[0]
 
-    assert classes["hilly"].against_reference > 0
+    # the home screen says it too: better than the points, except on hilly stages
+    assert {name for name, gap in classes.items() if gap.against_reference > 0} == {"hilly"}
     assert "On hilly stages it does no better than the points ranking" in about[3][1]
