@@ -10,7 +10,17 @@ stage types from [Wikipedia](https://en.wikipedia.org) (CC BY-SA 4.0). Nothing i
 
 ## The answer, so far
 
-**[Try the app](https://cycling-terrain-ratings.streamlit.app/)**, three pages. *Race* gives, for a
+**[Play Le Dernier Kilomètre](https://cycling-terrain-ratings.streamlit.app/?lang=en)**, the game the
+app opens on: pick a rider in one of 366 stages of the Tour, the Giro and the Vuelta, 2013 to 2020,
+watch a finale drawn from the model, then set it beside the real race. The finale is a simulation,
+and one game says nothing of how good the model is.
+
+<img src="docs/figures/game.gif" width="400" alt="A game: the three stages of the home screen, the eight favourites of the stage to the Tourmalet with their chances, a simulated finale seen from the side, from above and on a map, then the scenario beside the real race.">
+
+Stage 14 of the 2019 Tour de France, the finale sped up: Thibaut Pinot, given 7 chances in 100,
+finishes 6th in this scenario, and won the real stage.
+
+**[Go straight to the analysis](https://cycling-terrain-ratings.streamlit.app/course)**, three pages. *Race* gives, for a
 finish of 2012 to 2020, what the model gave each rider and what happened (before 2019, in sample).
 *Stage race* sets the stage wins expected at the start of a stage race beside the real ones.
 *Reliability* gives the figures below and says where they break. The test season, 2021, is not on
@@ -21,8 +31,6 @@ sleeps after 12 hours without a visit; the button on the page wakes it.
 
 Stage 12 of the 2019 Tour de France: three riders arrive together, and the three the model had
 given the best chances come 9 minutes 35 seconds later. Past two minutes the axis is broken.
-
-<img src="docs/figures/race_page.png" width="600" alt="The race page of the app: the menu of the three pages, the season, race and finish selectors, the winner with the chance the model gave, the choice between Model, Simulated and Observed, the finish line, and a table of the result beside the forecast.">
 
 A rating by terrain forecasts stages better than a ranking by the points of the last 12 months. The
 model kept is a Plackett-Luce rating: one per rider plus a deviation for each of five terrain classes
@@ -84,7 +92,7 @@ class. Gaps within 0.05 of 0 are grey.
 - **Nothing is claimed on one rider on one terrain.** With the setting kept, a synthetic peloton gives
   back the strengths with a correlation of 0.71 to 0.80, where 0.9 was asked.
 
-The Reliability page of the app shows the first four beside the calibration table.
+The [Reliability page](https://cycling-terrain-ratings.streamlit.app/reliability) of the app shows the first four beside the calibration table.
 `model_card.md` gives the other limits, among them the second tier, where what Plackett-Luce adds
 to the Elo by terrain is not distinguishable from 0, and a race simulator that knows no team tactics.
 
@@ -108,6 +116,6 @@ and cannot be produced again.
 
 - Attribution: UCI race results, Jesse Korf, [doi:10.17632/mkzht8948x](https://doi.org/10.17632/mkzht8948x),
   CC BY 4.0. Stage types and race dates: English Wikipedia, CC BY-SA 4.0; the table of stage types
-  in `terrain/` is published under the same licence, in its own folder, and so is
-  `app/data/wikipedia.parquet`.
+  in `terrain/` is published under the same licence, in its own folder, and so are
+  `app/data/wikipedia.parquet` and `app/data/places.csv`, the towns of the stages.
 - The model is described, with its limits, in `model_card.md`.

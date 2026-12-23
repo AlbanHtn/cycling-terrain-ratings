@@ -7,10 +7,14 @@ import re
 from math import exp
 from pathlib import Path
 
+import polars as pl
 import pytest
 from node import answer
 from report_cells import prose, rows, section, text
 
+from cycling_ratings.catalogue import FIRST_SEASON, playable
+from cycling_ratings.course import load
+from cycling_ratings.game import game
 from cycling_ratings.plotting.class_gain import GROUP, class_gaps
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -193,3 +197,20 @@ def test_the_game_says_the_hilly_stages_are_where_the_model_does_no_better():
     # the home screen says it too: better than the points, except on hilly stages
     assert {name for name, gap in classes.items() if gap.against_reference > 0} == {"hilly"}
     assert "On hilly stages it does no better than the points ranking" in about[3][1]
+
+
+def test_the_readme_describes_the_game_as_it_is_played():
+    said = prose("README.md")
+    tables = load(ROOT / "app/data")
+    offered = playable(*tables)
+    seasons = tables[0].filter(pl.col("finish_id").is_in(offered))["season"]
+    assert f"in one of {len(offered)} stages" in said
+    assert f"{FIRST_SEASON} to {seasons.max()}, watch a finale" in said
+
+    # the game of the animation: its seed, its first scenario
+    shown = game(*tables, "2019-tour-de-france-13", seed=482913)
+    chosen = next(i for i, rider in enumerate(shown["riders"]) if rider["short"] == "Pinot")
+    place = shown["scenarios"][0]["order"].index(chosen) + 1
+    assert f"given {100 * shown['riders'][chosen]['p_win']:.0f} chances in 100" in said
+    assert f"finishes {place}th in this scenario, and won the real stage" in said
+    assert shown["real"]["top"][0]["short"] == "Pinot"
