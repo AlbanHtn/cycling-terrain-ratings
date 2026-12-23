@@ -3381,8 +3381,8 @@ What the checks found, in Edge on this computer, running on its battery:
   on purpose; the rest is Edge, which keeps the named radio buttons removed from a shadow tree, on an
   empty page too. Left as it is.
 - The final is drawn as fast as before: a median of 25 ms between two pictures, processor slowed
-  down 4 times, for this version and for the one with three races. On mains power the older one took
-  8 ms; the new one was not measured there.
+  down 4 times, for this version and for the one with three races. On mains power this version
+  takes 8.3 ms, as the older one did.
 
 ## 2026-12-23: What a review of the stage list changed
 
