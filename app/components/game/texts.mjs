@@ -106,7 +106,7 @@ export const TEXTS = {
     season: "Année",
     absent: (count) =>
       `En gris, ${count} ${count === 1 ? "étape" : "étapes"} à ne pas jouer\u00a0: ` +
-      "contre-la-montre, première étape ou arrivée incomplète dans les données.",
+      "contre-la-montre, début de course ou données incomplètes.",
     listed: (terrain, date, start) => `${terrain}, ${date}. Départ\u00a0: ${start}`,
     // said to a screen reader before the number of a stage
     stage: "étape",
@@ -115,7 +115,7 @@ export const TEXTS = {
     unavailable: "Cette étape ne peut pas être jouée.",
 
     chancesGiven:
-      "Les chances données par le modèle avant le départ, sans rien savoir de l'arrivée.",
+      "Les chances données par le modèle, à partir des résultats connus avant le départ.",
     chance: outOf100,
     favourites: "Les huit favoris",
     another: "Un autre coureur",
@@ -180,12 +180,15 @@ export const TEXTS = {
       `Avant le départ, le modèle donnait à ${short} ${outOf100(count)}.`,
     restored: (count) =>
       count === 1
-        ? "1 place reconstituée\u00a0: cette ligne manque dans le fichier, un seul coureur convient."
-        : `${count} places reconstituées\u00a0: ces lignes manquent dans le fichier, ` +
-          "un seul coureur convient.",
+        ? "1 place reconstituée parmi les dix premiers\u00a0: cette ligne manque dans le fichier. " +
+          "Un seul coureur convient\u00a0; sa place et son écart sont repris d'une étape " +
+          "précédente de la course."
+        : `${count} places reconstituées parmi les dix premiers\u00a0: ces lignes manquent dans ` +
+          "le fichier. Pour chacune, un seul coureur convient\u00a0; sa place et son écart sont " +
+          "repris d'une étape précédente de la course.",
     tuned:
-      "Les réglages du modèle ont été choisis sur 2012-2018\u00a0: ses chances peuvent être " +
-      "flatteuses sur cette étape.",
+      "Les réglages du modèle ont été choisis sur 2012-2018\u00a0: il peut paraître meilleur " +
+      "qu'il n'est sur cette étape.",
     provenance: ({ lent }) =>
       "Ton scénario est une simulation\u00a0: l'ordre est tiré au sort selon les chances du " +
       `modèle, les écarts viennent d'autres coureurs, ${lent}.`,
@@ -215,9 +218,10 @@ export const TEXTS = {
       [
         "Est-ce que ça marche\u00a0?",
         "Jugé une seule fois, sur une saison mise de côté\u00a0: 184 étapes de 2021 qui en suivent une " +
-          "autre dans la course. Le futur vainqueur y avait reçu en moyenne 3,0 chances sur 100, " +
-          "contre 2,1 avec un classement aux points des 12 derniers mois et 0,7 si tous les coureurs " +
-          "se valaient. Ses réglages viennent de 2012-2018, et une seule étape ne prouve rien.",
+          "autre dans la course. Le futur vainqueur y recevait en moyenne 3,0 chances sur 100, " +
+          "contre 2,1 avec un classement aux points sur 12 mois et 0,7 si tous les coureurs se " +
+          "valaient. Il est réglé sur 2012-2018 et retenu sur 2019\u00a0: les étapes du jeu ne le " +
+          "jugent pas.",
       ],
       [
         "Où se trompe-t-il\u00a0?",
@@ -319,14 +323,14 @@ export const TEXTS = {
     season: "Year",
     absent: (count) =>
       `In grey, ${count} ${count === 1 ? "stage" : "stages"} that cannot be played: ` +
-      "time trial, first stage or finish incomplete in the data.",
+      "time trial, start of a race or incomplete data.",
     listed: (terrain, date, start) => `${terrain}, ${date}. Start: ${start}`,
     stage: "stage",
     loading: "Loading the stage…",
     silent: "The server does not answer. Try again.",
     unavailable: "This stage cannot be played.",
 
-    chancesGiven: "The chances the model gave before the start, knowing nothing of the finish.",
+    chancesGiven: "The chances the model gave, from the results known before the start.",
     chance: in100,
     favourites: "The eight favourites",
     another: "Another rider",
@@ -386,12 +390,13 @@ export const TEXTS = {
     given: (short, count) => `Before the start, the model gave ${short} ${in100(count)}.`,
     restored: (count) =>
       count === 1
-        ? "1 place put back: this row is missing from the file, and only one rider fits."
-        : `${count} places put back: these rows are missing from the file, ` +
-          "and only one rider fits.",
+        ? "1 place put back among the first ten: this row is missing from the file. " +
+          "Only one rider fits; their place and gap are those of an earlier stage of the race."
+        : `${count} places put back among the first ten: these rows are missing from the file. ` +
+          "Only one rider fits each; their place and gap are those of an earlier stage of the race.",
     tuned:
-      "The settings of the model were chosen on 2012-2018: its chances may look better than " +
-      "they are on this stage.",
+      "The settings of the model were chosen on 2012-2018: it may look better than it is " +
+      "on this stage.",
     provenance: ({ lent }) =>
       "Your scenario is a simulation: the order is drawn at random from the model's chances, " +
       `the gaps come from other riders, ${lent}.`,
@@ -421,8 +426,8 @@ export const TEXTS = {
         "Does it work?",
         "Judged once, on a season set aside: 184 stages of 2021 that follow another stage of the same " +
           "race. The rider who went on to win had been given 3.0 chances in 100 on average, against " +
-          "2.1 with a points ranking over the last 12 months and 0.7 if all riders were equal. Its " +
-          "settings come from 2012-2018, and one stage alone proves nothing.",
+          "2.1 with a points ranking over 12 months and 0.7 if all riders were equal. It was tuned " +
+          "on 2012-2018 and chosen on 2019: the stages of the game are no test of it.",
       ],
       [
         "Where does it go wrong?",

@@ -409,29 +409,29 @@ def test_every_stage_offered_has_its_texts(listed, language):
             "fr",
             "absent",
             [8],
-            "En gris, 8 étapes à ne pas jouer : contre-la-montre, première étape ou arrivée "
-            "incomplète dans les données.",
+            "En gris, 8 étapes à ne pas jouer : contre-la-montre, début de course ou "
+            "données incomplètes.",
         ),
         (
             "fr",
             "absent",
             [1],
-            "En gris, 1 étape à ne pas jouer : contre-la-montre, première étape ou arrivée "
-            "incomplète dans les données.",
+            "En gris, 1 étape à ne pas jouer : contre-la-montre, début de course ou "
+            "données incomplètes.",
         ),
         (
             "en",
             "absent",
             [8],
-            "In grey, 8 stages that cannot be played: time trial, first stage or finish "
-            "incomplete in the data.",
+            "In grey, 8 stages that cannot be played: time trial, start of a race or "
+            "incomplete data.",
         ),
         (
             "en",
             "absent",
             [1],
-            "In grey, 1 stage that cannot be played: time trial, first stage or finish "
-            "incomplete in the data.",
+            "In grey, 1 stage that cannot be played: time trial, start of a race or "
+            "incomplete data.",
         ),
         ("fr", "loading", [], "Chargement de l'étape…"),
         ("en", "loading", [], "Loading the stage…"),
@@ -447,40 +447,57 @@ def test_every_stage_offered_has_its_texts(listed, language):
             "fr",
             "tuned",
             [],
-            "Les réglages du modèle ont été choisis sur 2012-2018 : ses chances peuvent être "
-            "flatteuses sur cette étape.",
+            "Les réglages du modèle ont été choisis sur 2012-2018 : il peut paraître meilleur "
+            "qu'il n'est sur cette étape.",
         ),
         (
             "en",
             "tuned",
             [],
-            "The settings of the model were chosen on 2012-2018: its chances may look better "
-            "than they are on this stage.",
+            "The settings of the model were chosen on 2012-2018: it may look better than it is "
+            "on this stage.",
+        ),
+        (
+            "fr",
+            "chancesGiven",
+            [],
+            "Les chances données par le modèle, à partir des résultats connus avant le départ.",
+        ),
+        (
+            "en",
+            "chancesGiven",
+            [],
+            "The chances the model gave, from the results known before the start.",
         ),
         (
             "fr",
             "restored",
             [2],
-            "2 places reconstituées : ces lignes manquent dans le fichier, un seul coureur "
-            "convient.",
+            "2 places reconstituées parmi les dix premiers : ces lignes manquent dans le fichier. "
+            "Pour chacune, un seul coureur convient ; sa place et son écart sont repris d'une "
+            "étape précédente de la course.",
         ),
         (
             "fr",
             "restored",
             [1],
-            "1 place reconstituée : cette ligne manque dans le fichier, un seul coureur convient.",
+            "1 place reconstituée parmi les dix premiers : cette ligne manque dans le fichier. Un "
+            "seul coureur convient ; sa place et son écart sont repris d'une étape précédente de "
+            "la course.",
         ),
         (
             "en",
             "restored",
             [2],
-            "2 places put back: these rows are missing from the file, and only one rider fits.",
+            "2 places put back among the first ten: these rows are missing from the file. Only one "
+            "rider fits each; their place and gap are those of an earlier stage of the race.",
         ),
         (
             "en",
             "restored",
             [1],
-            "1 place put back: this row is missing from the file, and only one rider fits.",
+            "1 place put back among the first ten: this row is missing from the file. Only one "
+            "rider fits; their place and gap are those of an earlier stage of the race.",
         ),
         (
             "fr",
@@ -555,12 +572,15 @@ def test_the_grand_tours_are_named(language):
     }
 
 
-@pytest.mark.parametrize("language", ["fr", "en"])
-def test_the_third_answer_says_where_the_settings_come_from(language):
+@pytest.mark.parametrize(
+    ("language", "verdict"),
+    [("fr", "ne le jugent pas"), ("en", "are no test of it")],
+)
+def test_the_third_answer_says_which_seasons_made_the_model(language, verdict):
     _, said = told(language, "about")[2]
 
-    assert "2012-2018" in said
-    assert "2019" not in said
+    assert "2012-2018" in said and "2019" in said
+    assert verdict in said
 
 
 @pytest.mark.parametrize(
