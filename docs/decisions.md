@@ -3343,3 +3343,44 @@ Every stage brings in places and riders the three stages of the game did not sho
   as many letters of the first name as tell them apart.
 - "Boasson-Hagen", in the three stages already offered, is now written "Boasson Hagen". Nothing else
   changes in them: at the same seed their scenarios are identical.
+
+## 2026-12-23: Picking a stage in the game
+
+- The page asks for a race with the identifier of the stage and a request number that grows. It opens
+  a race only if it is the last one asked for, so two quick clicks open the second. Leaving the
+  screen gives up the request. After 15 seconds without an answer the page says so and the list
+  stays usable; an answer that comes later opens nothing.
+- A race already received opens at once. The request is sent all the same, so that the server writes
+  the stage in the address: otherwise the address would name another stage than the one on screen.
+- The address keeps `?stage=` after a return to the home screen, so reloading opens that stage again.
+  Left as it is: clearing it takes one more exchange with the server, for a reload nobody has to
+  make. A stage named in the address opens once: when the page runs again for another reason, the
+  screen stays where it was.
+- The question of a stage does not say which race it belongs to, and a stage at random comes
+  unannounced: a line under the question gives the race, the terrain and the size of the field.
+- The ribbon of the stages repeats what the lines say, so a screen reader skips it. Its colours reach
+  3 to 1 against both backgrounds, which the light green of the landscapes does not.
+- Grey stages are 135 of the 501: 62 with an incomplete finish, 55 first stages or time trials and 18
+  absent from the file, 13 of them team time trials. Two of the 18 had no finish to give: stage 19 of
+  the 2013 Giro and stage 19 of the 2019 Tour. None is left out for lack of stages that can lend their
+  gaps, so the sentence on screen does not name that reason.
+
+What the checks found, in Edge on this computer, running on its battery:
+
+| | Three races | Every stage |
+|---|---|---|
+| Home screen ready, median of 6 | 2.1 s | 1.1 to 1.3 s |
+| Received from the server by then | 1,176 kB | 266 kB |
+| From the click to the choice of the rider | no exchange | 0.49 s the first time, 0.43 s afterwards |
+
+- The 366 stages were each opened from the list and played to the result: the question, the race and
+  the real winner on screen are those of the tables. Every edition fits screens of 320, 375 and 1280
+  pixels in both languages.
+- A tab of the browser crashed three times during these checks, each time as a stage was opened. The
+  cause was not found: 608 more stages opened in a row, with the same clicks, did not bring it back.
+- The page grows by about 2 MB for each stage opened, until it is closed. Part of it is the race, kept
+  on purpose; the rest is Edge, which keeps the named radio buttons removed from a shadow tree, on an
+  empty page too. Left as it is.
+- The final is drawn as fast as before: a median of 25 ms between two pictures, processor slowed
+  down 4 times, for this version and for the one with three races. On mains power the older one took
+  8 ms; the new one was not measured there.
