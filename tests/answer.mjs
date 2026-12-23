@@ -241,7 +241,13 @@ async function shape(language) {
   return of(TEXTS[language])
 }
 
-const own = { shape, ends, along, farthest, pack, elapsed, announcements, drawn, sweep }
+// what a language says of a stage of the list; the texts hold functions, which JSON cannot give
+async function described(language, edition, stage) {
+  const { TEXTS, described: said } = await beside("texts.mjs")
+  return said(TEXTS[language], edition, stage)
+}
+
+const own = { shape, described, ends, along, farthest, pack, elapsed, announcements, drawn, sweep }
 
 const answers = await Promise.all(
   JSON.parse(readFileSync(0, "utf-8")).map(([name, ...given]) => {

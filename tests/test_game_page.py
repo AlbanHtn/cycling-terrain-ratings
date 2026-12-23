@@ -48,6 +48,25 @@ def english(name, *given):
     return told("en", name, *given)
 
 
+@pytest.fixture(scope="module")
+def listed():
+    """Finish: its edition, without the other stages, and itself, as the page is sent them."""
+    return {
+        stage["id"]: ({"tour": edition["tour"], "season": edition["season"]}, stage)
+        for edition in editions(*load(DATA), read_places(DATA / "places.csv"))
+        for stage in edition["stages"]
+        if "id" in stage
+    }
+
+
+def described(language, edition, stage):
+    said = answer("texts.mjs", [["described", language, edition, stage]])[0]
+    return {
+        key: value.replace("\u00a0", " ") if isinstance(value, str) else value
+        for key, value in said.items()
+    }
+
+
 def test_the_app_opens_on_the_list_of_the_stages_and_no_race():
     app = opened(seed="482913")
     listed = editions(*load(DATA), read_places(DATA / "places.csv"))
@@ -213,14 +232,14 @@ TERRAINS = {"mountain": "Montagne", "hilly": "Vallonné", "flat": "Plat"}
     ],
 )
 def test_the_texts_name_the_stages_of_the_tables(
-    finish_id, name, question, said_day, terrain, lent
+    listed, finish_id, name, question, said_day, terrain, lent
 ):
     finish = load(DATA)[0].row(by_predicate=pl.col("finish_id") == finish_id, named=True)
-    stage = french("stages")[finish_id]
+    stage = described("fr", *listed[finish_id])
     day, month, year = stage["day"].split()
 
     assert stage["name"] == name
-    assert stage["question"].replace("\u00a0", " ") == question
+    assert stage["question"] == question
     assert stage["race"] == f"{finish['race']} {finish['season']}, étape {finish['stage']}"
     assert stage["terrain"] == TERRAINS[finish["terrain"]] == terrain
     assert stage["day"] == said_day
@@ -258,13 +277,13 @@ def test_the_texts_name_the_stages_of_the_tables(
     ],
 )
 def test_the_english_texts_name_the_stages_of_the_tables(
-    finish_id, question, said_day, terrain, lent
+    listed, finish_id, question, said_day, terrain, lent
 ):
     finish = load(DATA)[0].row(by_predicate=pl.col("finish_id") == finish_id, named=True)
-    stage = english("stages")[finish_id]
+    stage = described("en", *listed[finish_id])
     day, month, year = stage["day"].split()
 
-    assert stage["name"] == french("stages")[finish_id]["name"]
+    assert stage["name"] == described("fr", *listed[finish_id])["name"]
     assert stage["question"] == question
     assert stage["race"] == f"{finish['season']} {finish['race']}, stage {finish['stage']}"
     assert stage["terrain"].lower() == finish["terrain"] == terrain
@@ -276,8 +295,231 @@ def test_the_english_texts_name_the_stages_of_the_tables(
 
 
 @pytest.mark.parametrize("language", ["fr", "en"])
-def test_every_race_offered_has_its_texts(language):
-    assert set(told(language, "stages")) == set(SHOWCASE)
+def test_only_the_races_of_the_home_screen_are_named_by_hand(language):
+    assert set(told(language, "named")) == set(SHOWCASE)
+
+
+GIRO = {"tour": "giro", "season": 2014}
+OROPA = {
+    "stage": "14",
+    "day": "2014-05-24",
+    "start": ["Agliè", "Agliè"],
+    "finish": ["Oropa", "Oropa"],
+    "id": "2014-giro-d-italia-13",
+    "terrain": "mountain",
+    "riders": 170,
+}
+
+
+def test_any_stage_is_described_in_french():
+    assert described("fr", GIRO, OROPA) == {
+        "name": "Oropa",
+        "question": "Oropa : qui gagne ?",
+        "race": "Giro 2014, étape 14",
+        "terrain": "Montagne",
+        "day": "24 mai 2014",
+        "lent": "sur une étape de montagne d'un grand tour précédent",
+        "tuned": True,
+    }
+
+
+def test_any_stage_is_described_in_english():
+    assert described("en", GIRO, OROPA) == {
+        "name": "Oropa",
+        "question": "Oropa: who wins?",
+        "race": "2014 Giro, stage 14",
+        "terrain": "Mountain",
+        "day": "24 May 2014",
+        "lent": "on a mountain stage of an earlier grand tour",
+        "tuned": True,
+    }
+
+
+def test_a_place_has_its_name_in_each_language():
+    stage = OROPA | {"finish": ["London", "Londres"]}
+
+    assert described("fr", GIRO, stage)["name"] == "Londres"
+    assert described("en", GIRO, stage)["name"] == "London"
+
+
+@pytest.mark.parametrize(
+    ("day", "in_french", "in_english"),
+    [
+        ("2014-06-01", "1er juin 2014", "1 June 2014"),
+        ("2014-08-31", "31 août 2014", "31 August 2014"),
+        ("2020-10-21", "21 octobre 2020", "21 October 2020"),
+    ],
+)
+def test_the_day_of_a_stage_is_said_as_it_is_written(day, in_french, in_english):
+    stage = OROPA | {"day": day}
+
+    assert described("fr", GIRO, stage)["day"] == in_french
+    assert described("en", GIRO, stage)["day"] == in_english
+
+
+@pytest.mark.parametrize(("season", "tuned"), [(2013, True), (2018, True), (2019, False)])
+def test_the_seasons_the_settings_were_chosen_on_are_told_apart(season, tuned):
+    assert described("fr", GIRO | {"season": season}, OROPA)["tuned"] is tuned
+
+
+@pytest.mark.parametrize("language", ["fr", "en"])
+def test_every_stage_offered_has_its_texts(listed, language):
+    said = answer("texts.mjs", [["described", language, *held] for held in listed.values()])
+
+    assert len(said) == 366
+    for stage in said:
+        assert all(stage[key] for key in ("name", "question", "race", "terrain", "day", "lent"))
+        assert "undefined" not in " ".join(map(str, stage.values()))
+
+
+@pytest.mark.parametrize(
+    ("language", "name", "given", "expected"),
+    [
+        ("fr", "every", [], "Toutes les étapes"),
+        ("en", "every", [], "Every stage"),
+        ("fr", "random", [], "Une étape au hasard"),
+        ("en", "random", [], "A stage at random"),
+        (
+            "fr",
+            "offered",
+            [366, 2013, 2020],
+            "366 finals du Tour, du Giro et de la Vuelta, de 2013 à 2020.",
+        ),
+        (
+            "fr",
+            "offered",
+            [1, 2013, 2020],
+            "1 final du Tour, du Giro et de la Vuelta, de 2013 à 2020.",
+        ),
+        (
+            "en",
+            "offered",
+            [366, 2013, 2020],
+            "366 finales of the Tour, the Giro and the Vuelta, 2013 to 2020.",
+        ),
+        (
+            "en",
+            "offered",
+            [1, 2013, 2020],
+            "1 finale of the Tour, the Giro and the Vuelta, 2013 to 2020.",
+        ),
+        ("fr", "pickStage", [], "Choisis ton étape"),
+        ("en", "pickStage", [], "Pick your stage"),
+        (
+            "fr",
+            "absent",
+            [8],
+            "En gris, 8 étapes à ne pas jouer : contre-la-montre, première étape ou arrivée "
+            "incomplète dans les données.",
+        ),
+        (
+            "fr",
+            "absent",
+            [1],
+            "En gris, 1 étape à ne pas jouer : contre-la-montre, première étape ou arrivée "
+            "incomplète dans les données.",
+        ),
+        (
+            "en",
+            "absent",
+            [8],
+            "In grey, 8 stages that cannot be played: time trial, first stage or finish "
+            "incomplete in the data.",
+        ),
+        (
+            "en",
+            "absent",
+            [1],
+            "In grey, 1 stage that cannot be played: time trial, first stage or finish "
+            "incomplete in the data.",
+        ),
+        ("fr", "loading", [], "Chargement de l'étape…"),
+        ("en", "loading", [], "Loading the stage…"),
+        ("fr", "silent", [], "Le serveur ne répond pas. Réessaie."),
+        ("en", "silent", [], "The server does not answer. Try again."),
+        ("fr", "unavailable", [], "Cette étape ne peut pas être jouée."),
+        ("en", "unavailable", [], "This stage cannot be played."),
+        ("fr", "anotherStage", [], "Une autre étape"),
+        ("en", "anotherStage", [], "Another stage"),
+        ("fr", "home", [], "Accueil"),
+        ("en", "home", [], "Home"),
+        (
+            "fr",
+            "tuned",
+            [],
+            "Les réglages du modèle ont été choisis sur 2012-2018 : ses chances peuvent être "
+            "flatteuses sur cette étape.",
+        ),
+        (
+            "en",
+            "tuned",
+            [],
+            "The settings of the model were chosen on 2012-2018: its chances may look better "
+            "than they are on this stage.",
+        ),
+        (
+            "fr",
+            "restored",
+            [2],
+            "2 places reconstituées : ces lignes manquent dans le fichier, un seul coureur "
+            "convient.",
+        ),
+        (
+            "fr",
+            "restored",
+            [1],
+            "1 place reconstituée : cette ligne manque dans le fichier, un seul coureur convient.",
+        ),
+        (
+            "en",
+            "restored",
+            [2],
+            "2 places put back: these rows are missing from the file, and only one rider fits.",
+        ),
+        (
+            "en",
+            "restored",
+            [1],
+            "1 place put back: this row is missing from the file, and only one rider fits.",
+        ),
+        (
+            "fr",
+            "listed",
+            ["Montagne", "24 mai", "Agliè"],
+            "Montagne, 24 mai. Départ : Agliè",
+        ),
+        ("en", "listed", ["Mountain", "24 May", "Agliè"], "Mountain, 24 May. Start: Agliè"),
+    ],
+)
+def test_the_texts_around_the_list_of_the_stages(language, name, given, expected):
+    assert told(language, name, *given) == expected
+
+
+@pytest.mark.parametrize("language", ["fr", "en"])
+def test_the_grand_tours_are_named(language):
+    assert told(language, "tours") == {
+        "tour": "Tour de France",
+        "giro": "Giro",
+        "vuelta": "Vuelta",
+    }
+
+
+@pytest.mark.parametrize("language", ["fr", "en"])
+def test_the_third_answer_says_where_the_settings_come_from(language):
+    _, said = told(language, "about")[2]
+
+    assert "2012-2018" in said
+    assert "2019" not in said
+
+
+@pytest.mark.parametrize(
+    ("language", "towns"),
+    [("fr", "villes de départ et d'arrivée"), ("en", "start and finish towns")],
+)
+def test_the_credits_say_the_towns_come_from_wikipedia(language, towns):
+    (line,) = [line for line in told(language, "credits") if "wikipedia.org" in str(line)]
+
+    assert towns in line[0]
 
 
 @pytest.mark.parametrize(
@@ -447,23 +689,23 @@ def test_a_place_in_english(place, said):
     assert english("outcome", "Pinot", place) == f"In this scenario, Pinot finishes {said}"
 
 
-def test_the_sentence_under_the_final_says_what_is_simulated_and_what_is_staged():
-    for stage in french("stages").values():
-        said = french("note", stage)
+def test_the_sentence_under_the_final_says_what_is_simulated_and_what_is_staged(listed):
+    for finish_id in SHOWCASE:
+        said = french("note", described("fr", *listed[finish_id]))
 
         assert said.startswith("Simulation, pas la vraie course.")
         assert "L'ordre est tiré au sort selon les chances du modèle." in said
         assert said.endswith("Tout le reste est mis en scène.")
-    for stage in english("stages").values():
-        said = english("note", stage)
+    for finish_id in SHOWCASE:
+        said = english("note", described("en", *listed[finish_id]))
 
         assert said.startswith("A simulation, not the real race.")
         assert "The order is drawn at random from the model's chances." in said
         assert said.endswith("Everything else is staged.")
 
 
-def test_the_result_says_it_is_simulated():
-    said = french("provenance", french("stages")["2019-tour-de-france-07"])
+def test_the_result_says_it_is_simulated(listed):
+    said = french("provenance", described("fr", *listed["2019-tour-de-france-07"]))
     screens = (GAME / "game.mjs").read_text(encoding="utf-8")
     result = screens[screens.index("function result(") : screens.index("const SCREENS")]
 

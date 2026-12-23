@@ -42,33 +42,48 @@ export const TEXTS = {
   fr: {
     language: "fr",
     other: { language: "en", name: "English" },
-    // place names, dates and stage labels are written by hand: the tables hold no place name
-    stages: {
+    // the three races of the home screen; the others are named by the town of their finish
+    named: {
       "2019-tour-de-france-13": {
         name: "Le Tourmalet",
         question: "Qui gagne au Tourmalet\u00a0?",
-        race: "Tour de France 2019, étape 14",
-        terrain: "Montagne",
-        day: "20 juillet 2019",
-        // where the gaps on the line of a scenario come from
-        lent: "sur une étape de montagne d'un grand tour précédent",
       },
       "2019-tour-de-france-10": {
         name: "Toulouse",
         question: "Qui gagne à Toulouse\u00a0?",
-        race: "Tour de France 2019, étape 11",
-        terrain: "Plat",
-        day: "17 juillet 2019",
-        lent: "sur une étape de plat d'un grand tour précédent",
       },
       "2019-tour-de-france-07": {
         name: "Saint-Étienne",
         question: "Qui gagne à Saint-Étienne\u00a0?",
-        race: "Tour de France 2019, étape 8",
-        terrain: "Vallonné",
-        day: "13 juillet 2019",
-        lent: "sur une étape vallonnée d'un grand tour précédent",
       },
+    },
+    question: (name) => `${name}\u00a0: qui gagne\u00a0?`,
+    // the list gives each town in English, then in French
+    town: (names) => names[1],
+    tours: { tour: "Tour de France", giro: "Giro", vuelta: "Vuelta" },
+    race: (tour, season, number) => `${tour} ${season}, étape ${number}`,
+    terrains: { mountain: "Montagne", hilly: "Vallonné", flat: "Plat" },
+    date: (day, month) =>
+      `${day === 1 ? "1er" : day} ` +
+      [
+        "janvier",
+        "février",
+        "mars",
+        "avril",
+        "mai",
+        "juin",
+        "juillet",
+        "août",
+        "septembre",
+        "octobre",
+        "novembre",
+        "décembre",
+      ][month - 1],
+    // where the gaps on the line of a scenario come from
+    lent: {
+      mountain: "sur une étape de montagne d'un grand tour précédent",
+      hilly: "sur une étape vallonnée d'un grand tour précédent",
+      flat: "sur une étape de plat d'un grand tour précédent",
     },
     number: (value) => new Intl.NumberFormat("fr-FR").format(value),
 
@@ -80,6 +95,24 @@ export const TEXTS = {
       "Un modèle qui tient compte du terrain prévoit mieux les étapes que les points marqués " +
       "sur 12 mois, sauf sur les étapes vallonnées, et je montre où ça casse.",
     card: ({ race, terrain }, riders) => `${race}. ${terrain}, ${riders} coureurs`,
+    every: "Toutes les étapes",
+    random: "Une étape au hasard",
+    offered: (count, first, last) =>
+      `${count} ${count === 1 ? "final" : "finals"} du Tour, du Giro et de la Vuelta, ` +
+      `de ${first} à ${last}.`,
+
+    pickStage: "Choisis ton étape",
+    tour: "Grand tour",
+    season: "Année",
+    absent: (count) =>
+      `En gris, ${count} ${count === 1 ? "étape" : "étapes"} à ne pas jouer\u00a0: ` +
+      "contre-la-montre, première étape ou arrivée incomplète dans les données.",
+    listed: (terrain, date, start) => `${terrain}, ${date}. Départ\u00a0: ${start}`,
+    // said to a screen reader before the number of a stage
+    stage: "étape",
+    loading: "Chargement de l'étape…",
+    silent: "Le serveur ne répond pas. Réessaie.",
+    unavailable: "Cette étape ne peut pas être jouée.",
 
     chancesGiven:
       "Les chances données par le modèle avant le départ, sans rien savoir de l'arrivée.",
@@ -145,13 +178,22 @@ export const TEXTS = {
     tableGap: (row) => gapSaid(row, clock(0), "non classé"),
     given: (short, count) =>
       `Avant le départ, le modèle donnait à ${short} ${outOf100(count)}.`,
+    restored: (count) =>
+      count === 1
+        ? "1 place reconstituée\u00a0: cette ligne manque dans le fichier, un seul coureur convient."
+        : `${count} places reconstituées\u00a0: ces lignes manquent dans le fichier, ` +
+          "un seul coureur convient.",
+    tuned:
+      "Les réglages du modèle ont été choisis sur 2012-2018\u00a0: ses chances peuvent être " +
+      "flatteuses sur cette étape.",
     provenance: ({ lent }) =>
       "Ton scénario est une simulation\u00a0: l'ordre est tiré au sort selon les chances du " +
       `modèle, les écarts viennent d'autres coureurs, ${lent}.`,
     replay: (name, seed, scenario) => `${name}, partie ${seed}, scénario ${scenario}`,
     again: "Relancer un autre scénario",
     change: "Changer de coureur",
-    home: "Changer de course",
+    anotherStage: "Une autre étape",
+    home: "Accueil",
 
     understand: "Comprendre le modèle",
     back: "Retour",
@@ -175,7 +217,7 @@ export const TEXTS = {
         "Jugé une seule fois, sur une saison mise de côté\u00a0: 184 étapes de 2021 qui en suivent une " +
           "autre dans la course. Le futur vainqueur y avait reçu en moyenne 3,0 chances sur 100, " +
           "contre 2,1 avec un classement aux points des 12 derniers mois et 0,7 si tous les coureurs " +
-          "se valaient. Les trois étapes du jeu sont de 2019\u00a0: une seule ne prouve rien.",
+          "se valaient. Ses réglages viennent de 2012-2018, et une seule étape ne prouve rien.",
       ],
       [
         "Où se trompe-t-il\u00a0?",
@@ -206,7 +248,7 @@ export const TEXTS = {
         ".",
       ],
       [
-        "Dates, numéros et types d'étape\u00a0: contributeurs de ",
+        "Dates, numéros et types d'étape, villes de départ et d'arrivée\u00a0: contributeurs de ",
         ["Wikipédia en anglais", "https://en.wikipedia.org"],
         ", ",
         ["CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/"],
@@ -220,31 +262,42 @@ export const TEXTS = {
   en: {
     language: "en",
     other: { language: "fr", name: "Français" },
-    stages: {
+    named: {
       "2019-tour-de-france-13": {
         name: "Le Tourmalet",
         question: "Who wins at the Tourmalet?",
-        race: "2019 Tour de France, stage 14",
-        terrain: "Mountain",
-        day: "20 July 2019",
-        lent: "on a mountain stage of an earlier grand tour",
       },
-      "2019-tour-de-france-10": {
-        name: "Toulouse",
-        question: "Who wins in Toulouse?",
-        race: "2019 Tour de France, stage 11",
-        terrain: "Flat",
-        day: "17 July 2019",
-        lent: "on a flat stage of an earlier grand tour",
-      },
+      "2019-tour-de-france-10": { name: "Toulouse", question: "Who wins in Toulouse?" },
       "2019-tour-de-france-07": {
         name: "Saint-Étienne",
         question: "Who wins in Saint-Étienne?",
-        race: "2019 Tour de France, stage 8",
-        terrain: "Hilly",
-        day: "13 July 2019",
-        lent: "on a hilly stage of an earlier grand tour",
       },
+    },
+    question: (name) => `${name}: who wins?`,
+    town: (names) => names[0],
+    tours: { tour: "Tour de France", giro: "Giro", vuelta: "Vuelta" },
+    race: (tour, season, number) => `${season} ${tour}, stage ${number}`,
+    terrains: { mountain: "Mountain", hilly: "Hilly", flat: "Flat" },
+    date: (day, month) =>
+      `${day} ` +
+      [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+      ][month - 1],
+    lent: {
+      mountain: "on a mountain stage of an earlier grand tour",
+      hilly: "on a hilly stage of an earlier grand tour",
+      flat: "on a flat stage of an earlier grand tour",
     },
     number: (value) => new Intl.NumberFormat("en-GB").format(value),
 
@@ -255,6 +308,23 @@ export const TEXTS = {
       "A model that accounts for terrain forecasts stages better than points scored over the " +
       "last 12 months, except on hilly stages, and I show where it breaks.",
     card: ({ race, terrain }, riders) => `${race}. ${terrain}, ${riders} riders`,
+    every: "Every stage",
+    random: "A stage at random",
+    offered: (count, first, last) =>
+      `${count} ${count === 1 ? "finale" : "finales"} of the Tour, the Giro and the Vuelta, ` +
+      `${first} to ${last}.`,
+
+    pickStage: "Pick your stage",
+    tour: "Grand tour",
+    season: "Year",
+    absent: (count) =>
+      `In grey, ${count} ${count === 1 ? "stage" : "stages"} that cannot be played: ` +
+      "time trial, first stage or finish incomplete in the data.",
+    listed: (terrain, date, start) => `${terrain}, ${date}. Start: ${start}`,
+    stage: "stage",
+    loading: "Loading the stage…",
+    silent: "The server does not answer. Try again.",
+    unavailable: "This stage cannot be played.",
 
     chancesGiven: "The chances the model gave before the start, knowing nothing of the finish.",
     chance: in100,
@@ -314,13 +384,22 @@ export const TEXTS = {
     gap: (row) => gapSaid(row, "same time", "not classified"),
     tableGap: (row) => gapSaid(row, clock(0), "not classified"),
     given: (short, count) => `Before the start, the model gave ${short} ${in100(count)}.`,
+    restored: (count) =>
+      count === 1
+        ? "1 place put back: this row is missing from the file, and only one rider fits."
+        : `${count} places put back: these rows are missing from the file, ` +
+          "and only one rider fits.",
+    tuned:
+      "The settings of the model were chosen on 2012-2018: its chances may look better than " +
+      "they are on this stage.",
     provenance: ({ lent }) =>
       "Your scenario is a simulation: the order is drawn at random from the model's chances, " +
       `the gaps come from other riders, ${lent}.`,
     replay: (name, seed, scenario) => `${name}, game ${seed}, scenario ${scenario}`,
     again: "Play another scenario",
     change: "Change rider",
-    home: "Change race",
+    anotherStage: "Another stage",
+    home: "Home",
 
     understand: "Understand the model",
     back: "Back",
@@ -342,8 +421,8 @@ export const TEXTS = {
         "Does it work?",
         "Judged once, on a season set aside: 184 stages of 2021 that follow another stage of the same " +
           "race. The rider who went on to win had been given 3.0 chances in 100 on average, against " +
-          "2.1 with a points ranking over the last 12 months and 0.7 if all riders were equal. The " +
-          "three stages of the game are from 2019: one alone proves nothing.",
+          "2.1 with a points ranking over the last 12 months and 0.7 if all riders were equal. Its " +
+          "settings come from 2012-2018, and one stage alone proves nothing.",
       ],
       [
         "Where does it go wrong?",
@@ -374,7 +453,7 @@ export const TEXTS = {
         ".",
       ],
       [
-        "Dates, stage numbers and types: contributors to ",
+        "Dates, stage numbers and types, start and finish towns: contributors to ",
         ["English Wikipedia", "https://en.wikipedia.org"],
         ", ",
         ["CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/"],
@@ -385,4 +464,22 @@ export const TEXTS = {
       [["Code and decisions", REPOSITORY], "."],
     ],
   },
+}
+
+// the last season the settings of the model were chosen on
+const LAST_TUNED = 2018
+
+// what a language says of a stage of the list sent by the server, and of its edition
+export function described(texts, edition, stage) {
+  const name = texts.named[stage.id]?.name ?? texts.town(stage.finish)
+  const [year, month, day] = stage.day.split("-").map(Number)
+  return {
+    name,
+    question: texts.named[stage.id]?.question ?? texts.question(name),
+    race: texts.race(texts.tours[edition.tour], edition.season, stage.stage),
+    terrain: texts.terrains[stage.terrain],
+    day: `${texts.date(day, month)} ${year}`,
+    lent: texts.lent[stage.terrain],
+    tuned: edition.season <= LAST_TUNED,
+  }
 }
