@@ -3420,3 +3420,16 @@ model or in the list. Sentences changed, here and in the game.
   the stage before and has no forecast: stage 13 of the 2014 Tour, stage 17 of the 2019 Tour and
   stage 17 of the 2020 Vuelta. 9 second stages are grey because the file lacks the first. The
   sentence said "first stage or finish incomplete"; it now says "start of a race or incomplete data".
+
+## 2026-12-23: The README opens on the game
+
+- Two links come first: the game, in English, and the race page for a reader who wants the analysis.
+  The address of the app alone now opens the game, so it no longer stands for the three pages.
+- The animation shows one whole game, seed 482913, first scenario: the seed of the checks, not a
+  scenario picked for its result. The rider chosen has the best chances, does not win in it and won
+  the real stage. The frames come from the page itself; the finale is shown twice as fast as at the
+  quickest speed of the game, and the caption says it is sped up.
+- The capture of the race page goes: it showed the page the other animation already shows, under a
+  menu of three pages that are now four. That animation is taken again for the same reason.
+- No published figure changes. The new ones, the count of the stages and what the caption says, are
+  tested against the tables.
