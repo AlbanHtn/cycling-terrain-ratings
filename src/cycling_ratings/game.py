@@ -224,6 +224,11 @@ def complete_gaps(rows: pl.DataFrame) -> list[int] | None:
     return gaps if gaps[0] == 0 and gaps == sorted(gaps) else None
 
 
+def lending(finishes: pl.DataFrame) -> pl.DataFrame:
+    """The finishes that may lend their gaps to a later stage of their terrain."""
+    return finishes.filter(pl.col("race").is_in(GRAND_TOURS), pl.col("group") == "later_stage")
+
+
 def donors(finishes: pl.DataFrame, riders: pl.DataFrame, finish_id: str) -> list[list[int]]:
     """The gaps of every finish that can lend them to `finish_id`, by finish."""
     played = finishes.row(by_predicate=pl.col("finish_id") == finish_id, named=True)
@@ -235,11 +240,8 @@ def donors(finishes: pl.DataFrame, riders: pl.DataFrame, finish_id: str) -> list
         raise ValueError(
             f"{finish_id} is not a road stage of a grand tour with an earlier stage and a terrain"
         )
-    earlier = finishes.filter(
-        pl.col("race").is_in(GRAND_TOURS),
-        pl.col("terrain") == played["terrain"],
-        pl.col("group") == "later_stage",
-        pl.col("end_date") < played["start_date"],
+    earlier = lending(finishes).filter(
+        pl.col("terrain") == played["terrain"], pl.col("end_date") < played["start_date"]
     )
     rows = riders.join(earlier, on="finish_id", how="semi").sort("finish_id")
     lent = (complete_gaps(finish) for finish in rows.partition_by("finish_id"))
