@@ -132,3 +132,25 @@ def test_the_card_of_the_rider_chosen_is_bordered_in_the_colour_of_the_text(them
 
 def test_the_card_of_the_rider_chosen_says_so_with_a_mark():
     assert "✓" in declarations(".rider:has(input:checked)::after")["content"]
+
+
+@pytest.mark.parametrize("bar", ["flat", "hilly", "mountain", "none"])
+def test_each_bar_of_the_ribbon_stands_out_from_the_page(theme, bar):
+    ground = colour("var(--st-background-color)", theme)
+
+    assert contrast(colour(declarations(f".{bar}-bar")["background"], theme), ground) >= SIGN
+
+
+def test_the_lines_of_the_list_are_readable(theme):
+    line = declarations(".stages button")
+    ground = colour(line["background"], theme)
+
+    assert contrast(colour("var(--st-text-color)", theme), ground) >= TEXT
+    for selector in (".stages small", ".stages b"):
+        assert contrast(colour(declarations(selector)["color"], theme), ground) >= TEXT
+
+
+def test_what_is_awaited_is_readable(theme):
+    notice = declarations(".notice")
+
+    assert contrast(colour(notice["color"], theme), colour(notice["background"], theme)) >= TEXT

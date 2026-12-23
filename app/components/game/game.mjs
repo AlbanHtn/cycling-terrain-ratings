@@ -131,7 +131,76 @@ function home(play) {
     element("p", { class: "claim" }, texts.claim),
     understand(play),
     element("div", { class: "cards" }, ...cards),
+    element(
+      "div",
+      { class: "all" },
+      button(texts.every, () => play.show("stages"), "primary"),
+      button(texts.random, play.pickAny),
+    ),
+    element("p", { class: "which" }, texts.offered(...extent(play.editions))),
     footer(texts),
+  ]
+}
+
+// one grand tour of one year: its stages in a ribbon, then a line for each that can be played
+function stages(play) {
+  const { texts, editions, tour, season } = play
+  const { stages: all } = editions.find((one) => one.tour === tour && one.season === season)
+  const playable = all.filter((stage) => stage.id)
+  const picker = (name, values, text) =>
+    radios(name, texts[name], values, text, play[name], (value) => {
+      play[name] = value
+      play.draw()
+      // the button pressed was drawn again: the focus goes back to it
+      play.root.querySelector(`input[name="${name}"]:checked`).focus({ preventScroll: true })
+    })
+  const distinct = (name) => [...new Set(editions.map((one) => one[name]))]
+  const lines = playable.map((stage) =>
+    element(
+      "li",
+      {},
+      element(
+        "button",
+        { type: "button", onclick: () => play.pick(stage.id) },
+        landscape(stage.terrain),
+        element(
+          "span",
+          {},
+          element("strong", {}, play.described(stage.id).name),
+          element("small", {}, lineOf(texts, stage)),
+        ),
+        element("b", {}, element("span", { class: "unseen" }, `, ${texts.stage} `), stage.stage),
+      ),
+    ),
+  )
+  return [
+    title(texts.pickStage),
+    element(
+      "div",
+      { class: "pickers" },
+      picker("tour", Object.keys(texts.tours), (value) => texts.tours[value]),
+      picker("season", distinct("season"), String),
+    ),
+    element(
+      "div",
+      { class: "ribbon", "aria-hidden": "true" },
+      ...all.map(({ terrain }) => element("i", { class: `${terrain ?? "none"}-bar` })),
+    ),
+    element(
+      "p",
+      { class: "key", "aria-hidden": "true" },
+      ...["flat", "hilly", "mountain"].map((terrain) =>
+        element("span", {}, element("i", { class: `${terrain}-bar` }), texts.terrains[terrain]),
+      ),
+    ),
+    element("p", { class: "which" }, texts.absent(all.length - playable.length)),
+    element("ul", { class: "stages" }, ...lines),
+    element(
+      "div",
+      { class: "actions" },
+      button(texts.random, play.pickAny),
+      button(texts.home, () => play.show("home"), "link"),
+    ),
   ]
 }
 
@@ -409,7 +478,11 @@ function result(play) {
   const { place, winner, surprise, often } = outcome(game, drawn, chosen)
   const compared = comparison(game, drawn, chosen)
   const real = winnerGiven(game)
-  const given = real ? [element("p", { class: "given" }, texts.given(real.short, real.count))] : []
+  const { restored } = game.real
+  const under = [
+    ...(real ? [texts.given(real.short, real.count)] : []),
+    ...(restored ? [texts.restored(restored)] : []),
+  ].map((said) => element("p", { class: "given" }, said))
   return [
     title(texts.outcome(rider.short, place)),
     ...(surprise ? [element("p", { class: "surprise" }, texts.surprise(winner, often))] : []),
@@ -419,8 +492,9 @@ function result(play) {
       "div",
       { class: "finishes" },
       finish(texts, "simulated", texts.scenario, compared.scenario),
-      finish(texts, "real", texts.real(stage), compared.real, ...given),
+      finish(texts, "real", texts.real(stage), compared.real, ...under),
     ),
+    ...(stage.tuned ? [element("p", { class: "tuned" }, texts.tuned)] : []),
     element("p", { class: "note" }, texts.provenance(stage)),
     element("p", { class: "replay" }, texts.replay(stage.name, game.seed, scenario + 1)),
     element(
@@ -428,6 +502,7 @@ function result(play) {
       { class: "actions" },
       button(texts.again, () => launch(play.skip), "primary"),
       button(texts.change, () => show("choice")),
+      button(texts.anotherStage, () => show("stages")),
       button(texts.home, () => show("home")),
       understand(play),
     ),
@@ -452,7 +527,7 @@ function about(play) {
   ]
 }
 
-const SCREENS = { home, choice, final, result, about }
+const SCREENS = { home, stages, choice, final, result, about }
 
 // A typeface named in the style sheet of the component is not taken: it lives in a shadow tree. It
 // is given to the document instead, once. Without it the texts keep the font of the system; when it
@@ -470,11 +545,15 @@ const keyOf = (id, seed) => `${id} ${seed}`
 
 function start({ draws, editions, showcase }) {
   const listed = new Map(offered(editions).map((one) => [one.stage.id, one]))
+  // the list opens on the grand tour of the home screen, then on the one of the last race opened
+  const { tour, season } = listed.get(showcase[0]).edition
   const play = {
     draws,
     editions,
     showcase,
     listed,
+    tour,
+    season,
     texts: TEXTS[language],
     seed: null,
     // the stage awaited, the number of the last request, and what is said of it on the page
@@ -580,11 +659,19 @@ function start({ draws, editions, showcase }) {
     play.ask("asked", { stage: id, turn: play.turn })
   }
 
+  play.pickAny = () => {
+    const ids = [...listed.keys()]
+    play.pick(ids[Math.floor(Math.random() * ids.length)])
+  }
+
   play.open = (game) => {
     // a rider is a place in the list of one race: another race starts from its first favourite
     if (game !== play.game) play.chosen = 0
     play.game = game
     play.stage = play.described(game.finish_id)
+    const { edition } = listed.get(game.finish_id)
+    play.tour = edition.tour
+    play.season = edition.season
     play.names = game.riders.map((rider) => rider.short)
     play.show("choice")
   }

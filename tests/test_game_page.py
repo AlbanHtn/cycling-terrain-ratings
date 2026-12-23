@@ -495,6 +495,57 @@ def test_the_texts_around_the_list_of_the_stages(language, name, given, expected
     assert told(language, name, *given) == expected
 
 
+@pytest.mark.parametrize(
+    ("language", "said"),
+    [("fr", "Montagne, 1er juin. Départ : Anvers"), ("en", "Mountain, 1 June. Start: Antwerp")],
+)
+def test_a_line_of_the_list_gives_the_terrain_the_day_and_the_start(language, said):
+    stage = OROPA | {"day": "2014-06-01", "start": ["Antwerp", "Anvers"]}
+
+    line = answer("texts.mjs", [["lineOf", language, stage]])[0]
+    assert line.replace("\u00a0", " ") == said
+
+
+def screen(name, following):
+    """The code of one screen of the game."""
+    screens = (GAME / "game.mjs").read_text(encoding="utf-8")
+    return screens[screens.index(f"function {name}(") : screens.index(f"function {following}(")]
+
+
+def test_the_home_screen_leads_to_every_stage_under_the_three_cards():
+    home = screen("home", "stages")
+
+    after = [home.index(sign) for sign in ('class: "cards"', "texts.every", "texts.random")]
+    assert after == sorted(after)
+    assert home.index("texts.random") < home.index("texts.offered(") < home.index("footer(")
+
+
+def test_the_list_of_the_stages_is_a_screen_of_its_own():
+    page = (GAME / "game.html").read_text(encoding="utf-8")
+    stages = screen("stages", "choice")
+
+    assert 'data-screen="stages"' in page
+    assert "texts.absent(" in stages and "lineOf(" in stages
+    # the ribbon says nothing that the lines do not
+    assert '"aria-hidden": "true"' in stages
+
+
+def test_what_is_awaited_is_seen_and_heard():
+    page = (GAME / "game.html").read_text(encoding="utf-8")
+    texts = answer("texts.mjs", [["TEXTS.fr.loading"], ["TEXTS.fr.silent"]])
+
+    assert re.search(r'<p[^>]*class="notice"[^>]*aria-hidden="true"', page)
+    assert all(texts)
+
+
+def test_the_result_leads_to_another_stage_and_says_what_to_know_of_this_one():
+    result = screen("result", "about")
+
+    assert "texts.anotherStage" in result and "texts.home" in result
+    assert "game.real" in result and "texts.restored(" in result
+    assert "stage.tuned" in result and "texts.tuned" in result
+
+
 @pytest.mark.parametrize("language", ["fr", "en"])
 def test_the_grand_tours_are_named(language):
     assert told(language, "tours") == {
