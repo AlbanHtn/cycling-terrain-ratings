@@ -3281,3 +3281,50 @@ texts the review had left open.
   finale the end of a race.
 - `/course` opens the race page without the game, for a reader who comes for the analysis. While the
   race page was the home page, this address answered "Page not found".
+
+## 2026-12-23: Every stage of the grand tours
+
+The game offered three stages of 2019. A visitor has to be able to find a stage they remember and
+play it. The author settled the rules below before the code. They choose what is shown; they
+evaluate nothing, and no setting of the model changes.
+
+A stage is offered when:
+
+- it is a road stage of a Tour, a Giro or a Vuelta, flat, hilly or mountain, with an earlier stage
+  of its race, so that its field is known before the start;
+- at least 10 earlier stages of the grand tours, of the same terrain, can lend it their gaps;
+- its real first ten places are all in the file, with a gap that can be read for each;
+- the forecast gave a chance to the rider who won it.
+
+The result of a stage is read only to tell whether it is complete: the order of the first ten
+changes nothing to the list.
+
+Counted on the published tables:
+
+| Stages | Count |
+|---|---|
+| Road stages of the grand tours with a terrain and an earlier stage, 2012-2020 | 482 |
+| with 10 stages or more that can lend their gaps | 433 |
+| with a complete real top 10 and a forecast for the winner | 371 |
+| without 2012 | 366 |
+
+2012 is left out because only 5 stages of one Vuelta would remain of it. The 366 stages are in 24
+grand tours of 2013 to 2020: 114 of the Tour, 127 of the Giro, 125 of the Vuelta; 140 hilly, 130
+mountain, 96 flat. At least 13 earlier stages lend to each.
+
+The page no longer receives the races with its first load. It receives the list of the stages and
+asks for one race when a visitor picks it; the server answers with what `game()` draws, unchanged.
+On a trial on this computer, an answer took 1.0 s the first time and 0.17 s afterwards. Rejected:
+
+- computing every race in advance and sending them all, about 130 MB to load or to store;
+- drawing again in JavaScript, which would keep two engines to hold identical.
+
+The list sent to the page holds no winner and no place.
+
+Two things are said on screen:
+
+- the settings of the model were chosen on 2012 to 2018, and 2019 judged it and chose it: on the
+  273 stages offered of 2013 to 2018, its chances may look better than they are. A forecast still
+  reads the past only;
+- 49 of the stages offered have, in their real first ten, a row that was missing from the file and
+  was put back.
