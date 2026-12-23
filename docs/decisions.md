@@ -3244,3 +3244,40 @@ line on a small phone:
 - the second answer reads "men's professional races" and "the ratings of all the starters", where only
   the two top divisions are read and the field is that of the previous stage;
 - "the final" for the last kilometres, which an English reader may take for "the finale".
+
+## 2026-12-23: The home screen and the texts left open
+
+The game becomes the first page a visitor sees, among them people who know neither cycling nor data.
+It has to say what the project shows before it asks for a click. The author settled this and the
+texts the review had left open.
+
+- The home screen says, in this order: the title, the sentence on the 10,000 simulated races, the
+  result of the project, the link to the explanation, the three races, the sources. The result reads:
+  "A model that accounts for terrain forecasts stages better than points scored over the last 12
+  months, except on hilly stages, and I show where it breaks."
+  - It rests on the 184 stages of 2021 of `reports/eval_2021.md`: log loss of the winner 0.38 lower
+    than that of the points ranking over all of them, lower on flat, mountain and time trial stages,
+    and higher on hilly ones (3.92 against 3.81). A test fails if hilly is not the only class where
+    the model does worse. The sentence says nothing of one-day races, which are not in this count.
+  - The link stood under the three cards, about 575 pixels down on a phone. It moved up and is not
+    repeated.
+  - On screens of 375 by 664 and 360 by 640, in both languages, the first card ends at 470 pixels at
+    most: result, link and one whole race are read without scrolling. No text had to be reduced.
+- The heading of the result names the scenario: "In this scenario, Pinot finishes 6th". "Pinot wins!"
+  alone could be read as the real race. It takes two lines on a phone, and three at 320 pixels for
+  the longest names in English.
+- Under the final and under the result, the game says that the order is drawn at random from the
+  chances of the model and that the gaps come from other riders, on a stage of the same terrain of an
+  earlier grand tour. On the five screens of the trials the sentence stays whole under the views, with
+  21 pixels to spare at least.
+  - "Other riders" is the rule and not a guarantee: the rider placed k-th takes the gap of the k-th
+    of the stage that lends, who may by chance be the same person.
+- "Too sure of the big favourites" gives way to what was seen: when the model announced more than a
+  70% chance of the top 10, 81% on average, it happened in 74% of the 144 cases. The verdict had no
+  interval behind it; the reader now has the three figures. The test compares the 144 too.
+- "Men's professional races" becomes "men's races in the top two divisions", which is what was read.
+  "Everyone in the race" stays, though the field is that of the previous stage.
+- In English "the final" becomes "the finale" wherever a visitor reads it: the final is a match, the
+  finale the end of a race.
+- `/course` opens the race page without the game, for a reader who comes for the analysis. While the
+  race page was the home page, this address answered "Page not found".
