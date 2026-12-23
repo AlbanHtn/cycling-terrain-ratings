@@ -11,19 +11,22 @@ import pytest
 from node import GAME, answer
 from streamlit.testing.v1 import AppTest
 
+from cycling_ratings.catalogue import editions
 from cycling_ratings.course import load
 from cycling_ratings.game import SHOWCASE, game
+from cycling_ratings.places import read_places
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "app/data"
 
 
-def opened(seed=None, lang=None):
+def opened(seed=None, lang=None, stage=None, asked=None):
     app = AppTest.from_file(str(ROOT / "app/streamlit_app.py"), default_timeout=60)
-    if seed is not None:
-        app.query_params["seed"] = seed
-    if lang is not None:
-        app.query_params["lang"] = lang
+    for name, value in (("seed", seed), ("lang", lang), ("stage", stage)):
+        if value is not None:
+            app.query_params[name] = value
+    if asked is not None:
+        app.session_state["game"] = {"asked": asked}
     return app.run()
 
 
@@ -45,26 +48,62 @@ def english(name, *given):
     return told("en", name, *given)
 
 
-def seeds(app):
-    return {game["seed"] for game in sent(app)["games"]}
-
-
-def test_the_app_opens_on_the_three_races_of_the_showcase():
+def test_the_app_opens_on_the_list_of_the_stages_and_no_race():
     app = opened(seed="482913")
-    games = [game(*load(DATA), finish_id, seed=482913) for finish_id in SHOWCASE]
+    listed = editions(*load(DATA), read_places(DATA / "places.csv"))
 
     assert not app.exception
-    assert sent(app) == {"language": "fr", "games": games}
+    assert sent(app) == {
+        "language": "fr",
+        "seed": 482913,
+        "draws": 10_000,
+        "editions": listed,
+        "showcase": list(SHOWCASE),
+        "turn": 0,
+        "game": None,
+    }
+    assert "stage" not in app.query_params
     assert not app.title
+
+
+def test_a_race_asked_for_is_sent_and_written_in_the_address():
+    stage = "2019-tour-de-france-13"
+    app = opened(seed="482913", asked={"stage": stage, "turn": 4})
+
+    assert not app.exception
+    assert sent(app)["turn"] == 4
+    assert sent(app)["game"] == game(*load(DATA), stage, seed=482913)
+    assert app.query_params["stage"] == stage
+
+
+def test_a_request_that_cannot_be_met_leaves_the_address_alone():
+    app = opened(seed="482913", stage="x", asked={"stage": "nowhere", "turn": 1})
+
+    assert not app.exception
+    assert sent(app)["game"] is None
+    assert app.query_params["stage"] == "x"
+
+
+def test_an_address_opens_its_stage():
+    app = opened(seed="482913", stage="2019-tour-de-france-10")
+
+    assert sent(app)["game"] == game(*load(DATA), "2019-tour-de-france-10", seed=482913)
+
+
+@pytest.mark.parametrize("stage", ["", "abc", "2019-tour-de-france-01", "²" * 5000])
+def test_an_address_that_names_no_stage_opens_the_home_screen(stage):
+    app = opened(seed="482913", stage=stage)
+
+    assert not app.exception
+    assert sent(app)["game"] is None
 
 
 def test_a_visit_keeps_its_seed_and_another_visit_has_its_own():
     app = opened()
-    first = seeds(app)
+    first = sent(app)["seed"]
 
-    assert len(first) == 1
-    assert seeds(app.run()) == first
-    assert len(first.union(*(seeds(opened()) for _ in range(4)))) > 1
+    assert sent(app.run())["seed"] == first
+    assert len({first} | {sent(opened())["seed"] for _ in range(4)}) > 1
 
 
 @pytest.mark.parametrize("asked", ["", "0", "-3", "1000000", "abc", "²", "9" * 5000])
@@ -72,7 +111,7 @@ def test_a_seed_that_cannot_be_read_is_replaced(asked):
     app = opened(seed=asked)
 
     assert not app.exception
-    assert all(1 <= seed <= 999_999 for seed in seeds(app))
+    assert 1 <= sent(app)["seed"] <= 999_999
 
 
 @pytest.mark.parametrize(

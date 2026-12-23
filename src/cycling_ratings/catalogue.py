@@ -1,4 +1,4 @@
-"""The stages the game can offer, and what its page is told of every stage.
+"""The stages the game can offer, and what its page is sent: their list, then one race.
 
 The rules are in docs/decisions.md, "Every stage of the grand tours". They choose what is shown; a
 result is read only to tell whether it is whole.
@@ -8,8 +8,8 @@ from bisect import bisect_left
 
 import polars as pl
 
-from cycling_ratings.evaluate import TOP
-from cycling_ratings.game import TERRAINS, complete_gaps, lending
+from cycling_ratings.evaluate import DRAWS, TOP
+from cycling_ratings.game import SHOWCASE, TERRAINS, complete_gaps, game, lending
 
 # the only finishes of 2012 that pass the other rules are five stages of one Vuelta
 FIRST_SEASON = 2013
@@ -95,3 +95,40 @@ def editions(finishes: pl.DataFrame, riders: pl.DataFrame, places: pl.DataFrame)
         tour = next(kind for name, kind in TOURS.items() if name in edition_id)
         said.append({"tour": tour, "season": int(edition_id[:4]), "stages": stages})
     return said
+
+
+def _request(asked: object) -> tuple[int, str | None]:
+    """The turn and the stage of a request of the page, as far as they can be read."""
+    match asked:
+        case {"turn": int(turn), "stage": str(stage)}:
+            return turn, stage
+        case {"turn": int(turn)}:
+            return turn, None
+        case _:
+            return 0, None
+
+
+def said(
+    tables: tuple[pl.DataFrame, pl.DataFrame],
+    editions: list[dict],
+    seed: int,
+    language: str,
+    asked: object,
+    address: str,
+) -> dict:
+    """What the page of the game is sent: the stages, and the race it asks for, if any.
+
+    `asked` is the request of the page, `address` the stage named in the address of the visit,
+    read when the page asks for nothing. No result leaves the server before its race does.
+    """
+    turn, stage = (0, address) if asked is None else _request(asked)
+    offered = any(stage == listed.get("id") for part in editions for listed in part["stages"])
+    return {
+        "language": language,
+        "seed": seed,
+        "draws": DRAWS,
+        "editions": editions,
+        "showcase": list(SHOWCASE),
+        "turn": turn,
+        "game": game(*tables, stage, seed) if stage and offered else None,
+    }

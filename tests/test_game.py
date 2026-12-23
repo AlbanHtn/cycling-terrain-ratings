@@ -49,6 +49,7 @@ def finish(gaps, finish_id="f"):
             "place": list(range(1, count + 1)),
             "gap_seconds": gaps,
             "gap_status": ["ok"] * count,
+            "restored": [False] * count,
         }
     )
 
@@ -245,6 +246,13 @@ def test_no_scenario_depends_on_the_real_finish(published, finish_id):
 
     assert said.pop("real") != blind.pop("real")
     assert said == blind
+
+
+@pytest.mark.parametrize(
+    ("finish_id", "restored"), [(TOURMALET, 0), (TOULOUSE, 2), (SAINT_ETIENNE, 2)]
+)
+def test_the_game_counts_the_places_put_back_among_the_first_ten(published, finish_id, restored):
+    assert game(*published, finish_id, seed=1)["real"]["restored"] == restored
 
 
 def test_a_doubtful_gap_of_the_real_finish_is_not_given():

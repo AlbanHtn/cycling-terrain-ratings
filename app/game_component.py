@@ -50,4 +50,5 @@ _GAME = st.components.v2.component(
 
 
 def last_kilometre(said: dict) -> None:
-    _GAME(data=said, key="game")
+    # the request is read from the state of the session: the callback only registers it
+    _GAME(data=said, key="game", on_asked_change=lambda: None)

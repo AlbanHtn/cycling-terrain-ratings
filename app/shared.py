@@ -6,7 +6,9 @@ from pathlib import Path
 import polars as pl
 import streamlit as st
 
+from cycling_ratings.catalogue import editions
 from cycling_ratings.course import load
+from cycling_ratings.places import read_places
 
 APP = Path(__file__).resolve().parent
 REPOSITORY = "https://github.com/AlbanHtn/cycling-terrain-ratings"
@@ -17,6 +19,13 @@ def tables() -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
     """The finishes, the riders of each finish, and the strengths of the cards of stage races."""
     finishes, riders = load(APP / "data")
     return finishes, riders, pl.read_parquet(APP / "data" / "cards.parquet")
+
+
+@st.cache_resource
+def stages_listed() -> list[dict]:
+    """Every stage of the grand tours, as the page of the game is told of them."""
+    finishes, riders, _ = tables()
+    return editions(finishes, riders, read_places(APP / "data" / "places.csv"))
 
 
 @st.cache_resource

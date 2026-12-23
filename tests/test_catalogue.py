@@ -8,14 +8,16 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from cycling_ratings.catalogue import editions, playable
+from cycling_ratings.catalogue import editions, playable, said
 from cycling_ratings.course import load
 from cycling_ratings.forecast_views import field
-from cycling_ratings.game import SHOWCASE, donors
+from cycling_ratings.game import SHOWCASE, donors, game
 from cycling_ratings.places import read_places
 
 DATA = Path(__file__).resolve().parents[1] / "app/data"
 TOP_TEN = [0, 0, 4, 4, 9, 9, 9, 20, 31, 31]
+TOURMALET = "2019-tour-de-france-13"
+TOULOUSE = "2019-tour-de-france-10"
 
 
 @pytest.fixture(scope="module")
@@ -171,3 +173,81 @@ def test_a_stage_offered_is_listed_as_the_tables_say(published, places):
         "riders": field(riders, "2019-tour-de-france-13").height,
     }
     assert set(edition["stages"][0]) == {"stage", "day", "start", "finish"}
+
+
+@pytest.fixture(scope="module")
+def offered(published, places):
+    return editions(*published, places)
+
+
+def answered(published, offered, asked=None, address=""):
+    return said(published, offered, 482913, "fr", asked, address)
+
+
+def test_the_page_opens_with_the_list_and_no_race(published, offered):
+    sent = answered(published, offered)
+
+    assert sent == {
+        "language": "fr",
+        "seed": 482913,
+        "draws": 10_000,
+        "editions": offered,
+        "showcase": list(SHOWCASE),
+        "turn": 0,
+        "game": None,
+    }
+    assert len(json.dumps(sent).encode()) < 150_000
+
+
+def test_a_race_asked_for_is_the_one_the_engine_draws(published, offered):
+    stage = playable(*published)[0]
+
+    sent = answered(published, offered, {"stage": stage, "turn": 3})
+
+    assert sent["turn"] == 3
+    assert sent["game"] == game(*published, stage, 482913)
+
+
+@pytest.mark.parametrize(
+    ("asked", "turn"),
+    [
+        ({"stage": "nowhere", "turn": 2}, 2),
+        ({"stage": "2019-tour-de-france-01", "turn": 2}, 2),
+        ({"stage": [TOURMALET], "turn": 2}, 2),
+        ({"turn": 2}, 2),
+        ({"stage": TOURMALET, "turn": "2"}, 0),
+        ({"stage": TOURMALET}, 0),
+        (TOURMALET, 0),
+    ],
+    ids=[
+        "unknown",
+        "not offered",
+        "not a name",
+        "no stage",
+        "bad turn",
+        "no turn",
+        "not a request",
+    ],
+)
+def test_a_request_that_cannot_be_met_gets_no_race(published, offered, asked, turn):
+    sent = answered(published, offered, asked, address=TOULOUSE)
+
+    assert (sent["game"], sent["turn"]) == (None, turn)
+
+
+@pytest.mark.parametrize("address", ["", "abc", "2019-tour-de-france-01", "2019-tour-de-france-99"])
+def test_an_address_that_names_no_stage_opens_no_race(published, offered, address):
+    assert answered(published, offered, address=address)["game"] is None
+
+
+def test_an_address_opens_its_stage(published, offered):
+    sent = answered(published, offered, address=TOULOUSE)
+
+    assert sent["turn"] == 0
+    assert sent["game"] == game(*published, TOULOUSE, 482913)
+
+
+def test_a_request_comes_before_the_address(published, offered):
+    sent = answered(published, offered, {"stage": TOURMALET, "turn": 1}, address=TOULOUSE)
+
+    assert sent["game"]["finish_id"] == TOURMALET

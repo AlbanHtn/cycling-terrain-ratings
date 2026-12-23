@@ -301,9 +301,11 @@ def _real(rows: pl.DataFrame, shorts: list[str], riders: pl.DataFrame, finish_id
         riders.filter(pl.col("finish_id") == finish_id, pl.col("place").is_not_null())
         .sort("place", "rider_id")
         .head(TOP)
-        .select(
-            "name", "place", gap_seconds=pl.when(pl.col("gap_status") == "ok").then("gap_seconds")
-        )
+    )
+    # rows of the finish that were missing from the file and were put back
+    restored = int(top["restored"].sum())
+    top = top.select(
+        "name", "place", gap_seconds=pl.when(pl.col("gap_status") == "ok").then("gap_seconds")
     )
     names = rows["name"].to_list()
     absent = [name for name in top["name"] if name not in names]
@@ -311,7 +313,7 @@ def _real(rows: pl.DataFrame, shorts: list[str], riders: pl.DataFrame, finish_id
     known = dict(zip(absent, short_names(names + absent)[len(names) :], strict=True))
     known |= dict(zip(names, shorts, strict=True))
     top = top.with_columns(short=pl.col("name").replace_strict(known, return_dtype=pl.String))
-    return {"places": rows["place"].to_list(), "top": top.to_dicts()}
+    return {"places": rows["place"].to_list(), "top": top.to_dicts(), "restored": restored}
 
 
 def game(
