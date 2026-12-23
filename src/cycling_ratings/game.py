@@ -39,27 +39,165 @@ KNOWN_AS = {
     "Magnus Cort NIELSEN": "Cort",
     "Michael Valgren HUNDAHL": "Valgren",
 }
-# riders with two surnames in the file and one in use
+# surnames the file writes otherwise than the public: two where one is in use, a capital lost
 USUAL_NAMES = {
+    "ABERASTURI IZAGA": "Aberasturi",
+    "ACEVEDO CALLE": "Acevedo",
+    "AGUIRRE CAIPA": "Aguirre",
     "AMADOR BIKKAZAKOVA": "Amador",
+    "AMEZQUETA MORENO": "Amezqueta",
+    "ANACONA GOMEZ": "Anacona",
+    "ANTON HERNANDEZ": "Anton",
+    "ARAMENDIA LORENTE": "Aramendia",
+    "ARANBURU DEBA": "Aranburu",
+    "ARCAS PEÑA": "Arcas",
+    "ARREDONDO MORENO": "Arredondo",
+    "ARROYO DURAN": "Arroyo",
+    "ASTARLOZA CHAURREAU": "Astarloza",
+    "ATAPUMA HURTADO": "Atapuma",
+    "AVILA VANEGAS": "Avila",
+    "AZANZA SOTO": "Azanza",
+    "BAGÜES KALPARSORO": "Bagües",
     "BAK YTTING": "Bak",
+    "BARBERO CUESTA": "Barbero",
+    "BARCELO ARAGON": "Barcelo",
     "BERNAL GOMEZ": "Bernal",
+    "BETANCUR GOMEZ": "Betancur",
     "BILBAO LOPEZ DE ARMENTIA": "Bilbao",
+    "BIZKARRA ETXEGIBEL": "Bizkarra",
+    "BOASSON-HAGEN": "Boasson Hagen",
+    "BOHORQUEZ SANCHEZ": "Bohorquez",
+    "BRAVO OIARBIDE": "Bravo",
+    "BUITRAGO SANCHEZ": "Buitrago",
+    "CABEDO CARDA": "Cabedo",
+    "CAICEDO CEPEDA": "Caicedo",
+    "CAMAÑO ORTUZAR": "Camaño",
+    "CARAPAZ MONTENEGRO": "Carapaz",
+    "CARRETERO MILLA": "Carretero",
     "CASTROVIEJO NICOLAS": "Castroviejo",
+    "CEPEDA HERNANDEZ": "Cepeda",
+    "CEPEDA ORTIZ": "Cepeda",
+    "CHALAPUD GOMEZ": "Chalapud",
+    "CHAVES RUBIO": "Chaves",
+    "COBO ACEBO": "Cobo",
+    "CONTADOR VELASCO": "Contador",
+    "CONTRERAS PINZON": "Contreras",
+    "CUBERO GALVEZ": "Cubero",
+    "DE LA CRUZ MELGAREJO": "De la Cruz",
+    "DE LA PARTE GONZALEZ": "De la Parte",
+    "DE MATTOS ANDRIATO": "Andriato",
     "DOS SANTOS SIMOES OLIVEIRA": "Oliveira",
+    "DUARTE AREVALO": "Duarte",
     "ERVITI OLLO": "Erviti",
+    "EZQUERRA MUELA": "Ezquerra",
+    "FERNANDEZ ANDUJAR": "Fernandez",
+    "FERRARI BARCELO": "Ferrari",
+    "FLECHA GIANNONI": "Flecha",
+    "FLOREZ LOPEZ": "Florez",
     "FRAILE MATARRANZ": "Fraile",
+    "G CRADDOCK": "Craddock",
+    "GARATE CEPA": "Garate",
+    "GARCIA ETXEGIBEL": "Garcia",
+    "GARCIA FERNANDEZ": "Garcia",
+    "GARCIA SOSA": "Garcia",
+    "GAVIRIA RENDON": "Gaviria",
+    "GIL MARTINEZ": "Gil",
+    "HENAO GOMEZ": "Henao",
     "HENAO MONTOYA": "Henao",
+    "HERNANDEZ BLAZQUEZ": "Hernandez",
     "HERRADA LOPEZ": "Herrada",
+    "HIGUITA GARCIA": "Higuita",
+    "HODEG CHAGUI": "Hodeg",
+    "INTXAUSTI ELORRIAGA": "Intxausti",
+    "IRIZAR ARAMBURU": "Irizar",
+    "ITURRIA SEGUROLA": "Iturria",
     "IZAGIRRE INSAUSTI": "Izagirre",
+    "IZAGUIRRE INSAUSTI": "Izagirre",
+    "J REIJNEN": "Reijnen",
     "LANDA MEANA": "Landa",
+    "LASTRA MARTINEZ": "Lastra",
+    "LASTRAS GARCIA": "Lastras",
+    "LOBATO DEL VALLE": "Lobato",
+    "LOPEZ GARCIA": "Lopez",
+    "LOPEZ MORENO": "Lopez",
+    "LOPEZ PEREZ": "Lopez",
+    "LOSADA ALGUACIL": "Losada",
+    "MADRAZO RUIZ": "Madrazo",
+    "MARENTES TORRES": "Marentes",
+    "MARTINEZ DE ESTEBAN": "Martinez",
+    "MARTINEZ POVEDA": "Martinez",
+    "MAS BONET": "Mas",
     "MAS NICOLAU": "Mas",
+    "MATE MARDONES": "Mate",
+    "MC CARTHY": "McCarthy",
+    "MCLAY": "McLay",
+    "MCNULTY": "McNulty",
+    "MINGUEZ AYALA": "Minguez",
+    "MOLANO BENAVIDES": "Molano",
+    "MOLINA CANET": "Molina",
+    "MORENO BAZAN": "Moreno",
+    "MORENO FERNANDEZ": "Moreno",
+    "NARVAEZ PRADO": "Narvaez",
+    "NAVARRO GARCIA": "Navarro",
+    "NIEVE ITURRALDE": "Nieve",
+    "NOVAL GONZALEZ": "Noval",
+    "ORJUELA GUTIERREZ": "Orjuela",
+    "OSORIO ARBOLEDA": "Osorio",
+    "PANTANO GOMEZ": "Pantano",
+    "PARDILLA BELLON": "Pardilla",
+    "PARET PEINTRE": "Paret-Peintre",
+    "PEDRAZA MORALES": "Pedraza",
+    "PEDRERO LOPEZ": "Pedrero",
+    "PEREZ MORENO": "Perez",
+    "PIEDRA PEREZ": "Piedra",
+    "PLAZA MOLINA": "Plaza",
+    "PRADES REVERTER": "Prades",
     "QUINTANA ROJAS": "Quintana",
+    "QUINTERO NOREÑA": "Quintero",
+    "RAMIREZ CHACON": "Ramirez",
+    "RESTREPO VALENCIA": "Restrepo",
+    "REYES ORTEGA": "Reyes",
+    "REYNES MIMO": "Reynes",
+    "RIVERA VARGAS": "Rivera",
+    "RODRIGUEZ GARAICOECHEA": "Rodriguez",
+    "RODRIGUEZ MARTIN": "Rodriguez",
+    "RODRIGUEZ OLIVER": "Rodriguez",
+    "RODRIGUEZ ORTIZ": "Rodriguez",
+    "ROJAS GIL": "Rojas",
+    "ROMERO CORREDOR": "Romero",
+    "ROSON GARCIA": "Roson",
+    "RUBIANO CHAVEZ": "Rubiano",
+    "RUBIO HERNANDEZ": "Rubio",
+    "RUBIO REYES": "Rubio",
+    "S. FOSS": "Foss",
+    "SAEZ BENITO": "Saez",
+    "SAMITIER SAMITIER": "Samitier",
     "SANCHEZ GIL": "Sanchez",
+    "SANCHEZ GONZALEZ": "Sanchez",
+    "SARMIENTO TUNARROSA": "Sarmiento",
+    "SERPA PEREZ": "Serpa",
+    "SERRANO RODRIGUEZ": "Serrano",
+    "SIMON CASULLERAS": "Simon",
     "SOLER GIMENEZ": "Soler",
+    "SOSA CUERVO": "Sosa",
+    "SOTO MARTINEZ": "Soto",
+    "SUAZA ARANGO": "Suaza",
+    "TEJADA CANACUE": "Tejada",
+    "TORRES AGUDELO": "Torres",
+    "TORRES BARCELO": "Torres",
+    "TORRES MUIÑO": "Torres",
+    "TXURRUKA ANSOLA": "Txurruka",
     "URAN URAN": "Uran",
+    "URTASUN PEREZ": "Urtasun",
+    "VALLS FERRI": "Valls",
     "VALVERDE BELMONTE": "Valverde",
+    "VELASCO MURILLO": "Velasco",
+    "VENTOSO ALBERDI": "Ventoso",
+    "VERDUGO MARCOTEGUI": "Verdugo",
     "VERONA QUINTANILLA": "Verona",
+    "VICIOSO ARCOS": "Vicioso",
+    "ZANDIO ECHAIDE": "Zandio",
+    "ZUBELDIA AGIRRE": "Zubeldia",
 }
 
 
@@ -116,19 +254,39 @@ def _title(name: str) -> str:
     )
 
 
+def _told_apart(names: list[str]) -> list[str | None]:
+    """The shortest start of each first name that tells these riders apart, if one does."""
+    given = [
+        " ".join(word for word in name.split() if word not in surname(name).split())
+        for name in names
+    ]
+    for length in range(2, max(map(len, given)) + 1):
+        starts = [first[:length] for first in given]
+        if len(set(starts)) == len(names):
+            return [
+                first if start == first else f"{start}."
+                for first, start in zip(given, starts, strict=True)
+            ]
+    return [None] * len(names)
+
+
 def short_names(names: Sequence[str]) -> list[str]:
-    """The surname of each rider, with the initial or the full name where riders share it."""
+    """The surname of each rider, with as much of the first name as tells riders apart."""
     short = [
         KNOWN_AS.get(name) or USUAL_NAMES.get(surname(name)) or _title(surname(name))
         for name in names
     ]
     shared = Counter(short)
-    short = [
-        f"{name[0]}. {said}" if shared[said] > 1 else said
-        for name, said in zip(names, short, strict=True)
+    said = [
+        f"{name[0]}. {surname_said}" if shared[surname_said] > 1 else surname_said
+        for name, surname_said in zip(names, short, strict=True)
     ]
-    shared = Counter(short)
-    return [name if shared[said] > 1 else said for name, said in zip(names, short, strict=True)]
+    alike = Counter(said)
+    for label in [label for label, count in alike.items() if count > 1]:
+        riders = [i for i, other in enumerate(said) if other == label]
+        for i, told in zip(riders, _told_apart([names[i] for i in riders]), strict=True):
+            said[i] = names[i] if told is None else f"{told} {short[i]}"
+    return said
 
 
 def _stretch(gaps: list[int], count: int) -> list[int]:

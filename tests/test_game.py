@@ -320,8 +320,58 @@ def test_riders_are_called_by_a_name_that_tells_them_apart():
     names = ["Adam YATES", "Simon Philip YATES", "Egan Arley BERNAL GOMEZ", "Greg VAN AVERMAET"]
 
     assert short_names(names) == ["A. Yates", "S. Yates", "Bernal", "Van Avermaet"]
-    assert short_names(["Ivan SOSA", "Iker SOSA"]) == ["Ivan SOSA", "Iker SOSA"]
-    assert short_names(["Brandon McNULTY", "Edvald BOASSON-HAGEN"]) == ["McNulty", "Boasson-Hagen"]
+    assert short_names(["Brandon McNULTY", "Edvald BOASSON-HAGEN"]) == ["McNulty", "Boasson Hagen"]
+
+
+@pytest.mark.parametrize(
+    ("names", "said"),
+    [
+        (["Alberto CONTADOR VELASCO"], ["Contador"]),
+        (["Thomas DE GENDT", "Aime DE GENDT"], ["T. De Gendt", "A. De Gendt"]),
+        (["Jesus HERRADA LOPEZ", "Jose HERRADA LOPEZ"], ["Je. Herrada", "Jo. Herrada"]),
+        (["Sebastian HENAO GOMEZ", "Sergio Luis HENAO MONTOYA"], ["Seb. Henao", "Ser. Henao"]),
+        (["Ivan SOSA", "Iker SOSA"], ["Iv. Sosa", "Ik. Sosa"]),
+        (["Jon IZAGIRRE", "Jonathan IZAGIRRE"], ["Jon Izagirre", "Jona. Izagirre"]),
+        (["Ivan GARCIA CORTINA", "Ivan GARCIA CORTINA"], ["Ivan GARCIA CORTINA"] * 2),
+    ],
+    ids=[
+        "two surnames",
+        "initials",
+        "same initial",
+        "three letters",
+        "no usual name",
+        "one first name starts the other",
+        "same names",
+    ],
+)
+def test_a_rider_is_called_by_the_name_in_use(names, said):
+    assert short_names(names) == said
+
+
+def test_no_stage_of_the_grand_tours_leaves_a_name_long_or_shared(published):
+    finishes, riders = published
+    stages = finishes.filter(
+        pl.col("race").is_in(GRAND_TOURS),
+        pl.col("group") == "later_stage",
+        pl.col("terrain") != "itt",
+        pl.col("season") >= 2013,
+    )["finish_id"]
+    at_fault = []
+    for finish_id in stages:
+        top = riders.filter(pl.col("finish_id") == finish_id, pl.col("place") <= 10)
+        names = field(riders, finish_id)["name"].to_list()
+        names += [name for name in top["name"] if name not in names]
+        shorts = short_names(names)
+        if len(set(shorts)) < len(shorts):
+            at_fault.append((finish_id, "shared"))
+        at_fault += [
+            (finish_id, short)
+            for name, short in zip(names, shorts, strict=True)
+            if short == name or len(short) > 22
+        ]
+
+    assert stages.len() > 366
+    assert at_fault == []
 
 
 def test_riders_known_by_another_name_are_called_by_it():
