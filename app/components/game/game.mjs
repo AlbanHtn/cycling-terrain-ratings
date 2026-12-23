@@ -1,24 +1,29 @@
-// The screens of the game and what leads from one to the next. Everything happens here: the
-// server gives the races once and is never called back.
+// The screens of the game and what leads from one to the next. The server gives the list of the
+// stages, then one race each time a stage is asked for; everything else happens here.
 
 import { drawBoard, gapOf } from "./board.mjs"
 import { drawHelicopter } from "./helicopter.mjs"
 import { drawMap } from "./map.mjs"
 import { COLOURS, advance, announced, film, packAt, startClock, stateAt } from "./motion.mjs"
 import { chances, comparison, dots, outcome, winnerGiven } from "./story.mjs"
+import { extent, offered, reply } from "./story.mjs"
 import { drawTelevision } from "./television.mjs"
-import { TEXTS } from "./texts.mjs"
+import { TEXTS, described, lineOf } from "./texts.mjs"
 
 const FAVOURITES = 8
 const DISTANCES = [1, 5, 10]
 const SPEEDS = ["normal", "fast", "ultra"]
 const VIEWS = { television: drawTelevision, helicopter: drawHelicopter, map: drawMap }
+// how long the server may stay silent, in milliseconds
+const PATIENCE = 15000
 const SVG = "http://www.w3.org/2000/svg"
 
 // what is being played, by place in the page
 const plays = new WeakMap()
 // scenarios already started, by race and seed: coming back from another page does not replay one
 const started = new Map()
+// the races received, by race and seed: one is shown again without waiting
+const received = new Map()
 // the language being read, kept for the same reason; the page asks for one at the first opening only
 let language = null
 
@@ -108,20 +113,21 @@ function footer(texts) {
 const understand = ({ texts, show }) => button(texts.understand, () => show("about"), "link")
 
 function home(play) {
-  const { games, texts, pick } = play
-  const cards = games.map((game) => {
-    const stage = texts.stages[game.finish_id]
+  const { texts, listed, pick } = play
+  const cards = play.showcase.map((id) => {
+    const { terrain, riders } = listed.get(id).stage
+    const stage = play.described(id)
     return element(
       "button",
-      { type: "button", class: "card", onclick: () => pick(game) },
-      landscape(game.terrain),
+      { type: "button", class: "card", onclick: () => pick(id) },
+      landscape(terrain),
       element("strong", {}, stage.name),
-      element("span", {}, texts.card(stage, texts.number(game.riders.length))),
+      element("span", {}, texts.card(stage, texts.number(riders))),
     )
   })
   return [
     title(texts.title),
-    element("p", { class: "lead" }, texts.promise(texts.number(games[0].draws))),
+    element("p", { class: "lead" }, texts.promise(texts.number(play.draws))),
     element("p", { class: "claim" }, texts.claim),
     understand(play),
     element("div", { class: "cards" }, ...cards),
@@ -173,6 +179,7 @@ function choice(play) {
 
   return [
     title(stage.question),
+    element("p", { class: "which" }, texts.card(stage, texts.number(game.riders.length))),
     element("p", { class: "lead" }, texts.chancesGiven),
     element(
       "fieldset",
@@ -459,10 +466,24 @@ const loadFonts = () =>
     }),
   )
 
-function start({ games }) {
+const keyOf = (id, seed) => `${id} ${seed}`
+
+function start({ draws, editions, showcase }) {
+  const listed = new Map(offered(editions).map((one) => [one.stage.id, one]))
   const play = {
-    games,
+    draws,
+    editions,
+    showcase,
+    listed,
     texts: TEXTS[language],
+    seed: null,
+    // the stage awaited, the number of the last request, and what is said of it on the page
+    wanted: null,
+    turn: 0,
+    notice: null,
+    timer: null,
+    // what sends a request to the server
+    ask: null,
     // the race picked, its texts, the names of its riders and the rider chosen among them
     game: null,
     stage: null,
@@ -477,6 +498,7 @@ function start({ games }) {
     // the last thing a screen reader was told during the final, and the place where it is told
     last: null,
     status: null,
+    seen: null,
     from: "home",
     film: null,
     // the view in the large place, then in the two small ones; kept from one scenario to the next
@@ -486,11 +508,32 @@ function start({ games }) {
     root: null,
   }
 
+  play.described = (id) => {
+    const { edition, stage } = listed.get(id)
+    return described(play.texts, edition, stage)
+  }
+
+  // said to a screen reader and written on the page
+  play.tell = (notice) => {
+    play.notice = notice
+    const said = notice ? play.texts[notice] : ""
+    play.status.textContent = said
+    play.seen.textContent = said
+    play.seen.hidden = !notice
+  }
+
+  // nothing is awaited any more
+  play.settle = (notice = null) => {
+    clearTimeout(play.timer)
+    play.wanted = null
+    play.tell(notice)
+  }
+
   play.draw = () => {
     const { texts } = play
     const other = play.root.querySelector(".language")
     play.root.lang = texts.language
-    play.status.textContent = ""
+    play.tell(play.notice)
     other.textContent = texts.other.name
     other.lang = texts.other.language
     // a phone has no height to spare during the final
@@ -507,13 +550,15 @@ function start({ games }) {
   play.speak = (asked) => {
     language = asked
     play.texts = TEXTS[language]
-    if (play.game) play.stage = play.texts.stages[play.game.finish_id]
+    if (play.game) play.stage = play.described(play.game.finish_id)
     play.draw()
   }
 
   play.show = (screen) => {
     // the explanation is read from the home screen or the result, and gives them back
     if (screen === "about") play.from = play.screen
+    // leaving a screen gives up the stage asked for there
+    play.settle()
     play.screen = screen
     play.draw()
     const heading = play.root.querySelector("h1")
@@ -521,19 +566,43 @@ function start({ games }) {
     heading.scrollIntoView({ block: "start" })
   }
 
-  play.pick = (game) => {
+  play.pick = (id) => {
+    play.turn += 1
+    const game = received.get(keyOf(id, play.seed))
+    if (game) {
+      play.open(game)
+    } else {
+      play.settle("loading")
+      play.wanted = id
+      play.timer = setTimeout(() => play.settle("silent"), PATIENCE)
+    }
+    // also when the race is here already: the server writes the stage in the address
+    play.ask("asked", { stage: id, turn: play.turn })
+  }
+
+  play.open = (game) => {
     // a rider is a place in the list of one race: another race starts from its first favourite
     if (game !== play.game) play.chosen = 0
     play.game = game
-    play.stage = play.texts.stages[game.finish_id]
+    play.stage = play.described(game.finish_id)
     play.names = game.riders.map((rider) => rider.short)
     play.show("choice")
+  }
+
+  play.receive = (sent) => {
+    play.seed = sent.seed
+    const { game } = sent
+    const key = game && keyOf(game.finish_id, game.seed)
+    if (game && !received.has(key)) received.set(key, game)
+    const todo = reply(play.wanted, play.turn, sent)
+    if (todo === "open") play.open(received.get(key))
+    if (todo === "unavailable") play.settle(todo)
   }
 
   // `skip`: go straight to the arrival, where the final would have led
   play.launch = (skip = false) => {
     const { game } = play
-    const key = `${game.finish_id} ${game.seed}`
+    const key = keyOf(game.finish_id, game.seed)
     const before = started.get(key) ?? 0
     started.set(key, before + 1)
     play.scenario = before % game.scenarios.length
@@ -547,16 +616,24 @@ function start({ games }) {
   return play
 }
 
-export default function ({ data, parentElement }) {
+export default function ({ data, parentElement, setTriggerValue }) {
   const root = parentElement.querySelector(".game")
-  // the page may run again with another seed: the game being played keeps the data it began with
   language ??= data.language
-  const play = plays.get(parentElement) ?? start(data)
-  plays.set(parentElement, play)
-  if (play.root === root) return
-  play.root = root
-  play.status = root.querySelector("[role=status]")
-  root.querySelector(".language").onclick = () => play.speak(play.texts.other.language)
-  play.draw()
-  fonts ??= loadFonts()
+  let play = plays.get(parentElement)
+  if (!play) {
+    play = start(data)
+    plays.set(parentElement, play)
+    // the stage named in the address is awaited like one that was picked, so it opens once
+    play.wanted = data.game?.finish_id ?? null
+  }
+  play.ask = setTriggerValue
+  if (play.root !== root) {
+    play.root = root
+    play.status = root.querySelector("[role=status]")
+    play.seen = root.querySelector(".notice")
+    root.querySelector(".language").onclick = () => play.speak(play.texts.other.language)
+    play.draw()
+    fonts ??= loadFonts()
+  }
+  play.receive(data)
 }

@@ -469,10 +469,19 @@ export const TEXTS = {
 // the last season the settings of the model were chosen on
 const LAST_TUNED = 2018
 
+const calendar = (stage) => stage.day.split("-").map(Number)
+
+// the line of the list under the name of a stage; the year is the one picked above
+export function lineOf(texts, stage) {
+  const [, month, day] = calendar(stage)
+  const { terrains, date, town } = texts
+  return texts.listed(terrains[stage.terrain], date(day, month), town(stage.start))
+}
+
 // what a language says of a stage of the list sent by the server, and of its edition
 export function described(texts, edition, stage) {
   const name = texts.named[stage.id]?.name ?? texts.town(stage.finish)
-  const [year, month, day] = stage.day.split("-").map(Number)
+  const [year, month, day] = calendar(stage)
   return {
     name,
     question: texts.named[stage.id]?.question ?? texts.question(name),

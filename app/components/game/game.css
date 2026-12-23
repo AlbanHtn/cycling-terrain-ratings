@@ -144,6 +144,23 @@ label:has(input:focus-visible) {
   line-height: 1.2;
 }
 
+/* above what is scrolled: the line picked may be far down the list */
+.notice {
+  position: fixed;
+  right: 0;
+  bottom: 1.25rem;
+  left: 0;
+  z-index: 10;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  margin: 0 auto;
+  padding: 0.6rem 1.1rem;
+  border-radius: var(--st-button-radius);
+  background: var(--st-text-color);
+  color: var(--st-background-color);
+  font-weight: 600;
+}
+
 /* home */
 .claim {
   max-width: 42rem;
@@ -198,6 +215,11 @@ label:has(input:focus-visible) {
 .flat .near { fill: #93b06a; }
 
 /* choice */
+.which {
+  margin-bottom: 0.5rem;
+  color: var(--quiet);
+}
+
 fieldset {
   min-width: 0;
   margin: 0;

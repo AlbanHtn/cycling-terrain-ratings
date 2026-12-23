@@ -5,8 +5,10 @@ from pathlib import Path
 import pytest
 from node import answer
 
+from cycling_ratings.catalogue import editions
 from cycling_ratings.course import load
 from cycling_ratings.game import SHOWCASE, game
+from cycling_ratings.places import read_places
 
 DATA = Path(__file__).resolve().parents[1] / "app/data"
 TOURMALET = "2019-tour-de-france-13"
@@ -31,6 +33,58 @@ def comparisons(said):
     scenario = said["scenarios"][0]
     calls = [["comparison", said, scenario, chosen] for chosen in range(len(said["riders"]))]
     return scenario, answer("story.mjs", calls)
+
+
+def edition(tour, season, *ids):
+    stages = [{"stage": str(n), **({"id": i} if i else {})} for n, i in enumerate(ids, start=1)]
+    return {"tour": tour, "season": season, "stages": stages}
+
+
+LIST = [edition("giro", 2013, None, "a"), edition("tour", 2020, "b", None, "c")]
+
+
+def test_a_stage_is_offered_when_it_can_be_played():
+    said = one("offered", LIST)
+
+    assert [part["stage"]["id"] for part in said] == ["a", "b", "c"]
+    assert [part["edition"]["season"] for part in said] == [2013, 2020, 2020]
+
+
+def test_the_count_and_the_seasons_are_read_from_the_list():
+    assert one("extent", LIST) == [3, 2013, 2020]
+
+
+def test_every_grand_tour_has_an_edition_in_every_season_of_the_list():
+    listed = editions(*load(DATA), read_places(DATA / "places.csv"))
+    seasons = range(2013, 2021)
+
+    assert one("extent", listed) == [366, 2013, 2020]
+    assert {(part["tour"], part["season"]) for part in listed} == {
+        (tour, season) for tour in ("tour", "giro", "vuelta") for season in seasons
+    }
+
+
+@pytest.mark.parametrize(
+    ("wanted", "turn", "sent", "expected"),
+    [
+        # the race asked for
+        ("a", 2, {"game": {"finish_id": "a"}, "turn": 2}, "open"),
+        # the race of an address, at the opening
+        ("a", 0, {"game": {"finish_id": "a"}, "turn": 0}, "open"),
+        # the same one again, when the page runs for another reason
+        (None, 0, {"game": {"finish_id": "a"}, "turn": 0}, None),
+        # the race asked for before the last one
+        ("b", 3, {"game": {"finish_id": "a"}, "turn": 2}, None),
+        ("b", 3, {"game": {"finish_id": "a"}, "turn": 0}, None),
+        # no race: the answer to the last request, to an earlier one, or to none
+        ("b", 3, {"game": None, "turn": 3}, "unavailable"),
+        ("b", 3, {"game": None, "turn": 2}, None),
+        ("b", 3, {"game": None, "turn": 0}, None),
+        (None, 3, {"game": None, "turn": 3}, None),
+    ],
+)
+def test_only_the_last_stage_asked_for_is_opened_and_once(wanted, turn, sent, expected):
+    assert one("reply", wanted, turn, sent) == expected
 
 
 @pytest.mark.parametrize(

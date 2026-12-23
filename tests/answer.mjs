@@ -247,7 +247,12 @@ async function described(language, edition, stage) {
   return said(TEXTS[language], edition, stage)
 }
 
-const own = { shape, described, ends, along, farthest, pack, elapsed, announcements, drawn, sweep }
+async function lineOf(language, stage) {
+  const { TEXTS, lineOf: said } = await beside("texts.mjs")
+  return said(TEXTS[language], stage)
+}
+
+const own = { shape, described, lineOf, ends, along, farthest, pack, elapsed, announcements, drawn, sweep }
 
 const answers = await Promise.all(
   JSON.parse(readFileSync(0, "utf-8")).map(([name, ...given]) => {

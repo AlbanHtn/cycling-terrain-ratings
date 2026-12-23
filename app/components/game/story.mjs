@@ -1,9 +1,31 @@
-// What the result says of a scenario, of the rider chosen and of the real finish. The figures are
-// those of Python: chances are only added up and rounded to a number out of 100.
+// What is read in what the server sends: the stages it offers, whether it answers a request, and what
+// the result says of a scenario, of the rider chosen and of the real finish. The figures are those of
+// Python: chances are only added up and rounded to a number out of 100.
 
 // places listed on each side of the comparison
 const LISTED = 5
 const RARE = 0.01
+
+// the stages that can be played, each with its edition
+export const offered = (editions) =>
+  editions.flatMap((edition) =>
+    edition.stages.filter((stage) => stage.id).map((stage) => ({ edition, stage })),
+  )
+
+// how many of them there are, in the first and in the last season
+export function extent(editions) {
+  const seasons = editions.map((edition) => edition.season)
+  return [offered(editions).length, Math.min(...seasons), Math.max(...seasons)]
+}
+
+// What to do of what the server sent, while the stage `wanted` is awaited since the request `turn`:
+// "open" its race, say it is "unavailable", or nothing. The page also runs for other reasons, and
+// then sends no race, or the one of the address again.
+export function reply(wanted, turn, sent) {
+  if (wanted === null) return null
+  if (sent.game) return sent.game.finish_id === wanted ? "open" : null
+  return sent.turn === turn ? "unavailable" : null
+}
 
 export const chances = (pWin) => (pWin < RARE ? 0 : Math.round(100 * pWin))
 
