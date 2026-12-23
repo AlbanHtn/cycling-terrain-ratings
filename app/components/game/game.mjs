@@ -122,8 +122,9 @@ function home(play) {
   return [
     title(texts.title),
     element("p", { class: "lead" }, texts.promise(texts.number(games[0].draws))),
-    element("div", { class: "cards" }, ...cards),
+    element("p", { class: "claim" }, texts.claim),
     understand(play),
+    element("div", { class: "cards" }, ...cards),
     footer(texts),
   ]
 }

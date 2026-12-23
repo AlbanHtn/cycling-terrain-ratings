@@ -434,6 +434,17 @@ def test_the_result_says_it_is_simulated():
     assert "texts.given(" in result
 
 
+def test_the_home_screen_says_what_the_project_shows():
+    assert french("claim") == (
+        "Un modèle qui tient compte du terrain prévoit mieux les étapes que les points marqués "
+        "sur 12 mois, sauf sur les étapes vallonnées, et je montre où ça casse."
+    )
+    assert english("claim") == (
+        "A model that accounts for terrain forecasts stages better than points scored over the "
+        "last 12 months, except on hilly stages, and I show where it breaks."
+    )
+
+
 def test_the_game_does_not_promise_that_no_scenario_comes_back():
     assert "différent" not in french("promise", "10 000")
 
@@ -533,6 +544,7 @@ def test_the_page_that_explains_the_model_is_one_click_from_the_home_screen_and_
     result = screens[screens.index("function result(") : screens.index("function about(")]
     about = screens[screens.index("function about(") : screens.index("const SCREENS")]
 
-    assert "understand(play)" in home and "understand(play)" in result
+    assert home.count("understand(play)") == 1 and "understand(play)" in result
+    assert home.index("texts.claim") < home.index("understand(play)") < home.index('class: "cards"')
     assert "texts.back" in about and "play.from" in screens
     assert 'target: "_blank"' in about

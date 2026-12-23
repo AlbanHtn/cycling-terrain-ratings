@@ -76,6 +76,9 @@ export const TEXTS = {
     promise: (draws) =>
       `Chaque départ lance un scénario tiré de ${draws} courses simulées ` +
       "à partir de vrais résultats.",
+    claim:
+      "Un modèle qui tient compte du terrain prévoit mieux les étapes que les points marqués " +
+      "sur 12 mois, sauf sur les étapes vallonnées, et je montre où ça casse.",
     card: ({ race, terrain }, riders) => `${race}. ${terrain}, ${riders} coureurs`,
 
     chancesGiven:
@@ -248,6 +251,9 @@ export const TEXTS = {
     title: "Pick your rider. Live the finale.",
     promise: (draws) =>
       `Each start plays a scenario taken from ${draws} races simulated from real results.`,
+    claim:
+      "A model that accounts for terrain forecasts stages better than points scored over the " +
+      "last 12 months, except on hilly stages, and I show where it breaks.",
     card: ({ race, terrain }, riders) => `${race}. ${terrain}, ${riders} riders`,
 
     chancesGiven: "The chances the model gave before the start, knowing nothing of the finish.",

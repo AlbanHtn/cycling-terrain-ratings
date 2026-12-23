@@ -145,6 +145,14 @@ label:has(input:focus-visible) {
 }
 
 /* home */
+.claim {
+  max-width: 42rem;
+  margin-bottom: 0;
+  padding-left: 0.9rem;
+  border-left: 4px solid var(--st-primary-color);
+  font-weight: 600;
+}
+
 .cards {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
